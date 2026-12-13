@@ -1,6 +1,6 @@
 [package]
 name = "nsh-design"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2024"
 license = "Apache-2.0"
 description = "Controls, themes, typography and icons for Native Shell (NSH) apps in TSX"
