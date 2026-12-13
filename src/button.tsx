@@ -1,8 +1,9 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
 import { colorClass, colorToken, destructiveText } from "./tokens.ts";
-import { floatingSurface, glassMaterial } from "./material.ts";
-import { type JSX, type ViewRef } from "nsh";
+import { floatingSurface, glassMaterial, wantsRefraction } from "./material.ts";
+import { Lens } from "./lens.tsx";
+import { signal, type JSX, type ViewRef } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { Spinner } from "./spinner.tsx";
 import { cn, focusRing, Foreground, renderContent } from "./utils.tsx";
@@ -15,10 +16,11 @@ import { motion } from "./motion.ts";
  */
 export type ButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "overlay" | "floating";
 export type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
+type Finish = ButtonVariant | "lens";
 
 // shadcn/ui new-york v4 `buttonVariants`, split into the box (the `nsh/base` Button) and its label's color, since a
 // native text takes no color from its parent.
-const VARIANT_BOX: Readonly<Record<ButtonVariant, string>> = {
+const VARIANT_BOX: Readonly<Record<Finish, string>> = {
   // A selected box keeps the accent fill under the pointer: its label is `accent-foreground`, unreadable on `primary`.
   default: "bg-primary shadow-xs hover:bg-[color-mix(in_srgb,var(--primary)_90%,var(--foreground))] selected:hover:bg-accent dark:selected:hover:bg-accent",
   destructive:
@@ -31,9 +33,11 @@ const VARIANT_BOX: Readonly<Record<ButtonVariant, string>> = {
   link: "",
   overlay: "border-2 hover:border-foreground hover:ring-2 hover:ring-card selected:border-primary",
   get floating() { return cn("rounded-full hover:border-ring", floatingSurface()); },
+  // The shader samples through this box. Don't also blur or tint its input.
+  lens: "rounded-full hover:border-ring shadow-sm",
 };
 
-const VARIANT_TEXT: Readonly<Record<ButtonVariant, string>> = {
+const VARIANT_TEXT: Readonly<Record<Finish, string>> = {
   default: "text-primary-foreground",
   get destructive() { return destructiveText(); },
   outline: "text-foreground",
@@ -42,8 +46,9 @@ const VARIANT_TEXT: Readonly<Record<ButtonVariant, string>> = {
   link: "text-link underline",
   overlay: "text-foreground",
   get floating() {
-    return glassMaterial() === "solid" ? "text-card-foreground" : colorClass("text", "glass-foreground", "text-card-foreground");
+    return glassMaterial() === "solid" ? "text-card-foreground" : this.lens;
   },
+  get lens() { return colorClass("text", "glass-foreground", "text-card-foreground"); },
 };
 
 const SIZE_BOX: Readonly<Record<ButtonSize, string>> = {
@@ -59,8 +64,10 @@ const SIZE_BOX: Readonly<Record<ButtonSize, string>> = {
 
 /** shadcn/ui's `buttonVariants`: the box classes of a button, for a trigger that is not a `Button` itself. */
 export function buttonVariants(options: { variant?: ButtonVariant; size?: ButtonSize } = {}): string {
-  const variant = options.variant ?? "default";
-  const size = options.size ?? "default";
+  return box(options.variant ?? "default", options.size ?? "default");
+}
+
+function box(variant: Finish, size: ButtonSize) {
   return cn(
     "flex-row shrink-0 items-center justify-center rounded-md border border-transparent",
     variant === "link" || variant === "overlay" ? "" : motion.press,
@@ -76,7 +83,7 @@ export function buttonVariants(options: { variant?: ButtonVariant; size?: Button
   );
 }
 
-function variantText(variant: ButtonVariant, selected = false): string {
+function variantText(variant: Finish, selected = false): string {
   if (selected && (variant === "default" || variant === "destructive" || variant === "floating")) {
     return "text-accent-foreground";
   }
@@ -85,8 +92,11 @@ function variantText(variant: ButtonVariant, selected = false): string {
 
 /** The label classes of a button: its variant's color, at its size. */
 export function buttonText(options: { variant?: ButtonVariant; size?: ButtonSize; selected?: boolean } = {}): string {
-  const size = options.size ?? "default";
-  return cn(size === "xs" ? "text-xs" : "text-sm", "font-medium", variantText(options.variant ?? "default", Boolean(options.selected)));
+  return label(options.size ?? "default", variantText(options.variant ?? "default", Boolean(options.selected)));
+}
+
+function label(size: ButtonSize, foreground: string) {
+  return cn(size === "xs" ? "text-xs" : "text-sm", "font-medium", foreground);
 }
 
 export interface ButtonProps {
@@ -112,6 +122,8 @@ export interface ButtonProps {
   /** Forwarded to the base button, so that an owner can give it the focus back. */
   ref?: ViewRef | ((node: ViewRef) => void);
   onPress?: () => void;
+  /** Reports when the optional floating lens starts or stops drawing. */
+  onRefractionChange?: (active: boolean) => void;
   /** Text, a Lucide `Icon`, or both (`<Icon name="plus" />Add`). */
   children?: JSX.Element;
 }
@@ -124,7 +136,15 @@ export function Button(props: ButtonProps) {
   const variant = () => props.variant ?? "default";
   const size = () => props.size ?? "default";
   const selected = () => Boolean(props.selected);
-  const text = () => buttonText({ variant: variant(), size: size(), selected: selected() });
+  const ready = signal(false);
+  const lens = () => variant() === "floating" && !selected() && wantsRefraction();
+  const finish = () => ready() && lens() ? "lens" : variant();
+  const foreground = () => variantText(finish(), selected());
+  function setActive(next: boolean) {
+    if (ready() === next) return;
+    ready.set(next);
+    props.onRefractionChange?.(next);
+  }
   return (
     <BaseButton
       testID={props.testID}
@@ -140,13 +160,14 @@ export function Button(props: ButtonProps) {
       ref={props.ref}
       style={variant() === "floating" && glassMaterial() === "native"
         ? { glassTintColor: colorToken("glass-native-tint", "") || undefined } : undefined}
-      class={cn(buttonVariants({ variant: variant(), size: size() }), props.class)}
+      class={cn(box(finish(), size()), props.class)}
     >
-      <Foreground.Provider value={() => variantText(variant(), selected())}>
+      <If when={lens()}><Lens onActive={setActive} /></If>
+      <Foreground.Provider value={foreground}>
         <If when={props.loading}>
           <Spinner />
         </If>
-        {() => renderContent(props.children, text())}
+        {() => renderContent(props.children, label(size(), foreground()))}
       </Foreground.Provider>
     </BaseButton>
   );
