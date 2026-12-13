@@ -2,8 +2,8 @@
 
 Native TSX controls, typography, icons and color themes for [NSH](https://github.com/longbridge/nsh) 0.9.
 Use the controls on their own or together with [NSH Dev UI](https://github.com/aimpact-inc/nsh-dev-ui)
-for developer tools, workflows and whiteboards. NSH supplies the native primitives. This module adds
-no Rust crate, React dependency or network service.
+for developer tools, workflows and whiteboards. NSH supplies the native primitives. The controls
+require no extra runtime crate, React dependency or network service.
 
 ![NSH Design gallery with buttons, fields, selection controls, status, progress and a dialog](docs/gallery.png)
 
@@ -19,7 +19,7 @@ nsh run
 Edit the form, preview an invitation, or open a control's TSX with the code button.
 **Icons** searches 197 Lucide vectors and copies a sized TSX snippet.
 **Typography** shows Chinese and Latin text, tabular numbers and code.
-**Glass** switches a floating action between a solid fill and the available platform material.
+**Glass** compares an opaque button, the platform material and a tunable lens over a striped background.
 The theme menu switches between Soft, Blueprint, Studio, Lime and [Grove](examples/gallery/brands.ts).
 Grove lives in the example app. All five choices support light and dark mode.
 
@@ -65,7 +65,7 @@ mount(() => {
 | [`nsh-design`](src/index.ts) | Controls, `Icon`, layout helpers, class recipes, control defaults and translations |
 | [`nsh-design/icons`](src/icon.tsx) | `Icon`, `IconName` and `iconNames()` for a picker |
 | [`nsh-design/typography`](src/typography.tsx) | Font-aware `Text` and native `Input`, `fonts.sans`, `fonts.mono`, `loadFonts()` |
-| [`nsh-design/themes`](src/themes.ts) | `designTheme`, `mergeTokens`, `colorToken`, `glassTokens`, `glassMaterial`, `DesignTokens` and `DesignStyle` |
+| [`nsh-design/themes`](src/themes.ts) | `designTheme`, `mergeTokens`, `colorToken`, `glassTokens`, `liquidGlassTokens`, `glassMaterial`, `canRefract`, `DesignTokens` and `DesignStyle` |
 | [`nsh-design/motion`](src/motion.ts) | `motion` and `dialogAnimation()` with reduced-motion behavior |
 
 | Area | Controls |
@@ -162,10 +162,50 @@ or zero `glass-blur` removes the backdrop effect. Other button variants stay unc
 
 `glass-foreground` controls the text and icon on the glass surface. Check contrast with
 the actual background. On Android, [NSH's RenderNode path](https://github.com/longbridge/nsh/blob/v0.9.0/crates/nsh-platform-android/java/com/longbridge/nsh/Backdrop.java)
-blurs the backdrop without applying a blur to the label. This effect has no lens refraction.
-Avoid separate backdrop captures on every row of a scrolling list. Measure frame deadlines
-on your target phones before expanding its use. The [gallery](examples/gallery/Materials.tsx)
-shows one button over a static canvas, with a switch that works while the screen is mounted.
+blurs the backdrop while keeping the label sharp.
+
+### Optional refraction
+
+Use `liquidGlassTokens` in place of `glassTokens` to bend the background at the edge of
+the same floating button. The preset includes the platform fallback. A host can tune it
+with its own token maps, with or without an official color theme.
+
+```ts
+import { setTheme } from "nsh";
+import { liquidGlassTokens, mergeTokens, type DesignTokens } from "nsh-design/themes";
+
+function applyLens(brand: DesignTokens, reduceTransparency: boolean) {
+  const preference = reduceTransparency ? { theme: { "glass-blur": 0 } } : {};
+  setTheme({ cssVars: mergeTokens(liquidGlassTokens, brand, preference) });
+}
+
+applyLens({ theme: { "glass-depth": "9px", "glass-index": 1.33 } }, false);
+```
+
+| Token | Default | Effect |
+| --- | --- | --- |
+| `glass-depth` | `13px` | Displacement strength, capped at 64 points. Zero or omission uses the platform material. |
+| `glass-index` | `1.48` | Refractive index from 1 to 3. At 1 the rays stay straight. |
+| `glass-rim` | `1.35px` | Highlight width from 0 to 8 points. |
+| `glass-sheen` | `0.88` | Highlight strength from 0 to 1. |
+
+`glass-tint`, `glass-edge` and `glass-foreground` carry the brand colors into the lens.
+A missing or nonpositive `glass-blur` always disables both blur and refraction. Its
+positive value sets the fallback blur radius. The lens itself uses one backdrop sample
+per fragment and no animation clock. A selected button keeps its accent fill.
+
+On iOS and macOS, both presets keep the system material in the table above.
+On Android API 29+, Windows, Linux and web, `canRefract()` checks whether the renderer
+can try the [WGSL lens](src/lens.tsx). `glassMaterial()` continues to report the platform
+fallback. It stays visible until the first shader frame and on a pipeline refusal.
+The [gallery](examples/gallery/Materials.tsx) uses the optional `onRefractionChange`
+callback to show when the lens is actually drawing. Only a mounted `Button` renders
+this layer. The `buttonVariants()` class helper returns the platform styling.
+
+Use refraction on a few small floating actions. NSH 0.9's [Android backdrop reader](https://github.com/longbridge/nsh/blob/v0.9.0/crates/nsh-platform-android/java/com/longbridge/nsh/Pictures.java)
+reads pixels through an `ImageReader`. Moving content under the button can trigger new
+captures even with a stationary lens. Compare missed frame deadlines on target devices
+while scrolling or panning. Set `glass-depth` to zero for the lower-cost platform path.
 
 ### Fonts and control defaults
 

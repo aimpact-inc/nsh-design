@@ -1,6 +1,6 @@
 import { colorScheme, mount, Scroll, setColorScheme, setTheme, signal, View, windowSize } from "nsh";
 import { Icon, IconButton, Select, Tabs, TabsList, TabsTrigger } from "nsh-design";
-import { glassTokens, mergeTokens } from "nsh-design/themes";
+import { glassTokens, liquidGlassTokens, mergeTokens } from "nsh-design/themes";
 import { themes } from "./brands.ts";
 import { Materials } from "./Materials.tsx";
 import { Text } from "nsh-design/typography";
@@ -13,12 +13,16 @@ function App() {
   const page = signal("Components");
   const style = signal(themes[0]!.value);
   const glass = signal(true);
-  function apply(brand: string | null, enabled: boolean) {
+  const depth = signal(0);
+  function apply(brand: string | null, enabled: boolean, amount = depth()) {
     const choice = themes.find(item => item.value === brand);
     if (!choice) return;
-    setTheme({ cssVars: mergeTokens(choice.theme.cssVars, enabled ? glassTokens : {}) });
+    const material = amount > 0 ? liquidGlassTokens : glassTokens;
+    const tuning = amount > 0 ? { theme: { "glass-depth": amount + "px" } } : {};
+    setTheme({ cssVars: enabled ? mergeTokens(choice.theme.cssVars, material, tuning) : choice.theme.cssVars });
     style.set(choice.value);
     glass.set(enabled);
+    depth.set(amount);
   }
   const narrow = () => windowSize().width < 360;
   const wide = () => windowSize().width >= 820;
@@ -66,7 +70,8 @@ function App() {
               <If when={current() === "Icons"}><Icons /></If>
               <If when={current() === "Typography"}><Type /></If>
               <If when={current() === "Glass"}>
-                <Materials glass={glass()} onChange={enabled => apply(style(), enabled)} />
+                <Materials glass={glass()} onChange={enabled => apply(style(), enabled)}
+                  depth={depth()} onDepthChange={amount => apply(style(), glass(), amount)} />
               </If>
             </View>
           </Scroll>
