@@ -1,0 +1,4 @@
+node_modules/
+.nsh/
+target/
+.DS_Store

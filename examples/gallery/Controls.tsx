@@ -1,0 +1,126 @@
+import { signal, View, windowSize, type JSX } from "nsh";
+import {
+  Badge, Button, Card, Checkbox, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Icon, IconButton, Input, Progress, ProgressSegments, RadioGroup, RadioGroupItem, Select, Switch,
+  type IconName,
+} from "nsh-design";
+import { Text } from "nsh-design/typography";
+import { Snippet } from "./Snippet.tsx";
+
+function Example(props: { title: string; icon: IconName; code: string; children: JSX.Element }) {
+  const show = signal(false);
+  return (
+    <Card size="sm" class="min-w-0 flex-1">
+      <View class="flex-row items-center gap-2">
+        <Icon name={props.icon} class="text-muted-foreground" size={17} />
+        <Text role="header" class="flex-1 text-sm font-semibold text-card-foreground">{props.title}</Text>
+        <IconButton compact icon="code-xml" testID={"code-" + props.icon} active={show()} expanded={show()}
+          label={(show() ? "Hide" : "Show") + " code for " + props.title}
+          onPress={() => show.set(!show())} />
+      </View>
+      <View class="flex-1 justify-center gap-4 pb-2">{props.children}</View>
+      <If when={show()}><Snippet code={props.code} /></If>
+    </Card>
+  );
+}
+
+function Pair(props: { children: JSX.Element }) {
+  return <View class={windowSize().width >= 760 ? "flex-row gap-5" : "gap-4"}>{props.children}</View>;
+}
+
+export function Controls() {
+  const saved = signal(false);
+  const favorite = signal(false);
+  const project = signal("Northstar");
+  const role = signal("Editor");
+  const synced = signal(true);
+  const alerts = signal(false);
+  const channel = signal("Stable");
+  const step = signal(3);
+  const dialog = signal(false);
+  const invited = signal(false);
+  return (
+    <View class="gap-5">
+      <View class="gap-1.5">
+        <Text role="header" class="text-3xl font-semibold tracking-tight text-foreground">Components</Text>
+        <Text class="text-sm text-muted-foreground">Try a control or open its TSX snippet.</Text>
+      </View>
+      <Pair>
+        <Example title="Buttons" icon="mouse-pointer-click" code={'<Button onPress={onSave}><Icon name="check" />Save</Button>'}>
+          <View class="flex-row flex-wrap items-center gap-2">
+            <Button testID="save" onPress={() => saved.set(true)} disabled={!project().trim()}>
+              <Icon name={saved() ? "check" : "cloud-upload"} />{saved() ? "Saved" : "Save"}
+            </Button>
+            <Button variant="outline" testID="reset" onPress={() => {
+              project.set("Northstar"); role.set("Editor"); saved.set(false); favorite.set(false);
+            }}>Reset</Button>
+            <Button variant="secondary" testID="favorite" selected={favorite()} onPress={() => favorite.set(!favorite())}>
+              <Icon name="star" />{favorite() ? "Starred" : "Star"}
+            </Button>
+          </View>
+          <Text class="text-sm text-muted-foreground">{saved() ? "Saved locally for this preview." : "Changes stay in this preview."}</Text>
+        </Example>
+        <Example title="Form fields" icon="text-select" code={'<Input value={name()} onChange={e => name.set(e.value)} />'}>
+          <View class="gap-2">
+            <Text class="text-sm font-medium text-foreground">Project and role</Text>
+            <View class="flex-row items-center gap-2">
+              <Input testID="name" accessibilityLabel="Project name" class="min-w-0 flex-1" placeholder="Name"
+                value={project()} onChange={e => { project.set(e.value); saved.set(false); }} />
+              <Select class="w-28" testID="role" accessibilityLabel="Role" value={role()}
+                items={["Owner", "Editor", "Viewer"].map(title => ({ title, value: title }))}
+                onValueChange={v => { if (v) { role.set(v); saved.set(false); } }} />
+            </View>
+          </View>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Selection" icon="sliders-horizontal" code={'<Switch label="Sync" checked={sync()} onChange={sync.set} />'}>
+          <View class="flex-row flex-wrap items-center gap-4">
+            <Switch testID="sync" label="Auto sync" checked={synced()} onChange={synced.set} />
+            <Checkbox testID="alerts" label="Notify me" checked={alerts()} onChange={alerts.set} />
+          </View>
+          <RadioGroup accessibilityLabel="Release channel" axis="horizontal" value={channel()} onValueChange={channel.set}>
+            <RadioGroupItem value="Stable" label="Stable" testID="stable" />
+            <RadioGroupItem value="Beta" label="Beta" testID="beta" />
+          </RadioGroup>
+        </Example>
+        <Example title="Status" icon="activity" code={'<Badge variant="success"><Icon name="check" />Ready</Badge>'}>
+          <View class="flex-row flex-wrap gap-2">
+            <Badge variant="success"><Icon name="circle-check" />Ready</Badge>
+            <Badge variant="warning"><Icon name="clock" />Pending</Badge>
+            <Badge variant="danger"><Icon name="circle-x" />Failed</Badge>
+          </View>
+          <View class="gap-2.5">
+            <ProgressSegments segments={[{ variant: "success", value: 18 }, { variant: "warning", value: 4 }, { variant: "danger", value: 2 }]} />
+            <Text class="text-xs tabular-nums text-muted-foreground">18 ready · 4 pending · 2 failed</Text>
+          </View>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Progress" icon="gauge" code={'<Progress value={60} label="Setup" valueText="60%" />'}>
+          <View class="flex-row items-center gap-3">
+            <Progress class="flex-1" label="Setup" value={step() * 20} valueText={step() * 20 + "%"} />
+            <IconButton testID="less" compact disabled={step() === 0} label="Previous step" icon="minus" onPress={() => step.set(step() - 1)} />
+            <IconButton testID="more" compact disabled={step() === 5} label="Next step" icon="plus" onPress={() => step.set(step() + 1)} />
+          </View>
+        </Example>
+        <Example title="Dialog" icon="panels-top-left" code={'<Dialog open={open()} onOpenChange={open.set}>\n  <DialogTitle>Invite a teammate</DialogTitle>\n</Dialog>'}>
+          <View class="flex-row flex-wrap items-center gap-3">
+            <Button testID="invite" variant="outline" onPress={() => dialog.set(true)}><Icon name="users-round" />Invite teammate</Button>
+            <If when={invited()}><Text class="text-sm text-success">Preview confirmed</Text></If>
+          </View>
+        </Example>
+      </Pair>
+      <Dialog testID="invite-dialog" open={dialog()} onOpenChange={dialog.set}>
+        <DialogHeader>
+          <DialogTitle>Invite a teammate</DialogTitle>
+          <DialogDescription>{(project().trim() || "Untitled") + " · " + role() + ". This preview sends no invitation."}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onPress={() => dialog.set(false)}>Cancel</Button>
+          <Button testID="confirm" onPress={() => { invited.set(true); dialog.set(false); }}>Confirm</Button>
+        </DialogFooter>
+      </Dialog>
+    </View>
+  );
+}

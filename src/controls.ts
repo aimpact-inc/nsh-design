@@ -1,0 +1,49 @@
+import { signal } from "nsh";
+
+/** Set in the app's UI entry. Color and spacing values still belong in the app theme. */
+export interface ControlDefaults {
+  /** Optional title class for dialogs and sheets, e.g. the host's registered serif. */
+  readonly titleFont?: string;
+  /** Class for editable text when it needs a different family from the window. */
+  readonly fieldFont?: string;
+  readonly cardRadius?: "lg" | "xl";
+  readonly radioIndicator?: "solid" | "ring";
+  readonly statusColors?: "shared" | "separate-text";
+  readonly progressColor?: "primary" | "progress";
+  /** Use the input fill in dark mode when the accent blends into surrounding surfaces. */
+  readonly darkSelection?: "accent" | "input";
+}
+
+const defaults = signal<ControlDefaults>({});
+
+/** Replaces the defaults in this JS runtime. It never installs a theme or registers fonts. */
+export function setControlDefaults(value: ControlDefaults): void {
+  defaults.set({ ...value });
+}
+
+export function controlDefaults(): ControlDefaults {
+  return defaults();
+}
+
+const shared = {
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-destructive",
+  dangerMuted: "text-destructive/90",
+  info: "text-primary",
+  accent: "text-primary",
+};
+
+const separate: typeof shared = {
+  success: "text-success-text",
+  warning: "text-warning-text",
+  danger: "text-danger-text",
+  dangerMuted: "text-danger-text/90",
+  info: "text-info-text",
+  accent: "text-brand-text",
+};
+
+/** Read inside reactive expressions so mounted controls follow the host's text palette. */
+export function statusText() {
+  return defaults().statusColors === "separate-text" ? separate : shared;
+}

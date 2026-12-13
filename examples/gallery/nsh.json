@@ -1,0 +1,14 @@
+{
+  "name": "NSH Design",
+  "id": "io.aimpact.nshdesign",
+  "capabilities": { "clipboard": true },
+  "dependencies": {
+    "nsh-design": { "path": "../.." }
+  },
+  "theme": {
+    "cssVars": {
+      "light": { "success": "#11765c", "warning": "#935309", "success-text": "#214e45" },
+      "dark": { "success": "#65dabb", "warning": "#ffc46d", "success-text": "#93efb8" }
+    }
+  }
+}
