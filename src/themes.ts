@@ -4,7 +4,7 @@ import { fonts, tracking } from "./families.ts";
 export { colorToken } from "./tokens.ts";
 export { glassTokens, glassMaterial } from "./material.ts";
 
-export type DesignStyle = "soft" | "blueprint" | "studio";
+export type DesignStyle = "soft" | "blueprint" | "studio" | "lime";
 /** The same maps used by nsh.json. Applications may include their own semantic tokens. */
 export type DesignTokens = Theme["cssVars"];
 
@@ -45,6 +45,21 @@ const styles = {
     dark: {
       background: "#161714", foreground: "#faf9f5", card: "#20211e", border: "#3a3c35",
       muted: "#292a26", "muted-foreground": "#bebfb6", primary: "#f5f5eb", "primary-foreground": "#20221d",
+    },
+  },
+  // Lime on white is 1.17:1, so the light palette shows it only on near-black or indigo.
+  // Indigo on near-black is 1.13:1, so the dark palette uses it only under light text.
+  lime: {
+    radius: 8,
+    light: {
+      background: "#ffffff", foreground: "#0a0c10", border: "#dadde3", muted: "#f4f5f7",
+      "muted-foreground": "#59616e", primary: "#0a0c10", "primary-foreground": "#cfff0f",
+      secondary: "#1c0f48", "secondary-foreground": "#ffffff", "brand-text": "#1c0f48", info: "#1351c5",
+    },
+    dark: {
+      background: "#0a0c10", foreground: "#f1f3f6", card: "#12151b", border: "#2a2f39",
+      muted: "#1a1e26", "muted-foreground": "#9aa1ad", primary: "#cfff0f", "primary-foreground": "#0a0c10",
+      secondary: "#1c0f48", "secondary-foreground": "#cfff0f", info: "#80b8ff", "chart-5": "#80b8ff",
     },
   },
 };
