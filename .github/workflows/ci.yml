@@ -1,0 +1,48 @@
+name: NSH Design
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: Verify the offline fonts, icons and licenses
+        working-directory: tools
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+      - name: Install NSH 0.9.0
+        run: |
+          archive="$RUNNER_TEMP/nsh.tar.gz"
+          dest="$RUNNER_TEMP/nsh"
+          mkdir -p "$dest"
+          curl -fsSL --retry 3 -o "$archive" https://github.com/longbridge/nsh/releases/download/v0.9.0/nsh-linux-x86_64.tar.gz
+          echo "d6fd87bed647299bafbe81da9b1f5d65a035e4c8af420a237c285cbd632cd200  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$dest"
+          binary="$(find "$dest" -type f -name nsh -print -quit)"
+          "$binary" --version
+          dirname "$binary" >> "$GITHUB_PATH"
+      - name: Typecheck, test and build the consumer
+        working-directory: examples/gallery
+        run: |
+          nsh check
+          nsh test
+          nsh build
+          git diff --exit-code -- nsh.lock
