@@ -98,7 +98,9 @@ Icons are decorative by default. Give an icon-only button a label, or set
 
 For an existing app, keep the palette, font registration, language, brand assets and
 application components in the app's UI entry. Re-export the controls there. The components
-use NSH semantic tokens and the `success` and `warning` tokens for status.
+use NSH semantic tokens. Declare the `success` and `warning` status colors in both schemes
+of [the app manifest](examples/gallery/nsh.json) if you use status controls. The `info` badge
+uses `info` for its wash. The included presets map this to the primary color.
 [Control defaults](src/controls.ts) are set per JavaScript runtime. Calling
 `setControlDefaults({})` resets them. Use `setUiStrings(() => translations())`
 to supply localized close, loading, select and dismiss labels.
@@ -116,6 +118,11 @@ Choose `progressColor: "progress"` when the host supplies a dedicated `progress`
 The default controls use the shared status colors and primary progress fill.
 
 ## Verify a change
+
+The [contrast tests](examples/gallery/contrast.test.tsx) check the actual foregrounds and fills
+of status badges, secondary text and primary and destructive buttons across all presets.
+They composite translucent fills over page, card and muted backgrounds. Normal-size text
+must reach a contrast ratio of at least 4.5 to 1, including the tested hover states.
 
 ```sh
 cd examples/gallery

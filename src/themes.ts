@@ -8,13 +8,13 @@ const light = {
   background: "#f5f6fa", foreground: "#1b2031", card: "#ffffff",
   border: "#dfe2ec", muted: "#f0f2f7", "muted-foreground": "#596176",
   primary: "#5642cc", "primary-foreground": "#ffffff",
-  success: "#11765c", warning: "#935309", destructive: "#be3545",
+  success: "#0f6953", warning: "#884d08", destructive: "#a82938",
 };
 const dark = {
   background: "#101117", foreground: "#f0f1fa", card: "#191b24",
   border: "#333643", muted: "#242733", "muted-foreground": "#b0b6cb",
   primary: "#ac9aff", "primary-foreground": "#15102f",
-  success: "#65dabb", warning: "#ffc46d", destructive: "#ff8895",
+  success: "#65dabb", warning: "#ffc46d", destructive: "#ff8594",
 };
 
 const styles = {
@@ -23,22 +23,22 @@ const styles = {
     radius: 5,
     light: {
       background: "#f0f6ff", foreground: "#142e50", border: "#c8d8ef", muted: "#e7f0fc",
-      "muted-foreground": "#435e7e", primary: "#155bd7",
+      "muted-foreground": "#435e7e", primary: "#1351c5",
     },
     dark: {
       background: "#0c1729", foreground: "#eff6ff", card: "#122239", border: "#314561",
-      muted: "#1b304d", "muted-foreground": "#a4bedf", primary: "#80b8ff", "primary-foreground": "#07182b",
+      muted: "#192d48", "muted-foreground": "#a4bedf", primary: "#80b8ff", "primary-foreground": "#07182b",
     },
   },
   studio: {
     radius: 16,
     light: {
       background: "#f5f4f0", foreground: "#242520", border: "#dfded6", muted: "#eeede8",
-      "muted-foreground": "#62625b", primary: "#262824", success: "#0d7553",
+      "muted-foreground": "#62625b", primary: "#262824", success: "#0c674a",
     },
     dark: {
       background: "#161714", foreground: "#faf9f5", card: "#20211e", border: "#3a3c35",
-      muted: "#2d2e2a", "muted-foreground": "#bebfb6", primary: "#f5f5eb", "primary-foreground": "#20221d",
+      muted: "#292a26", "muted-foreground": "#bebfb6", primary: "#f5f5eb", "primary-foreground": "#20221d",
     },
   },
 };
