@@ -3,6 +3,7 @@ import { Text } from "nsh";
 import { Switch as BaseSwitch } from "nsh/base";
 import { cn, focusRing } from "./utils.tsx";
 import { motion } from "./motion.ts";
+import { colorClass } from "./tokens.ts";
 
 export interface SwitchProps {
   checked?: boolean;
@@ -37,7 +38,7 @@ export function Switch(props: SwitchProps) {
         motion.color,
       )}
       thumbClass={cn(
-        large() ? "size-4 rounded-full bg-white checked:translate-x-5" :
+        large() ? cn("size-4 rounded-full checked:translate-x-5", colorClass("bg", "switch-thumb", "bg-white")) :
           "size-4 rounded-full bg-background dark:bg-foreground checked:translate-x-3.5 checked:bg-primary-foreground dark:checked:bg-primary-foreground",
         motion.thumb,
       )}

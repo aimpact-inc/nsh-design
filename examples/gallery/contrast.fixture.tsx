@@ -1,13 +1,16 @@
 import { mount, setTheme, Text, View } from "nsh";
 import { Badge, Button } from "nsh-design";
-import { designTheme } from "nsh-design/themes";
+import { glassTokens, mergeTokens } from "nsh-design/themes";
+import { themes } from "./brands.ts";
 
-setTheme(designTheme("soft"));
+setTheme(themes[0]!.theme);
 mount(() => (
   <View testID="page" class="flex-1 gap-3 bg-background p-4">
     <View class="flex-row gap-2">
-      <Each of={["soft", "blueprint", "studio"] as const} key={s => s}>
-        {s => <Button testID={s()} onPress={() => setTheme(designTheme(s()))}>{s()}</Button>}
+      <Each of={themes} key={s => s.value}>
+        {s => <Button testID={s().value} onPress={() => setTheme({
+          cssVars: mergeTokens(s().theme.cssVars, glassTokens),
+        })}>{s().title}</Button>}
       </Each>
     </View>
     <View testID="card" class="gap-3 bg-card p-4">
@@ -18,6 +21,7 @@ mount(() => (
         </Each>
         <Button testID="primary">Continue</Button>
         <Button testID="destructive" variant="destructive">Discard</Button>
+        <Button testID="float" variant="floating">Floating action</Button>
       </View>
     </View>
   </View>

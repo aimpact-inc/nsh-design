@@ -1,4 +1,5 @@
 import { expect, open, test } from "nsh/test";
+import { themes } from "./brands.ts";
 
 // NSH returns resolved sRGB colors in #rrggbbaa. Composite each translucent
 // control on its actual surface before calculating WCAG relative luminance.
@@ -22,7 +23,7 @@ for (const scheme of ["light", "dark"] as const) {
     });
     const background = (id: string) => app.viewStyle("id:" + id)?.backgroundColor ?? "";
     const failures: string[] = [];
-    for (const style of ["soft", "blueprint", "studio"]) {
+    for (const { value: style } of themes) {
       await app.hover("id:" + style);
       await app.press("id:" + style);
       await app.wait(180);
@@ -36,6 +37,17 @@ for (const scheme of ["light", "dark"] as const) {
         }
       };
       check("Secondary text");
+      // For the blur renderer, even a completely black or white backdrop should
+      // leave enough contrast. Native Apple glass chooses its own material.
+      const tint = background("float");
+      if (tint) {
+        const ink = luminance(app.spanStyle("text:Floating action").color);
+        for (const surface of ["#000000ff", "#ffffffff"]) {
+          const fill = luminance(tint, surface);
+          const ratio = (Math.max(ink, fill) + 0.05) / (Math.min(ink, fill) + 0.05);
+          if (ratio < 4.5) failures.push([style, "Floating action", surface, ratio.toFixed(2)].join(" "));
+        }
+      }
       for (const variant of ["success", "warning", "danger", "info", "destructive"]) {
         check("Badge " + variant, "badge-" + variant);
       }

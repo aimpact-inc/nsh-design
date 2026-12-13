@@ -1,27 +1,36 @@
 import { colorScheme, mount, Scroll, setColorScheme, setTheme, signal, View, windowSize } from "nsh";
 import { Icon, IconButton, Select, Tabs, TabsList, TabsTrigger } from "nsh-design";
-import { designTheme, type DesignStyle } from "nsh-design/themes";
+import { glassTokens, mergeTokens } from "nsh-design/themes";
+import { themes } from "./brands.ts";
+import { Materials } from "./Materials.tsx";
 import { Text } from "nsh-design/typography";
 import { Controls } from "./Controls.tsx";
 import { Icons, Type } from "./Foundations.tsx";
 
-const themes = [
-  { value: "soft", title: "Soft" },
-  { value: "blueprint", title: "Blueprint" },
-  { value: "studio", title: "Studio" },
-];
-const pages = ["Components", "Icons", "Typography"];
+const pages = ["Components", "Icons", "Typography", "Glass"];
 
 function App() {
   const page = signal("Components");
-  const style = signal<DesignStyle>("soft");
+  const style = signal(themes[0]!.value);
+  const glass = signal(true);
+  function apply(brand: string | null, enabled: boolean) {
+    const choice = themes.find(item => item.value === brand);
+    if (!choice) return;
+    setTheme({ cssVars: mergeTokens(choice.theme.cssVars, enabled ? glassTokens : {}) });
+    style.set(choice.value);
+    glass.set(enabled);
+  }
   const narrow = () => windowSize().width < 360;
-  const wide = () => windowSize().width >= 760;
+  const wide = () => windowSize().width >= 820;
   const navigation = () => (
     <Tabs value={page()} onValueChange={page.set} class={wide() ? "" : "flex-1"}>
       <TabsList accessibilityLabel="Browse library" class={wide() ? "" : "w-full"}>
         <Each of={pages} key={label => label}>
-          {label => <TabsTrigger testID={"page-" + label()} value={label()}>{label()}</TabsTrigger>}
+          {label => (
+            <TabsTrigger testID={"page-" + label()} value={label()} accessibilityLabel={label()}>
+              {windowSize().width < 440 && label() === "Typography" ? "Type" : label()}
+            </TabsTrigger>
+          )}
         </Each>
       </TabsList>
     </Tabs>
@@ -40,12 +49,7 @@ function App() {
           <View class={wide() ? "flex-1 flex-row items-center justify-end gap-2" : "flex-row items-center gap-1"}>
             <Select
               size="sm" class="w-28" accessibilityLabel="Theme" testID="theme" items={themes}
-              value={style()} onValueChange={next => {
-                if (next === "soft" || next === "studio" || next === "blueprint") {
-                  style.set(next);
-                  setTheme(designTheme(next));
-                }
-              }}
+              value={style()} onValueChange={next => apply(next, glass())}
             />
             <IconButton compact testID="scheme" icon={colorScheme() === "dark" ? "sun" : "moon"}
               label={colorScheme() === "dark" ? "Light mode" : "Dark mode"}
@@ -61,6 +65,9 @@ function App() {
               <If when={current() === "Components"}><Controls /></If>
               <If when={current() === "Icons"}><Icons /></If>
               <If when={current() === "Typography"}><Type /></If>
+              <If when={current() === "Glass"}>
+                <Materials glass={glass()} onChange={enabled => apply(style(), enabled)} />
+              </If>
             </View>
           </Scroll>
         )}
@@ -69,5 +76,5 @@ function App() {
   );
 }
 
-setTheme(designTheme("soft"));
+setTheme({ cssVars: mergeTokens(themes[0]!.theme.cssVars, glassTokens) });
 mount(App);
