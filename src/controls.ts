@@ -6,6 +6,8 @@ export interface ControlDefaults {
   readonly titleFont?: string;
   /** Class for editable text when it needs a different family from the window. */
   readonly fieldFont?: string;
+  /** Full host design tokens. NSH 0.9 exposes only their first family through token(). */
+  readonly fontStacks?: { readonly sans?: string; readonly mono?: string };
   readonly cardRadius?: "lg" | "xl";
   readonly radioIndicator?: "solid" | "ring";
   readonly statusColors?: "shared" | "separate-text";

@@ -1,5 +1,6 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
 import { faces, fonts as bundled, native } from "./families.ts";
+import { controlDefaults } from "./controls.ts";
 import { readToken } from "./tokens.ts";
 import { registerFont, Text as NativeText, type TextProps } from "nsh";
 import { Input as NativeInput, type InputProps } from "nsh/base";
@@ -23,6 +24,10 @@ export function ensureFonts() {
 // NSH resolves the first family. A system font can have no explicit name.
 function family(kind: keyof typeof bundled) {
   const name = readToken(kind === "sans" ? "font-sans" : "font-mono");
+  const stack = controlDefaults().fontStacks?.[kind];
+  // Use the host's full fallback list only while its primary face is active.
+  // A switch to a different brand must drop the previous list.
+  if (stack && stack.split(",", 1)[0]?.trim().replace(/^(["'])(.*)\1$/, "$2") === name) return stack;
   if (name === faces[kind]) return bundled[kind];
   return typeof name === "string" && name ? name : native[kind];
 }

@@ -182,8 +182,13 @@ void loadFonts().catch(() => console.warn("Using system fonts"));
 
 The local Latin faces are Inter and JetBrains Mono. Register a custom font in the host
 before choosing its family. Read `fonts.sans` and `fonts.mono` in render expressions so
-they follow changes. With no font tokens the system faces are used. Under the presets,
-Chinese text falls back to installed
+they follow changes. With no font tokens the system faces are used.
+
+NSH 0.9 returns just the first face of a font token. For a host with its own CJK fallback
+lists, pass its original `{ sans, mono }` tokens as `fontStacks` in `setControlDefaults`.
+The typography entry uses a list only while its first family matches the active token.
+Switching to a different brand releases the old fallback list.
+Under the presets, Chinese text falls back to installed
 PingFang, Microsoft YaHei or Noto Sans CJK fonts. `Icon` follows its control's foreground
 and size. Use `class="text-primary"` to change the tint or `size={18}` to change the size.
 Icons are decorative by default. Give an icon-only button a label, or set

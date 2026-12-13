@@ -53,6 +53,23 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+test("registered fallback stacks follow only the active host family", async () => {
+  const app = await open("./brand.fixture.tsx", { width: 640, height: 980 });
+  const body = () => app.spanStyle("text:Body sample").fontFamily;
+  await app.press("id:own");
+  expect(body()).toBe("Georgia");
+  await app.press("id:stacks");
+  expect(body()).toBe('"Georgia", "PingFang SC", serif');
+  expect(app.spanStyle("text:Code sample").fontFamily).toBe("monospace");
+  await app.press("id:official");
+  expect(body()).toContain("Inter");
+  await app.press("id:custom");
+  expect(body()).toBe("system-ui");
+  await app.press("id:own");
+  expect(body()).toBe('"Georgia", "PingFang SC", serif');
+  expect(app.spanStyle("text:Local style").fontFamily).toBe("Fixed face");
+});
+
 test("the gallery can load an app-owned brand and return to a preset without a remount", async () => {
   const app = await open("./App.tsx", { width: 1100, height: 900, colorScheme: "light" });
   await app.press("id:favorite");

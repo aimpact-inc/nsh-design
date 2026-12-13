@@ -1,5 +1,5 @@
 import { mount, setTheme, signal, token, View } from "nsh";
-import { Button, Card } from "nsh-design";
+import { Button, Card, setControlDefaults } from "nsh-design";
 import { Input, Text } from "nsh-design/typography";
 import { colorToken, designTheme, glassMaterial, glassTokens, mergeTokens, type DesignTokens } from "nsh-design/themes";
 import { grove } from "./brands.ts";
@@ -30,6 +30,9 @@ mount(() => {
       <Button testID="own" onPress={() => setTheme({ cssVars: mergeTokens(capability, own) })}>Host only</Button>
       <Button variant="destructive">Remove</Button>
       <Button testID="restore" onPress={() => setTheme(null)}>Manifest</Button>
+      <Button testID="stacks" onPress={() => setControlDefaults({
+        fontStacks: { sans: '"Georgia", "PingFang SC", serif', mono: "'Example Mono', monospace" },
+      })}>Host font stacks</Button>
       <Button testID="float" variant="floating">{glassMaterial()}</Button>
       <View class="flex-row gap-2">
         <Button testID="tinted" onPress={() => setTheme(designTheme("soft", glassTokens, {
