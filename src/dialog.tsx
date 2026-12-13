@@ -1,11 +1,12 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { cleanup, context, effect, signal, Text, untracked, View, type JSX, type ViewRef } from "nsh";
+import { cleanup, context, effect, platform, signal, Text, untracked, View, type JSX, type ViewRef } from "nsh";
 import { controlDefaults } from "./controls.ts";
 import { AlertDialog as BaseAlertDialog, type AlertDialogOptions as BaseAlertDialogOptions } from "nsh/base";
 import { Button } from "./button.tsx";
 import { Icon } from "./icon.tsx";
 import { ModalLayer } from "./modal.tsx";
 import { trackOverlay } from "./overlay.ts";
+import { touchSlop } from "./touch.ts";
 import { cn, renderContent, uiStrings } from "./utils.tsx";
 
 interface DialogState {
@@ -69,7 +70,10 @@ export function Dialog(props: DialogProps) {
         closeOnEscape={dismissible()}
         accessibilityLabel={title()}
         accessibilityDescription={description()}
-        class="items-center justify-center"
+        class={cn(
+          "items-center justify-center",
+          !platform.desktop && "px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)]",
+        )}
         onOpen={() => {
           // Also blurs any previously focused background input on Windows, so Escape reaches the dialog.
           (props.initialFocusRef?.() ?? closeButton)?.focus();
@@ -87,6 +91,7 @@ export function Dialog(props: DialogProps) {
                 testID={props.testID === undefined ? undefined : `${props.testID}-close`}
                 variant="ghost"
                 size="icon-sm"
+                hitSlop={touchSlop(32)}
                 disabled={!dismissible()}
                 accessibilityLabel={uiStrings().close}
                 ref={(node) => {

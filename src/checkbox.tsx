@@ -4,6 +4,7 @@ import { Checkbox as BaseCheckbox } from "nsh/base";
 import { Icon } from "./icon.tsx";
 import { cn, focusRing } from "./utils.tsx";
 import { motion } from "./motion.ts";
+import { touchRow, touchSlop } from "./touch.ts";
 
 export interface CheckboxProps {
   checked?: boolean;
@@ -28,8 +29,9 @@ export function Checkbox(props: CheckboxProps) {
       disabled={Boolean(props.disabled)}
       invalid={Boolean(props.invalid)}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
+      hitSlop={props.label ? undefined : touchSlop(16)}
       onChange={(e) => props.onChange?.(e.checked)}
-      class={cn("flex-row items-center gap-2 rounded-sm disabled:opacity-50", focusRing)}
+      class={cn("flex-row items-center gap-2 rounded-sm disabled:opacity-50", props.label && touchRow, focusRing)}
       indicatorClass={cn(
         "size-4 items-center justify-center rounded-[4px] border shadow-xs dark:bg-input/30",
         props.invalid ? "border-destructive" : "border-input",

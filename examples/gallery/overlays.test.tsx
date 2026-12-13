@@ -81,3 +81,60 @@ describe("overlay accessibility and focus", () => {
     await app.waitFor("text:Chosen: zoom");
   });
 });
+
+const PHONE = { width: 375, height: 812, safeArea: { top: 47, bottom: 34 } } as const;
+
+describe("phones", () => {
+  for (const [platform, target] of [["ios", 44], ["android", 48], ["macos", 0]] as const) {
+    test(`choice and menu rows are ${target ? `at least ${target} pt` : "compact"} on ${platform}`, async () => {
+      const app = await open("./overlays.fixture.tsx", { ...OPEN, platform });
+      const height = (id: string) => app.layout(`id:${id}`)!.height;
+      const fits = (id: string) => (target ? height(id) >= target : height(id) < 44);
+      expect(fits("demo-check")).toBe(true);
+      expect(fits("demo-radio")).toBe(true);
+      await app.press("id:open-menu");
+      await app.waitFor("id:demo-rename");
+      expect(fits("demo-rename")).toBe(true);
+      expect(fits("demo-sub-view")).toBe(true);
+    });
+  }
+
+  test("a toast fits a phone's width and stays above the home indicator", async () => {
+    const app = await open("./overlays.fixture.tsx", PHONE);
+    await app.press("id:open-toast");
+    await app.waitFor("text:Saved");
+    const toast = app.layout("id:toast-stack")!;
+    expect([toast.x, toast.x + toast.width]).toEqual([16, 359]);
+    expect(toast.y + toast.height).toBe(812 - 34 - 16);
+  });
+
+  test("a toast keeps its 360 pt on a desktop", async () => {
+    const app = await open("./overlays.fixture.tsx", { ...OPEN, platform: "macos" });
+    await app.press("id:open-toast");
+    await app.waitFor("text:Saved");
+    expect(app.layout("id:toast-stack")?.width).toBe(360);
+  });
+
+  test("a sheet keeps its ✕ and content inside the safe area", async () => {
+    const app = await open("./overlays.fixture.tsx", PHONE);
+    await app.press("id:open-sheet");
+    await app.waitFor("id:demo-sheet-close");
+    expect(app.layout("id:demo-sheet-close")?.y).toBe(47 + 12);
+    expect(app.layout("text:Details")!.y >= 47).toBe(true);
+    await app.press("id:demo-sheet-close");
+    await app.waitFor("id:demo-sheet", { state: "gone" });
+    await app.press("id:open-bottom-sheet");
+    await app.waitFor("id:sheet-body");
+    const body = app.layout("id:sheet-body")!;
+    expect(body.y + body.height <= 812 - 34).toBe(true);
+  });
+
+  test("a dialog keeps a gutter on a phone", async () => {
+    const app = await open("./overlays.fixture.tsx", PHONE);
+    await app.press("id:open-dialog");
+    await app.waitFor("id:demo-dialog-close");
+    const close = app.layout("id:demo-dialog-close")!;
+    // The panel's edge is 12 pt past the ✕, plus its 1 pt border.
+    expect(close.x + close.width + 13).toBe(375 - 16);
+  });
+});

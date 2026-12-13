@@ -58,6 +58,11 @@ export function InputGroupInput(props: Omit<InputProps, "size" | "invalid" | "ty
       disabled={Boolean(props.disabled)}
       autoFocus={props.autoFocus}
       maxLength={props.maxLength}
+      keyboardType={props.keyboardType}
+      returnKeyType={props.returnKeyType}
+      autoCapitalize={props.autoCapitalize}
+      autoCorrect={props.autoCorrect}
+      autoComplete={props.autoComplete}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityDescribedBy={props.accessibilityDescribedBy}
       accessibilityState={{ disabled: Boolean(props.disabled) }}

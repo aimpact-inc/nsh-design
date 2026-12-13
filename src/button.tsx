@@ -8,6 +8,7 @@ import { Button as BaseButton } from "nsh/base";
 import { Spinner } from "./spinner.tsx";
 import { cn, focusRing, Foreground, renderContent } from "./utils.tsx";
 import { motion } from "./motion.ts";
+import { buttonSlop } from "./touch.ts";
 
 /**
  * shadcn/ui's variants, plus `overlay` (kit extension): a transparent hit area over a picture (a pixel scene). It draws
@@ -117,6 +118,8 @@ export interface ButtonProps {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   testID?: string;
+  /** How far outside its bounds a press still counts. On phones 4 pt by default (none for `overlay`, whose box is exact). */
+  hitSlop?: number;
   /** Layout only (width, flex, margin): the look comes from `variant` and `size`. */
   class?: string;
   /** Forwarded to the base button, so that an owner can give it the focus back. */
@@ -156,6 +159,7 @@ export function Button(props: ButtonProps) {
       role={props.role}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityHint={props.accessibilityHint}
+      hitSlop={props.hitSlop ?? (variant() === "overlay" ? undefined : buttonSlop)}
       onPress={props.onPress}
       ref={props.ref}
       style={variant() === "floating" && glassMaterial() === "native"

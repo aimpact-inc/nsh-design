@@ -1,7 +1,7 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
 import { type InputRef, type ViewRef } from "nsh";
-import { Input as BaseInput } from "nsh/base";
+import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 import { cn, focusRing } from "./utils.tsx";
 import { motion } from "./motion.ts";
 
@@ -21,7 +21,10 @@ export function fieldText(): string {
   return cn("text-sm text-foreground placeholder:text-muted-foreground", controlDefaults().fieldFont);
 }
 
-export interface InputProps {
+/** What a phone's software keyboard shows and corrects, and what autofill offers (`autoCapitalize="none"` for an id). */
+export type KeyboardProps = Pick<BaseInputProps, "keyboardType" | "returnKeyType" | "autoCapitalize" | "autoCorrect" | "autoComplete">;
+
+export interface InputProps extends KeyboardProps {
   ref?: InputRef | ((ref: InputRef) => void);
   /** `password` hides what is typed. */
   type?: "text" | "password";
@@ -61,6 +64,11 @@ export function Input(props: InputProps) {
       disabled={Boolean(props.disabled)}
       autoFocus={props.autoFocus}
       maxLength={props.maxLength}
+      keyboardType={props.keyboardType}
+      returnKeyType={props.returnKeyType}
+      autoCapitalize={props.autoCapitalize}
+      autoCorrect={props.autoCorrect}
+      autoComplete={props.autoComplete}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityDescribedBy={props.accessibilityDescribedBy}
       accessibilityState={{ disabled: Boolean(props.disabled), invalid: Boolean(props.invalid) }}

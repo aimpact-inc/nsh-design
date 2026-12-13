@@ -80,6 +80,13 @@ mount(() => {
 export their parts. Use `cardVariants({ size: "xs", variant: "muted" })` or `buttonVariants()`
 on a host view that needs its own ref, accessibility role or event bindings.
 
+### On phones
+
+On iOS and Android, labeled checkboxes, radio items and menu and select rows are at least 44 or 48 pt tall. Buttons
+take presses 4 pt outside their box; `hitSlop` changes that. `Sheet`, `Dialog` and `Toaster` keep clear of the notch
+and the home indicator. `Input` and `Textarea` take `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`
+and `autoComplete`. Desktops keep the compact sizes. Use `<Switch size="lg">` where a finger presses it.
+
 ## Themes and typography
 
 ### Choose a brand in the app

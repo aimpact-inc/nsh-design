@@ -4,6 +4,7 @@ import { context, Text, View, type JSX } from "nsh";
 import { Radio as BaseRadio, RadioGroup as BaseRadioGroup } from "nsh/base";
 import { cn, focusRing } from "./utils.tsx";
 import { motion } from "./motion.ts";
+import { touchRow } from "./touch.ts";
 
 interface RadioGroupState {
   value: () => string | null | undefined;
@@ -73,7 +74,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       disabled={Boolean(props.disabled)}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
       onChange={() => group.select(props.value)}
-      class={cn("flex-row items-center gap-3 rounded-md px-3 py-2 hover:bg-accent disabled:opacity-50", motion.color, focusRing)}
+      class={cn("flex-row items-center gap-3 rounded-md px-3 py-2 hover:bg-accent disabled:opacity-50", touchRow, motion.color, focusRing)}
     >
       <View
         testID={props.testID ? `${props.testID}-disc` : undefined}

@@ -1,10 +1,11 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { cleanup, Text, View, type JSX, type ViewRef } from "nsh";
+import { cleanup, platform, Text, View, type JSX, type ViewRef } from "nsh";
 import { controlDefaults } from "./controls.ts";
 import { Button } from "./button.tsx";
 import { Icon } from "./icon.tsx";
 import { ModalLayer } from "./modal.tsx";
 import { trackOverlay } from "./overlay.ts";
+import { touchSlop } from "./touch.ts";
 import { cn, uiStrings } from "./utils.tsx";
 
 export interface SheetProps {
@@ -28,6 +29,22 @@ const SIDES = {
   top: { layer: "justify-start", panel: "w-full border-b" },
 } as const;
 
+/** On phones the panel fills to the screen's edges and keeps its content clear of the notch and the home indicator. */
+const SAFE_AREA = {
+  right: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)]",
+  left: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]",
+  bottom: "pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
+  top: "pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
+} as const;
+
+/** The same for the ✕, which the panel's padding does not move. */
+const CLOSE_SAFE_AREA = {
+  right: "mt-[env(safe-area-inset-top)] mr-[env(safe-area-inset-right)]",
+  left: "mt-[env(safe-area-inset-top)]",
+  bottom: "mr-[env(safe-area-inset-right)]",
+  top: "mt-[env(safe-area-inset-top)] mr-[env(safe-area-inset-right)]",
+} as const;
+
 /**
  * shadcn/ui's Sheet: a `background` panel at an edge, `shadow-lg`, a ✕ at the top right, on the kit's `ModalLayer` (its
  * backdrop is hidden from screen readers, which `nsh/base`'s `Sheet` backdrop is not). Its ✕ takes the focus as it
@@ -35,7 +52,8 @@ const SIDES = {
  */
 export function Sheet(props: SheetProps) {
   trackOverlay(() => props.open);
-  const side = () => SIDES[props.side ?? "right"];
+  const edge = () => props.side ?? "right";
+  const side = () => SIDES[edge()];
   const close = () => props.onOpenChange(false);
   let closeButton: ViewRef | undefined;
   cleanup(() => {
@@ -52,13 +70,14 @@ export function Sheet(props: SheetProps) {
       onDismiss={close}
       onBackdropPress={close}
     >
-      <View class={cn("gap-4 border-border bg-background shadow-lg", side().panel, props.class)}>
+      <View class={cn("gap-4 border-border bg-background shadow-lg", side().panel, !platform.desktop && SAFE_AREA[edge()], props.class)}>
         {/* The ✕ comes first in the focus order, before the content, and sits over its top right corner. */}
-        <View class="absolute right-3 top-3 z-10">
+        <View class={cn("absolute right-3 top-3 z-10", !platform.desktop && CLOSE_SAFE_AREA[edge()])}>
           <Button
             testID={props.testID === undefined ? undefined : `${props.testID}-close`}
             variant="ghost"
             size="icon-sm"
+            hitSlop={touchSlop(32)}
             accessibilityLabel={uiStrings().close}
             ref={(node) => {
               closeButton = node;
