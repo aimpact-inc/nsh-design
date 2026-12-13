@@ -1,6 +1,7 @@
 import { mount, setTheme, signal, Text, View } from "nsh";
 import { Button, Icon } from "nsh-design";
-import { canRefract, designTheme, liquidGlassTokens, type DesignTokens } from "nsh-design/themes";
+import { canRefract, liquidGlassTokens } from "nsh-design/liquid";
+import { designTheme, type DesignTokens } from "nsh-design/themes";
 
 const brand = { theme: { "glass-foreground": "#082c35", "glass-tint": "#bceeebb0" } };
 function apply(overrides: DesignTokens = {}) {

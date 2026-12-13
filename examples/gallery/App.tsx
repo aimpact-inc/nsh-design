@@ -1,6 +1,7 @@
 import { colorScheme, mount, Scroll, setColorScheme, setTheme, signal, View, windowSize } from "nsh";
 import { Icon, IconButton, Select, Tabs, TabsList, TabsTrigger } from "nsh-design";
-import { glassTokens, liquidGlassTokens, mergeTokens } from "nsh-design/themes";
+import { liquidGlassTokens } from "nsh-design/liquid";
+import { glassTokens, mergeTokens } from "nsh-design/themes";
 import { themes } from "./brands.ts";
 import { Materials } from "./Materials.tsx";
 import { Text } from "nsh-design/typography";

@@ -1,5 +1,6 @@
 import { expect, open, test } from "nsh/test";
-import { canRefract, glassMaterial, glassTokens, liquidGlassTokens, mergeTokens } from "nsh-design/themes";
+import { canRefract, liquidGlassTokens } from "nsh-design/liquid";
+import { glassMaterial, glassTokens, mergeTokens } from "nsh-design/themes";
 
 test("material policy keeps native glass, background blur and opaque fallbacks separate", () => {
   const phone = { name: "android", version: "31", idiom: "phone" } as const;

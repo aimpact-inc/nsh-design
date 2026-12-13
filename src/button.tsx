@@ -1,8 +1,8 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
 import { colorClass, colorToken, destructiveText } from "./tokens.ts";
-import { floatingSurface, glassMaterial, wantsRefraction } from "./material.ts";
-import { Lens } from "./lens.tsx";
+import { floatingSurface, glassMaterial } from "./material.ts";
+import { refraction } from "./refraction.ts";
 import { signal, type JSX, type ViewRef } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { Spinner } from "./spinner.tsx";
@@ -122,7 +122,7 @@ export interface ButtonProps {
   /** Forwarded to the base button, so that an owner can give it the focus back. */
   ref?: ViewRef | ((node: ViewRef) => void);
   onPress?: () => void;
-  /** Reports when the optional floating lens starts or stops drawing. */
+  /** Reports when the floating lens of `nsh-design/liquid` starts or stops drawing. */
   onRefractionChange?: (active: boolean) => void;
   /** Text, a Lucide `Icon`, or both (`<Icon name="plus" />Add`). */
   children?: JSX.Element;
@@ -137,7 +137,7 @@ export function Button(props: ButtonProps) {
   const size = () => props.size ?? "default";
   const selected = () => Boolean(props.selected);
   const ready = signal(false);
-  const lens = () => variant() === "floating" && !selected() && wantsRefraction();
+  const lens = () => variant() === "floating" && !selected() ? refraction() : undefined;
   const finish = () => ready() && lens() ? "lens" : variant();
   const foreground = () => variantText(finish(), selected());
   function setActive(next: boolean) {
@@ -162,7 +162,7 @@ export function Button(props: ButtonProps) {
         ? { glassTintColor: colorToken("glass-native-tint", "") || undefined } : undefined}
       class={cn(box(finish(), size()), props.class)}
     >
-      <If when={lens()}><Lens onActive={setActive} /></If>
+      <If when={lens()}>{layer => { const { Layer } = layer(); return <Layer onActive={setActive} />; }}</If>
       <Foreground.Provider value={foreground}>
         <If when={props.loading}>
           <Spinner />

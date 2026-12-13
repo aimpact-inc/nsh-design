@@ -65,8 +65,9 @@ mount(() => {
 | [`nsh-design`](src/index.ts) | Controls, `Icon`, layout helpers, class recipes, control defaults and translations |
 | [`nsh-design/icons`](src/icon.tsx) | `Icon`, `IconName` and `iconNames()` for a picker |
 | [`nsh-design/typography`](src/typography.tsx) | Font-aware `Text` and native `Input`, `fonts.sans`, `fonts.mono`, `loadFonts()` |
-| [`nsh-design/themes`](src/themes.ts) | `designTheme`, `mergeTokens`, `colorToken`, `glassTokens`, `liquidGlassTokens`, `glassMaterial`, `canRefract`, `DesignTokens` and `DesignStyle` |
+| [`nsh-design/themes`](src/themes.ts) | `designTheme`, `mergeTokens`, `colorToken`, `glassTokens`, `glassMaterial`, `DesignTokens` and `DesignStyle` |
 | [`nsh-design/motion`](src/motion.ts) | `motion` and `dialogAnimation()` with reduced-motion behavior |
+| [`nsh-design/liquid`](src/liquid.tsx) | `liquidGlassTokens`, `canRefract` and the lens they turn on. Adds NSH's `shader` feature to the app |
 
 | Area | Controls |
 | --- | --- |
@@ -167,12 +168,15 @@ blurs the backdrop while keeping the label sharp.
 ### Optional refraction
 
 Use `liquidGlassTokens` in place of `glassTokens` to bend the background at the edge of
-the same floating button. The preset includes the platform fallback. A host can tune it
+the same floating button. Importing `nsh-design/liquid` gives the button its lens. Without
+that import the glass tokens select the platform material only, and a release build leaves
+out NSH's `shader` feature with the crates behind it. The preset includes the platform fallback. A host can tune it
 with its own token maps, with or without an official color theme.
 
 ```ts
 import { setTheme } from "nsh";
-import { liquidGlassTokens, mergeTokens, type DesignTokens } from "nsh-design/themes";
+import { liquidGlassTokens } from "nsh-design/liquid";
+import { mergeTokens, type DesignTokens } from "nsh-design/themes";
 
 function applyLens(brand: DesignTokens, reduceTransparency: boolean) {
   const preference = reduceTransparency ? { theme: { "glass-blur": 0 } } : {};
@@ -196,7 +200,7 @@ per fragment and no animation clock. A selected button keeps its accent fill.
 
 On iOS and macOS, both presets keep the system material in the table above.
 On Android API 29+, Windows, Linux and web, `canRefract()` checks whether the renderer
-can try the [WGSL lens](src/lens.tsx). `glassMaterial()` continues to report the platform
+can try the [WGSL lens](src/liquid.tsx). `glassMaterial()` continues to report the platform
 fallback. It stays visible until the first shader frame and on a pipeline refusal.
 The [gallery](examples/gallery/Materials.tsx) uses the optional `onRefractionChange`
 callback to show when the lens is actually drawing. Only a mounted `Button` renders

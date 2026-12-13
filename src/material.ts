@@ -1,4 +1,4 @@
-import { platform, shadersAvailable, type PlatformInfo, type Theme } from "nsh";
+import { platform, type PlatformInfo, type Theme } from "nsh";
 import { colorClass, readToken } from "./tokens.ts";
 
 /** Opt-in surface for floating actions. A host can override any part or turn it off with zero blur. */
@@ -15,21 +15,9 @@ export const glassTokens = {
   },
 } satisfies Theme["cssVars"];
 
-/** Same fallback as glassTokens, with an opt-in lens on capable renderers. */
-export const liquidGlassTokens = {
-  ...glassTokens,
-  theme: {
-    ...glassTokens.theme,
-    "glass-depth": "13px",
-    "glass-index": 1.48,
-    "glass-rim": "1.35px",
-    "glass-sheen": 0.88,
-  },
-} satisfies Theme["cssVars"];
+export type Target = Pick<PlatformInfo, "name" | "version" | "idiom">;
 
-type Target = Pick<PlatformInfo, "name" | "version" | "idiom">;
-
-function positive(value: unknown): value is number {
+export function positive(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
@@ -49,25 +37,6 @@ export function glassMaterial(target: Target = platform, blur = readToken("glass
     default:
       return "solid";
   }
-}
-
-/** Whether to offer a custom lens. Apple platforms keep their system materials. */
-export function canRefract(target: Target = platform, shaders = shadersAvailable()): boolean {
-  if (!shaders || target.idiom === "terminal") return false;
-  switch (target.name) {
-    // NSH's Android backdrop reader requires HardwareRenderer and ImageReader.
-    case "android": return Number.parseInt(target.version, 10) >= 29;
-    case "linux":
-    case "web":
-    case "windows": return true;
-    // NSH 0.9 on iOS captures the whole window except the shader itself,
-    // which could include a second copy of the button's label.
-    default: return false;
-  }
-}
-
-export function wantsRefraction() {
-  return positive(readToken("glass-depth")) && positive(readToken("glass-blur")) && canRefract();
 }
 
 export function floatingSurface() {

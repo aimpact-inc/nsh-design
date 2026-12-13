@@ -2,7 +2,7 @@
 import type { Theme } from "nsh";
 import { fonts, tracking } from "./families.ts";
 export { colorToken } from "./tokens.ts";
-export { glassTokens, liquidGlassTokens, glassMaterial, canRefract } from "./material.ts";
+export { glassTokens, glassMaterial } from "./material.ts";
 
 export type DesignStyle = "soft" | "blueprint" | "studio" | "lime";
 /** The same maps used by nsh.json. Applications may include their own semantic tokens. */
