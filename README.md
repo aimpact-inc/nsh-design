@@ -119,6 +119,12 @@ The default controls use the shared status colors and primary progress fill.
 
 ## Verify a change
 
+When sharing a new Git revision that changes the installed code, give it a new
+version in `nsh.json`. NSH 0.9.0 can restore a locked Git package into a directory
+named after its version. Two revisions with the same version can reuse the first
+installation. Check the consumer's lockfile and test both a fresh install and an
+upgrade with the previous version still cached.
+
 The [contrast tests](examples/gallery/contrast.test.tsx) check the actual foregrounds and fills
 of status badges, secondary text and primary and destructive buttons across all presets.
 They composite translucent fills over page, card and muted backgrounds. Normal-size text
