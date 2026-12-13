@@ -25,13 +25,15 @@ export function controlDefaults(): ControlDefaults {
   return defaults();
 }
 
+// Small text on a primary tint needs more contrast than a primary fill.
+const accentText = "text-[color-mix(in_srgb,var(--primary)_70%,var(--foreground))]";
 const shared = {
   success: "text-success",
   warning: "text-warning",
   danger: "text-destructive",
   dangerMuted: "text-destructive/90",
-  info: "text-primary",
-  accent: "text-primary",
+  info: accentText,
+  accent: accentText,
 };
 
 const separate: typeof shared = {
