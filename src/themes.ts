@@ -55,11 +55,13 @@ const styles = {
       background: "#ffffff", foreground: "#0a0c10", border: "#dadde3", muted: "#f4f5f7",
       "muted-foreground": "#59616e", primary: "#0a0c10", "primary-foreground": "#cfff0f",
       secondary: "#1c0f48", "secondary-foreground": "#ffffff", "brand-text": "#1c0f48", info: "#1351c5",
+      success: "#097030", warning: "#a54200", destructive: "#bc102c",
     },
     dark: {
       background: "#0a0c10", foreground: "#f1f3f6", card: "#12151b", border: "#2a2f39",
       muted: "#1a1e26", "muted-foreground": "#9aa1ad", primary: "#cfff0f", "primary-foreground": "#0a0c10",
       secondary: "#1c0f48", "secondary-foreground": "#cfff0f", info: "#80b8ff", "chart-5": "#80b8ff",
+      success: "#3fe07f", warning: "#ffa41b", destructive: "#ff5a5f",
     },
   },
 };
