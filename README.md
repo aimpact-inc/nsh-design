@@ -21,7 +21,7 @@ Edit the form, preview an invitation, or open a control's TSX with the code butt
 **Typography** shows Chinese and Latin text, tabular numbers and code.
 **Glass** switches a floating action between a solid fill and the available platform material.
 The theme menu switches between Soft, Blueprint, Studio, Lime and [Grove](examples/gallery/brands.ts).
-Grove lives in the example app. All four choices support light and dark mode.
+Grove lives in the example app. All five choices support light and dark mode.
 
 ## Use in an app
 
