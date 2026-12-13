@@ -1,0 +1,14 @@
+[package]
+name = "nsh-design"
+version = "0.2.5"
+edition = "2024"
+license = "Apache-2.0"
+description = "Controls, themes, typography and icons for Native Shell (NSH) apps in TSX"
+repository = "https://github.com/aimpact-inc/nsh-design"
+readme = "README.md"
+keywords = ["nshm", "nsh", "ui", "components"]
+categories = ["gui"]
+# The TSX package nsh.json describes, for `nsh add nsh-design`.
+include = ["/Cargo.toml", "/README.md", "/LICENSE*", "/NOTICE", "/nsh.json", "/src/**/*"]
+
+[workspace]

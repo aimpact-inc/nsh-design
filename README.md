@@ -30,6 +30,8 @@ For a reproducible Git dependency, set `REV` to the full commit you reviewed and
 both `nsh.json` and `nsh.lock`.
 
 ```sh
+nsh add nsh-design
+# Or a Git commit you reviewed
 nsh add github:aimpact-inc/nsh-design --rev "$REV"
 nsh check
 ```
