@@ -1,6 +1,6 @@
 import { computed, signal, View, windowSize } from "nsh";
 import { Button, Card, Icon, Input, Tabs, TabsList, TabsTrigger, iconNames, type IconName } from "nsh-design";
-import { Text } from "nsh-design/typography";
+import { fonts, Text } from "nsh-design/typography";
 import { Snippet } from "./Snippet.tsx";
 
 export function Icons() {
@@ -64,7 +64,7 @@ export function Type() {
     <View class="gap-5">
       <Text role="header" class="text-3xl font-semibold tracking-tight text-foreground">Typography</Text>
       <Card>
-        <Text class="text-xs font-medium text-muted-foreground">Inter · UI text</Text>
+        <Text class="text-xs font-medium text-muted-foreground">{fonts.sans.split(",")[0]} · UI text</Text>
         <Text testID="heading" class="text-3xl font-semibold tracking-tight text-foreground">The shape of a good idea.</Text>
         <Text class="text-base leading-relaxed text-foreground">Review the changes, then start a new build.</Text>
         <Text class="text-base leading-relaxed text-foreground">審閱變更，確認後再開始建置。</Text>
@@ -72,7 +72,7 @@ export function Type() {
         <Snippet code={'<Text class="text-base font-semibold text-foreground">Title</Text>'} />
       </Card>
       <Card>
-        <Text class="text-xs font-medium text-muted-foreground">JetBrains Mono · Code</Text>
+        <Text class="text-xs font-medium text-muted-foreground">{fonts.mono.split(",")[0]?.replace(/['"]/g, "")} · Code</Text>
         <Text testID="mono" class="font-mono text-lg text-primary">const scale = 1.25</Text>
         <Text class="font-mono text-base text-foreground">0O 1lI + - ( ) [ ] // 6 × 8</Text>
         <Snippet code={'<Text class="font-mono text-sm">const scale = 1.25</Text>'} />

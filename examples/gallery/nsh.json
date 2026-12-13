@@ -7,8 +7,8 @@
   },
   "theme": {
     "cssVars": {
-      "light": { "success": "#0f6953", "warning": "#884d08", "success-text": "#214e45" },
-      "dark": { "success": "#65dabb", "warning": "#ffc46d", "success-text": "#93efb8" }
+      "light": { "success": "#0f6953", "warning": "#884d08", "success-text": "#214e45", "destructive-foreground": "#ffffff" },
+      "dark": { "success": "#65dabb", "warning": "#ffc46d", "success-text": "#93efb8", "destructive-foreground": "#ffffff" }
     }
   }
 }

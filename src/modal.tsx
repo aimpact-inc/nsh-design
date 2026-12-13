@@ -3,6 +3,7 @@ import { computed, View, type JSX } from "nsh";
 import { Dialog as BaseDialog } from "nsh/base";
 import { cn } from "./utils.tsx";
 import { dialogAnimation } from "./motion.ts";
+import { colorClass } from "./tokens.ts";
 
 export interface ModalLayerProps {
   open: boolean;
@@ -57,7 +58,7 @@ export function ModalLayer(props: ModalLayerProps) {
         testID={props.testID === undefined ? undefined : `${props.testID}-backdrop`}
         accessibilityElementsHidden
         focusable={false}
-        class="absolute inset-0 bg-black/50"
+        class={cn("absolute inset-0", colorClass("bg", "scrim", "bg-black/50"))}
         onPress={() => props.onBackdropPress?.()}
       />
       {props.children}
