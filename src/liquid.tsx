@@ -1,6 +1,35 @@
-import { cleanup, Shader, signal, token } from "nsh";
-import { liquidGlassTokens } from "./material.ts";
+// Importing this entry lets floating buttons draw the lens.
+import { cleanup, platform, Shader, shadersAvailable, signal, token, type Theme } from "nsh";
+import { glassTokens, positive, type Target } from "./material.ts";
+import { installRefraction } from "./refraction.ts";
 import { colorToken, readToken } from "./tokens.ts";
+
+/** Same fallback as glassTokens, with an opt-in lens on capable renderers. */
+export const liquidGlassTokens = {
+  ...glassTokens,
+  theme: {
+    ...glassTokens.theme,
+    "glass-depth": "13px",
+    "glass-index": 1.48,
+    "glass-rim": "1.35px",
+    "glass-sheen": 0.88,
+  },
+} satisfies Theme["cssVars"];
+
+/** Whether to offer a custom lens. Apple platforms keep their system materials. */
+export function canRefract(target: Target = platform, shaders = shadersAvailable()): boolean {
+  if (!shaders || target.idiom === "terminal") return false;
+  switch (target.name) {
+    // NSH's Android backdrop reader requires HardwareRenderer and ImageReader.
+    case "android": return Number.parseInt(target.version, 10) >= 29;
+    case "linux":
+    case "web":
+    case "windows": return true;
+    // NSH 0.9 on iOS captures the whole window except the shader itself,
+    // which could include a second copy of the button's label.
+    default: return false;
+  }
+}
 
 function scalar(key: string, fallback: number, min: number, max: number) {
   const value = readToken(key);
@@ -20,7 +49,7 @@ function uniforms() {
 }
 
 /** A decoration inside the existing press target. Keep the fallback until a frame is ready. */
-export function Lens(props: { onActive: (active: boolean) => void }) {
+function Lens(props: { onActive: (active: boolean) => void }) {
   const failed = signal(false);
   function onError() {
     failed.set(true);
@@ -74,3 +103,9 @@ fn shade(uv: vec2f) -> vec4f {
                      clamp(uniforms.edge.a * uniforms.sheen * (glint + glow), 0.0, 1.0));
   return vec4f(outColor, cover);
 }`;
+
+function wantsRefraction() {
+  return positive(readToken("glass-depth")) && positive(readToken("glass-blur")) && canRefract();
+}
+
+installRefraction({ wanted: wantsRefraction, Layer: Lens });

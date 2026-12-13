@@ -1,7 +1,8 @@
 import { Canvas, signal, token, View, windowSize } from "nsh";
 import { Slider } from "nsh/base";
 import { Button, Card, Icon, Switch } from "nsh-design";
-import { canRefract, glassMaterial, liquidGlassTokens } from "nsh-design/themes";
+import { canRefract, liquidGlassTokens } from "nsh-design/liquid";
+import { glassMaterial } from "nsh-design/themes";
 import { Text } from "nsh-design/typography";
 import { Snippet } from "./Snippet.tsx";
 
