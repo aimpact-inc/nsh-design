@@ -3,7 +3,7 @@
   "packages": [
     {
       "name": "nsh-design",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "path": "../..",
       "exports": {
         "nsh-design": "./src/index.ts",
