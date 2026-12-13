@@ -19,5 +19,6 @@ export const themes = [
   { value: "soft", title: "Soft", theme: designTheme() },
   { value: "blueprint", title: "Blueprint", theme: designTheme("blueprint") },
   { value: "studio", title: "Studio", theme: designTheme("studio") },
+  { value: "lime", title: "Lime", theme: designTheme("lime") },
   { value: "grove", title: "Grove", theme: designTheme("soft", grove) },
 ];

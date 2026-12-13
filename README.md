@@ -20,7 +20,7 @@ Edit the form, preview an invitation, or open a control's TSX with the code butt
 **Icons** searches 197 Lucide vectors and copies a sized TSX snippet.
 **Typography** shows Chinese and Latin text, tabular numbers and code.
 **Glass** switches a floating action between a solid fill and the available platform material.
-The theme menu switches between Soft, Blueprint, Studio and [Grove](examples/gallery/brands.ts).
+The theme menu switches between Soft, Blueprint, Studio, Lime and [Grove](examples/gallery/brands.ts).
 Grove lives in the example app. All four choices support light and dark mode.
 
 ## Use in an app
@@ -88,7 +88,7 @@ Workflow, Whiteboard and catalog registrations can stay mounted when that choice
 | Starting point | App entry |
 | --- | --- |
 | Your existing NSH theme | Keep `theme.cssVars` in `nsh.json`. There is no setup call. |
-| A built-in palette | Call `setTheme(designTheme("soft"))` with Soft, Blueprint or Studio. |
+| A built-in palette | Call `setTheme(designTheme("soft"))` with Soft, Blueprint, Studio or Lime. |
 | Your tokens over a preset | Call `setTheme(designTheme("soft", featureTokens, brand))`. |
 | Only your token maps | Call `setTheme({ cssVars: mergeTokens(featureTokens, brand) })`. |
 | Return to the original app theme | Call `setTheme(null)`. |
