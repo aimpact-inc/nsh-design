@@ -1,0 +1,18 @@
+NSH Design
+Copyright 2026 the NSH Design contributors
+
+This distribution includes TSX components adapted from the following projects.
+
+- aimpact-inc/byok-sdk (Apache-2.0), examples/desktop-bot-app/nsh-app/src/ui,
+  commit 734acd0f166795265fb83a49a44e0e15ddc3230e
+- aimpact-inc/repo-harness (MIT), desktop/app/ui,
+  commit 57a2cfad8a9b01ffd025070eb2b4a75c84703c2e
+  See LICENSE-MIT-repo-harness.
+- aimpact-inc/nsh-dev-ui (Apache-2.0), src and tools,
+  commit 68ecbcd41dbf51cd5a2c9942d84df12e7a5fb4ae
+
+Adaptations include host-selectable typography and control defaults, shared
+motion, reactive foreground colors and a single generated icon collection.
+Original asset licenses are in src/generated. Icons are from Lucide (ISC and
+MIT). Inter and JetBrains Mono are licensed under the SIL Open Font License.
+The component names and interaction patterns follow shadcn/ui.

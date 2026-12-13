@@ -1,0 +1,111 @@
+// Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
+import { controlDefaults } from "./controls.ts";
+import { computed, Text, View } from "nsh";
+import { Progress as BaseProgress } from "nsh/base";
+import { cn } from "./utils.tsx";
+
+export interface ProgressProps {
+  /** 0 to 100; without it the bar is indeterminate (a third pulsing, still under reduced motion). */
+  value?: number;
+  /** What it measures: shown under the bar with `valueText`, and read by screen readers. */
+  label?: string;
+  /** What it measures, for screen readers, when no `label` shows. */
+  accessibilityLabel?: string;
+  /** The progress in words (a percentage), so it never depends on the bar alone. */
+  valueText: string;
+  /** `sm` is the 4 pt rail of a compact list (the usage popover). */
+  size?: "default" | "sm";
+  /** `warning` colours the run when it nears its limit; the value in words says so too. */
+  tone?: "default" | "warning";
+  testID?: string;
+  class?: string;
+}
+
+/** shadcn/ui's Progress: an 8 pt `progress/20` rail with a `progress` run, read as one progress bar with its value in words. */
+export function Progress(props: ProgressProps) {
+  const custom = () => controlDefaults().progressColor === "progress";
+  const indeterminate = () => props.value === undefined;
+  return (
+    <View
+      testID={props.testID}
+      accessible
+      role="progressbar"
+      accessibilityLabel={props.label ?? props.accessibilityLabel}
+      accessibilityValue={{ min: 0, max: 100, now: props.value, text: props.valueText }}
+      class={cn("gap-1.5", props.class)}
+    >
+      <View accessibilityElementsHidden>
+        <BaseProgress
+          value={props.value ?? 0}
+          indeterminate={indeterminate()}
+          trackClass={cn(
+            "w-full overflow-hidden rounded-full",
+            props.size === "sm" ? "h-1" : "h-2",
+            props.tone === "warning" ? "bg-warning/20" : custom() ? "bg-progress/20" : "bg-primary/20 dark:bg-muted",
+          )}
+          indicatorClass={cn(
+            "h-full rounded-full",
+            props.tone === "warning" ? "bg-warning" : custom() ? "bg-progress" : "bg-primary",
+            indeterminate() && "w-1/3 animate-pulse motion-reduce:animate-none",
+          )}
+        />
+      </View>
+      <If when={Boolean(props.label)}>
+        <View class="flex-row items-center gap-2">
+          <Text class="flex-1 text-sm text-foreground">{props.label}</Text>
+          <Text class="text-xs tabular-nums text-muted-foreground">{props.valueText}</Text>
+        </View>
+      </If>
+    </View>
+  );
+}
+
+export interface ProgressSegment {
+  value: number;
+  variant: "success" | "warning" | "danger";
+}
+
+const SEGMENT_FILL: Readonly<Record<ProgressSegment["variant"], string>> = {
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-destructive",
+};
+
+/**
+ * Kit extension: Progress's 8 pt rail split into status runs, each as wide as its share of the total (disk space by
+ * judgment). Hidden from screen readers: the words beside it carry every number, so it never stands on color alone.
+ */
+export function ProgressSegments(props: { segments: readonly ProgressSegment[]; testID?: string; class?: string }) {
+  const visible = computed(() => props.segments.filter(({ value }) => Number.isFinite(value) && value > 0));
+  const total = computed(() => visible().reduce((sum, segment) => sum + segment.value, 0));
+  return (
+    <View
+      testID={props.testID}
+      accessibilityElementsHidden
+      class={cn("h-2 w-full flex-row overflow-hidden rounded-full bg-muted", props.class)}
+    >
+      {() =>
+        visible().map((segment) => (
+          <View
+            testID={props.testID ? `${props.testID}-${segment.variant}` : undefined}
+            class={SEGMENT_FILL[segment.variant]}
+            style={{ width: `${(segment.value / total()) * 100}%` }}
+          />
+        ))
+      }
+    </View>
+  );
+}
+
+/** A compact, labeled meter for numeric usage. Values outside [0, 100] are clamped. */
+export function Meter(props: { value: number; label: string; testID?: string }) {
+  return (
+    <BaseProgress
+      testID={props.testID}
+      accessibilityLabel={props.label}
+      value={Number.isFinite(props.value) ? Math.min(100, Math.max(0, props.value)) : 0}
+      trackClass="h-1.5 rounded-full bg-muted"
+      indicatorClass="h-full rounded-full bg-primary"
+    />
+  );
+}
