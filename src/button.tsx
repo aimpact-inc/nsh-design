@@ -1,5 +1,7 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
+import { colorClass, colorToken, destructiveText } from "./tokens.ts";
+import { floatingSurface, glassMaterial } from "./material.ts";
 import { type JSX, type ViewRef } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { Spinner } from "./spinner.tsx";
@@ -11,7 +13,7 @@ import { motion } from "./motion.ts";
  * no fill, so the picture under it stays visible, and only a ring: on hover a two-tone ring, a `foreground` border inside
  * a `card` halo, so one of the two tones holds `3:1` on any pixel under it; `primary` while selected.
  */
-export type ButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "overlay";
+export type ButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "overlay" | "floating";
 export type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 
 // shadcn/ui new-york v4 `buttonVariants`, split into the box (the `nsh/base` Button) and its label's color, since a
@@ -28,16 +30,20 @@ const VARIANT_BOX: Readonly<Record<ButtonVariant, string>> = {
   // No hover fade: `opacity-80` took the link label under 4.5:1 on a row's hover wash. The underline marks it.
   link: "",
   overlay: "border-2 hover:border-foreground hover:ring-2 hover:ring-card selected:border-primary",
+  get floating() { return cn("rounded-full hover:border-ring", floatingSurface()); },
 };
 
 const VARIANT_TEXT: Readonly<Record<ButtonVariant, string>> = {
   default: "text-primary-foreground",
-  destructive: "text-white",
+  get destructive() { return destructiveText(); },
   outline: "text-foreground",
   secondary: "text-secondary-foreground",
   ghost: "text-foreground",
   link: "text-link underline",
   overlay: "text-foreground",
+  get floating() {
+    return glassMaterial() === "solid" ? "text-card-foreground" : colorClass("text", "glass-foreground", "text-card-foreground");
+  },
 };
 
 const SIZE_BOX: Readonly<Record<ButtonSize, string>> = {
@@ -71,7 +77,7 @@ export function buttonVariants(options: { variant?: ButtonVariant; size?: Button
 }
 
 function variantText(variant: ButtonVariant, selected = false): string {
-  if (selected && (variant === "default" || variant === "destructive")) {
+  if (selected && (variant === "default" || variant === "destructive" || variant === "floating")) {
     return "text-accent-foreground";
   }
   return VARIANT_TEXT[variant];
@@ -132,6 +138,8 @@ export function Button(props: ButtonProps) {
       accessibilityHint={props.accessibilityHint}
       onPress={props.onPress}
       ref={props.ref}
+      style={variant() === "floating" && glassMaterial() === "native"
+        ? { glassTintColor: colorToken("glass-native-tint", "") || undefined } : undefined}
       class={cn(buttonVariants({ variant: variant(), size: size() }), props.class)}
     >
       <Foreground.Provider value={() => variantText(variant(), selected())}>

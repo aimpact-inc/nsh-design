@@ -1,5 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { statusText } from "./controls.ts";
+import { destructiveText } from "./tokens.ts";
 import { View, type JSX } from "nsh";
 import { Icon, type IconName } from "./icon.tsx";
 import { cn, Foreground, renderContent } from "./utils.tsx";
@@ -37,7 +38,7 @@ const VARIANT_BOX: Readonly<Record<BadgeVariant, string>> = {
 const VARIANT_TEXT: Readonly<Record<BadgeVariant, string>> = {
   default: "text-primary-foreground",
   secondary: "text-secondary-foreground",
-  destructive: "text-white",
+  get destructive() { return destructiveText(); },
   outline: "text-foreground",
   ghost: "text-muted-foreground",
   get success() { return statusText().success; },

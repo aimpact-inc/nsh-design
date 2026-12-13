@@ -19,7 +19,9 @@ nsh run
 Edit the form, preview an invitation, or open a control's TSX with the code button.
 **Icons** searches 197 Lucide vectors and copies a sized TSX snippet.
 **Typography** shows Chinese and Latin text, tabular numbers and code.
-The theme menu switches between Soft, Blueprint and Studio. Each has a light and a dark palette.
+**Glass** switches a floating action between a solid fill and the available platform material.
+The theme menu switches between Soft, Blueprint, Studio and [Grove](examples/gallery/brands.ts).
+Grove lives in the example app. All four choices support light and dark mode.
 
 ## Use in an app
 
@@ -61,7 +63,7 @@ mount(() => {
 | [`nsh-design`](src/index.ts) | Controls, `Icon`, layout helpers, class recipes, control defaults and translations |
 | [`nsh-design/icons`](src/icon.tsx) | `Icon`, `IconName` and `iconNames()` for a picker |
 | [`nsh-design/typography`](src/typography.tsx) | Font-aware `Text` and native `Input`, `fonts.sans`, `fonts.mono`, `loadFonts()` |
-| [`nsh-design/themes`](src/themes.ts) | `designTheme("soft" \| "blueprint" \| "studio")` and `DesignStyle` |
+| [`nsh-design/themes`](src/themes.ts) | `designTheme`, `mergeTokens`, `colorToken`, `glassTokens`, `glassMaterial`, `DesignTokens` and `DesignStyle` |
 | [`nsh-design/motion`](src/motion.ts) | `motion` and `dialogAnimation()` with reduced-motion behavior |
 
 | Area | Controls |
@@ -77,9 +79,97 @@ on a host view that needs its own ref, accessibility role or event bindings.
 
 ## Themes and typography
 
-Importing the module leaves the host's theme and fonts alone. To opt into the bundled faces
-and a preset, call these functions in the app entry before mounting. The typography entry's
-`Text` and `Input` also register the fonts lazily on first use.
+### Choose a brand in the app
+
+NSH supplies the native primitives and the active theme. NSH Design reads its tokens for
+reusable controls, typography and icons. The app chooses a brand once at its entry point.
+Workflow, Whiteboard and catalog registrations can stay mounted when that choice changes.
+
+| Starting point | App entry |
+| --- | --- |
+| Your existing NSH theme | Keep `theme.cssVars` in `nsh.json`. There is no setup call. |
+| A built-in palette | Call `setTheme(designTheme("soft"))` with Soft, Blueprint or Studio. |
+| Your tokens over a preset | Call `setTheme(designTheme("soft", featureTokens, brand))`. |
+| Only your token maps | Call `setTheme({ cssVars: mergeTokens(featureTokens, brand) })`. |
+| Return to the original app theme | Call `setTheme(null)`. |
+
+Each token map has the same `theme`, `light` and `dark` fields as the app's `cssVars`.
+Maps apply from left to right. A shared `theme` key replaces both earlier palette values.
+Within a map, a specific light or dark value wins over the shared value. The inputs are
+left untouched. The default preset is Soft.
+
+```tsx
+import { setTheme } from "nsh";
+import { designTheme, type DesignTokens } from "nsh-design/themes";
+
+const brand = {
+  theme: { "font-sans": "system-ui", "font-mono": "monospace", radius: "8px" },
+  light: { primary: "#12614a", "primary-foreground": "#ffffff" },
+  dark: { primary: "#71dcad", "primary-foreground": "#071e18" },
+} satisfies DesignTokens;
+
+setTheme(designTheme("soft", brand));
+```
+
+NSH replaces the running theme on each `setTheme` call. Include tokens used by optional
+packages in that call too. For example, keep the catalog's narrative colors and the
+finance app's price colors in `featureTokens`. Declare custom names used in classes in
+the app manifest so the NSH class compiler recognizes them. For a canvas, read
+`colorToken("my-grid", token("border"))` inside the draw callback. It resolves an
+optional host color in the current appearance and falls back to the standard border.
+
+| Tokens | Consumers |
+| --- | --- |
+| `font-sans`, `font-mono`, `tracking-body` | Prose, code, editable text and body letter spacing in the typography entry |
+| `radius`, `card`, `muted`, `foreground`, `border` | Surfaces and their content |
+| `primary`, `primary-foreground`, `ring` | Actions, icons and focus |
+| `destructive`, `destructive-foreground`, `success`, `warning` | Actions and status |
+| `chart-1` through `chart-5` | Ordered series colors. The first defaults to `var(--primary)`. |
+| `scrim`, `switch-thumb` | Backdrop and large switch thumb |
+
+### Floating actions
+
+Use `variant="floating"` for individual controls that sit above a changing background.
+It uses a solid card surface by default. Opt in to [glass](src/material.ts) at the app
+entry point, keeping the same button, label, focus handling and event bindings.
+
+```tsx
+import { setTheme } from "nsh";
+import { Button } from "nsh-design";
+import { designTheme, glassTokens, type DesignTokens } from "nsh-design/themes";
+
+function applyBrand(brand: DesignTokens, reduceTransparency: boolean) {
+  const preference = reduceTransparency ? { theme: { "glass-blur": 0 } } : {};
+  setTheme(designTheme("soft", glassTokens, brand, preference));
+}
+
+function Action(props: { next: () => void }) {
+  return <Button variant="floating" size="lg" class="h-12" onPress={props.next}>Next</Button>;
+}
+```
+
+Keep `glassTokens` in your own `mergeTokens` call to use the same effect without a preset.
+The app owns the preference, including power saving or an accessibility override. A missing
+or zero `glass-blur` removes the backdrop effect. Other button variants stay unchanged.
+
+| NSH 0.9 target | What `glassMaterial()` selects when enabled |
+| --- | --- |
+| iOS 26+ and macOS 26+ | `native` uses Apple's regular glass. Supply `glass-native-tint` to tint it. |
+| Android 12+ (API 31+), earlier Apple systems, Windows and web | `blur` requests background blur with `glass-blur`, `glass-tint` and `glass-edge`. The device or browser controls actual rendering. |
+| Android through API 30, Linux, terminals or unknown targets | `solid` keeps card colors and skips the effect. |
+
+`glass-foreground` controls the text and icon on the glass surface. Check contrast with
+the actual background. On Android, [NSH's RenderNode path](https://github.com/longbridge/nsh/blob/v0.9.0/crates/nsh-platform-android/java/com/longbridge/nsh/Backdrop.java)
+blurs the backdrop without applying a blur to the label. This effect has no lens refraction.
+Avoid separate backdrop captures on every row of a scrolling list. Measure frame deadlines
+on your target phones before expanding its use. The [gallery](examples/gallery/Materials.tsx)
+shows one button over a static canvas, with a switch that works while the screen is mounted.
+
+### Fonts and control defaults
+
+Importing the module leaves the host's theme and fonts alone. The typography entry's
+`Text` and `Input` read the active font tokens and lazily register the bundled faces
+when selected. Use the following setup to warm up both faces for native controls.
 
 ```tsx
 import { setTheme } from "nsh";
@@ -90,7 +180,15 @@ setTheme(designTheme("soft"));
 void loadFonts().catch(() => console.warn("Using system fonts"));
 ```
 
-The local Latin faces are Inter and JetBrains Mono. Chinese text falls back to installed
+The local Latin faces are Inter and JetBrains Mono. Register a custom font in the host
+before choosing its family. Read `fonts.sans` and `fonts.mono` in render expressions so
+they follow changes. With no font tokens the system faces are used.
+
+NSH 0.9 returns just the first face of a font token. For a host with its own CJK fallback
+lists, pass its original `{ sans, mono }` tokens as `fontStacks` in `setControlDefaults`.
+The typography entry uses a list only while its first family matches the active token.
+Switching to a different brand releases the old fallback list.
+Under the presets, Chinese text falls back to installed
 PingFang, Microsoft YaHei or Noto Sans CJK fonts. `Icon` follows its control's foreground
 and size. Use `class="text-primary"` to change the tint or `size={18}` to change the size.
 Icons are decorative by default. Give an icon-only button a label, or set
@@ -125,7 +223,9 @@ named after its version. Two revisions with the same version can reuse the first
 installation. Check the consumer's lockfile and test both a fresh install and an
 upgrade with the previous version still cached.
 
-The [contrast tests](examples/gallery/contrast.test.tsx) check the actual foregrounds and fills
+The [brand tests](examples/gallery/brand.test.tsx) check switching in place, native token
+precedence and retention of input state. The [contrast tests](examples/gallery/contrast.test.tsx)
+check the actual foregrounds and fills
 of status badges, secondary text and primary and destructive buttons across all presets.
 They composite translucent fills over page, card and muted backgrounds. Normal-size text
 must reach a contrast ratio of at least 4.5 to 1, including the tested hover states.

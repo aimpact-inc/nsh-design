@@ -1,6 +1,7 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
-import { fonts } from "./families.ts";
-export { fonts } from "./families.ts";
+import { faces, fonts as bundled, native } from "./families.ts";
+import { controlDefaults } from "./controls.ts";
+import { readToken } from "./tokens.ts";
 import { registerFont, Text as NativeText, type TextProps } from "nsh";
 import { Input as NativeInput, type InputProps } from "nsh/base";
 import { Inter, JetBrainsMono } from "./generated/fonts.ts";
@@ -20,15 +21,42 @@ export function ensureFonts() {
   if (!loading) loadFonts().catch(e => console.warn("nsh-design uses the system font", e));
 }
 
-const prose = { fontFamily: fonts.sans, fontSmoothing: "antialiased", letterSpacing: -0.12 } as const;
-const code = { fontFamily: fonts.mono } as const;
+// NSH resolves the first family. A system font can have no explicit name.
+function family(kind: keyof typeof bundled) {
+  const name = readToken(kind === "sans" ? "font-sans" : "font-mono");
+  const stack = controlDefaults().fontStacks?.[kind];
+  // Use the host's full fallback list only while its primary face is active.
+  // A switch to a different brand must drop the previous list.
+  if (stack && stack.split(",", 1)[0]?.trim().replace(/^(["'])(.*)\1$/, "$2") === name) return stack;
+  if (name === faces[kind]) return bundled[kind];
+  return typeof name === "string" && name ? name : native[kind];
+}
+
+/** Read the current theme in the render expression, including after a live change. */
+export const fonts = {
+  get sans() { return family("sans"); },
+  get mono() { return family("mono"); },
+};
+
+function face(kind: keyof typeof bundled) {
+  const fontFamily = fonts[kind];
+  if (fontFamily === bundled[kind]) ensureFonts();
+  return { fontFamily };
+}
+
+function prose() {
+  const spacing = readToken("tracking-body");
+  return {
+    ...face("sans"),
+    fontSmoothing: "antialiased" as const,
+    ...(typeof spacing === "number" ? { letterSpacing: spacing } : {}),
+  };
+}
 
 export function Text(p: TextProps) {
-  ensureFonts();
-  return <NativeText {...p} style={[/\bfont-mono\b/.test(p.class ?? "") ? code : prose, p.style]}>{p.children}</NativeText>;
+  return <NativeText {...p} style={[/\bfont-mono\b/.test(p.class ?? "") ? face("mono") : prose(), p.style]}>{p.children}</NativeText>;
 }
 
 export function Input(p: InputProps) {
-  ensureFonts();
-  return <NativeInput {...p} style={[prose, p.style]} />;
+  return <NativeInput {...p} style={[prose(), p.style]} />;
 }
