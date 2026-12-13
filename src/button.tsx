@@ -20,7 +20,7 @@ export type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "
 // native text takes no color from its parent.
 const VARIANT_BOX: Readonly<Record<ButtonVariant, string>> = {
   // A selected box keeps the accent fill under the pointer: its label is `accent-foreground`, unreadable on `primary`.
-  default: "bg-primary shadow-xs hover:bg-primary/90 selected:hover:bg-accent dark:selected:hover:bg-accent",
+  default: "bg-primary shadow-xs hover:bg-[color-mix(in_srgb,var(--primary)_90%,var(--foreground))] selected:hover:bg-accent dark:selected:hover:bg-accent",
   destructive:
     "bg-destructive shadow-xs hover:bg-destructive/90 selected:hover:bg-accent dark:selected:hover:bg-accent focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
   outline:

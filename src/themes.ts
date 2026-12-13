@@ -9,18 +9,18 @@ export type DesignStyle = "soft" | "blueprint" | "studio";
 export type DesignTokens = Theme["cssVars"];
 
 const light = {
-  background: "#f5f6fa", foreground: "#1b2031", card: "#ffffff",
-  border: "#dfe2ec", muted: "#f0f2f7", "muted-foreground": "#596176",
-  primary: "#5642cc", "primary-foreground": "#ffffff",
+  background: "#f7f7f7", foreground: "#1f1f1f", card: "#ffffff",
+  border: "#e0e0e0", muted: "#f0f0f0", "muted-foreground": "#5c5c5c",
+  primary: "#3b74d4", "primary-foreground": "#ffffff",
   success: "#0f6953", warning: "#884d08", destructive: "#a82938",
-  "chart-2": "#087c65", "chart-3": "#965205", "chart-4": "#bf3357", "chart-5": "#2563b8",
+  "chart-2": "#087c65", "chart-3": "#965205", "chart-4": "#bf3357", "chart-5": "#5b7414",
 };
 const dark = {
-  background: "#101117", foreground: "#f0f1fa", card: "#191b24",
-  border: "#333643", muted: "#242733", "muted-foreground": "#b0b6cb",
-  primary: "#ac9aff", "primary-foreground": "#15102f",
+  background: "#141414", foreground: "#f2f2f2", card: "#1e1e1e",
+  border: "#3a3a3a", muted: "#2b2b2b", "muted-foreground": "#b8b8b8",
+  primary: "#7eabf0", "primary-foreground": "#0c1a30",
   success: "#65dabb", warning: "#ffc46d", destructive: "#ff8594",
-  "chart-2": "#5cdec1", "chart-3": "#ffc776", "chart-4": "#ff93af", "chart-5": "#8ec2ff",
+  "chart-2": "#5cdec1", "chart-3": "#ffc776", "chart-4": "#ff93af", "chart-5": "#bcd36f",
 };
 
 const styles = {
@@ -72,7 +72,7 @@ export function mergeTokens(...layers: DesignTokens[]): DesignTokens {
 export function designTheme(style: DesignStyle = "soft", ...layers: DesignTokens[]): Theme {
   const preset = styles[style];
   const base = {
-    ring: "var(--primary)", link: "var(--primary)", progress: "var(--primary)",
+    ring: "var(--primary)", link: "color-mix(in srgb, var(--primary) 70%, var(--foreground))", progress: "var(--primary)",
     info: "var(--primary)", "brand-text": "var(--primary)",
     accent: "var(--muted)", "accent-foreground": "var(--foreground)",
     secondary: "var(--muted)", "secondary-foreground": "var(--foreground)",

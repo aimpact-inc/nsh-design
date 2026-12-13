@@ -34,7 +34,7 @@ test("host tokens override glass colors and can remove all backdrop work while k
   await app.wait(240);
   expect(app.shows("id:float >> text:solid")).toBe(true);
   expect(app.viewStyle("id:float")?.backgroundColor).toBe("#ffffffff");
-  expect(app.spanStyle("id:float >> text:solid").color).toBe("#1b2031ff");
+  expect(app.spanStyle("id:float >> text:solid").color).toBe("#1f1f1fff");
 });
 
 for (const width of [320, 1100]) {
