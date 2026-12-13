@@ -2,6 +2,7 @@
 import { mount, signal, Text, View } from "nsh";
 import {
   Button,
+  Checkbox,
   Dialog,
   DialogDescription,
   DialogHeader,
@@ -9,18 +10,25 @@ import {
   DropdownMenu,
   DropdownMenuItem,
   DropdownMenuSub,
+  RadioGroup,
+  RadioGroupItem,
   Select,
   Sheet,
   SheetHeader,
   SheetTitle,
+  Toaster,
+  type SheetProps,
 } from "nsh-design";
 
 /**
  * The kit's overlays for the screen-reader test (overlays.test.tsx): a `Dialog`, a `Sheet`, a controlled and an
- * uncontrolled `Select`, and a `DropdownMenu` with submenus, each opened from a button. It imports the kit only.
+ * uncontrolled `Select`, a `DropdownMenu` with submenus and a `Toaster`, each opened from a button, and the choice controls a finger
+ * presses. It imports the kit only.
  */
 const dialogOpen = signal(false);
 const sheetOpen = signal(false);
+const sheetSide = signal<NonNullable<SheetProps["side"]>>("right");
+const toasted = signal(false);
 const choice = signal<string | null>("a");
 const chosen = signal("");
 
@@ -28,6 +36,12 @@ mount(() => (
   <View testID="overlays-root" class="flex-1 gap-3 bg-background p-6">
     <Button testID="open-dialog" onPress={() => dialogOpen.set(true)}>Open dialog</Button>
     <Button testID="open-sheet" onPress={() => sheetOpen.set(true)}>Open sheet</Button>
+    <Button testID="open-bottom-sheet" onPress={() => { sheetSide.set("bottom"); sheetOpen.set(true); }}>Open bottom sheet</Button>
+    <Button testID="open-toast" onPress={() => toasted.set(true)}>Show toast</Button>
+    <Checkbox testID="demo-check" label="Remember" />
+    <RadioGroup accessibilityLabel="Plan" value="free">
+      <RadioGroupItem testID="demo-radio" value="free" label="Free" />
+    </RadioGroup>
     <Select
       testID="demo-select"
       accessibilityLabel="Fruit"
@@ -67,10 +81,16 @@ mount(() => (
         <DialogDescription>Give it a new name.</DialogDescription>
       </DialogHeader>
     </Dialog>
-    <Sheet testID="demo-sheet" open={sheetOpen()} accessibilityLabel="Details" onOpenChange={(open) => sheetOpen.set(open)}>
+    <Sheet testID="demo-sheet" side={sheetSide()} open={sheetOpen()} accessibilityLabel="Details" onOpenChange={(open) => sheetOpen.set(open)}>
       <SheetHeader>
         <SheetTitle>Details</SheetTitle>
       </SheetHeader>
+      <Text testID="sheet-body">Body</Text>
     </Sheet>
+    <Toaster
+      toasts={toasted() ? [{ id: "t", type: "success", title: "Saved" }] : []}
+      onDismiss={() => toasted.set(false)}
+      onClearAll={() => toasted.set(false)}
+    />
   </View>
 ));

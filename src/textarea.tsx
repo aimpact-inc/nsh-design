@@ -1,10 +1,10 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { type InputRef, type SubmitBehavior, type ViewRef } from "nsh";
 import { Input as BaseInput } from "nsh/base";
-import { fieldFrame, fieldText } from "./input.tsx";
+import { fieldFrame, fieldText, type KeyboardProps } from "./input.tsx";
 import { cn } from "./utils.tsx";
 
-export interface TextareaProps {
+export interface TextareaProps extends KeyboardProps {
   ref?: InputRef | ((ref: InputRef) => void);
   value?: string;
   defaultValue?: string;
@@ -46,6 +46,11 @@ export function TextareaBase(props: TextareaProps & { frame: string }) {
       disabled={Boolean(props.disabled)}
       autoFocus={props.autoFocus}
       maxLength={props.maxLength}
+      keyboardType={props.keyboardType}
+      returnKeyType={props.returnKeyType}
+      autoCapitalize={props.autoCapitalize}
+      autoCorrect={props.autoCorrect}
+      autoComplete={props.autoComplete}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityHint={props.accessibilityHint}
       accessibilityDescribedBy={props.accessibilityDescribedBy}

@@ -6,6 +6,7 @@ import { Button } from "./button.tsx";
 import { Icon, type IconName } from "./icon.tsx";
 import { cn, uiStrings } from "./utils.tsx";
 import { motion } from "./motion.ts";
+import { touchSlop } from "./touch.ts";
 
 /** A toast's kind (sonner's `toast.success` / `toast.info` / `toast.warning` / `toast.error`). */
 export type ToastType = "info" | "success" | "warning" | "error";
@@ -46,7 +47,7 @@ export function Toast(props: { toast: ToastData; onDismiss: (id: string) => void
     <BaseToast
       accessibilityLabel={title()}
       transitionStatus={props.toast.status ?? "present"}
-      class={cn("w-90 flex-row items-start gap-3 rounded-lg border border-border bg-popover p-4 shadow-lg", motion.popup)}
+      class={cn("w-full max-w-90 flex-row items-start gap-3 rounded-lg border border-border bg-popover p-4 shadow-lg", motion.popup)}
       startingClass={motion.popupHidden}
       endingClass={motion.popupHidden}
       swipingClass="transition-none"
@@ -62,6 +63,7 @@ export function Toast(props: { toast: ToastData; onDismiss: (id: string) => void
       <Button
         variant="ghost"
         size="icon-xs"
+        hitSlop={touchSlop(24)}
         accessibilityLabel={uiStrings().dismiss(title())}
         onPress={() => props.onDismiss(props.toast.id)}
       >
@@ -82,12 +84,12 @@ export interface ToasterProps {
 export function Toaster(props: ToasterProps) {
   return (
     <If when={props.toasts.length > 0}>
-      <Overlay testID="toast-overlay" class="bottom-0 left-0 right-0 items-end p-4" style={{ pointerEvents: "box-none" }}>
+      <Overlay testID="toast-overlay" class="bottom-0 left-0 right-0 items-end px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+16px)]" style={{ pointerEvents: "box-none" }}>
         <BaseToastStack
           testID="toast-stack"
           placement="bottomRight"
           closeOnEscape={false}
-          class="w-90 gap-2"
+          class="w-full max-w-90 gap-2"
           style={{ pointerEvents: "auto" }}
           onCancel={props.onClearAll}
           onExpandedChange={(e) => props.onExpandedChange?.(e.expanded)}
