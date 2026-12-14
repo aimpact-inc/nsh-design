@@ -1,5 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Text, View, type JSX } from "nsh";
+import { Recipes } from "nsh-design/native";
 import { cn, renderContent } from "./utils.tsx";
 
 /** shadcn/ui's Empty: a centered state with media, a title, a description and the next action. */
@@ -7,7 +8,7 @@ export function Empty(props: { testID?: string; class?: string; children?: JSX.E
   return (
     <View
       testID={props.testID}
-      class={cn("min-w-0 items-center justify-center gap-6 rounded-lg border border-dashed border-border p-6", props.class)}
+      class={cn(Recipes.emptyBox(), props.class)}
     >
       {props.children}
     </View>
@@ -21,9 +22,7 @@ export function EmptyHeader(props: { children?: JSX.Element }) {
 /** `icon` puts a Lucide icon in a muted 40 pt tile. */
 export function EmptyMedia(props: { variant?: "default" | "icon"; children?: JSX.Element }) {
   return (
-    <View
-      class={cn("mb-2 items-center justify-center", props.variant === "icon" && "size-10 rounded-lg bg-muted")}
-    >
+    <View class={Recipes.emptyMediaBox(props.variant === "icon")}>
       {props.children}
     </View>
   );

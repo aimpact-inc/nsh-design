@@ -107,3 +107,53 @@ pub use avatar::{
 };
 pub use kbd::{Kbd, KbdElement, KbdProps, kbd};
 pub use skeleton::{Skeleton, SkeletonElement, SkeletonProps, skeleton};
+
+// --- d3-select-tabs ---
+pub mod select;
+pub mod tabs;
+
+pub use select::{
+    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, Select, SelectElement, SelectEntry,
+    SelectEvent, SelectGroup, SelectItem, SelectOption, SelectProps, SelectSize, SelectStyle,
+    SelectValue, format_select_title, select, select_item_classes, select_popup_classes,
+    select_style, select_trigger_classes, select_trigger_text_classes, select_trigger_title,
+};
+pub use tabs::{
+    TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabStyle, Tabs, TabsContent, TabsContentElement,
+    TabsContentProps, TabsElement, TabsEvent, TabsList, TabsListElement, TabsListProps,
+    TabsListVariant, TabsListVariantCtx, TabsProps, TabsStyle, TabsTrigger, TabsTriggerElement,
+    TabsTriggerEvent, TabsTriggerProps, TabsValue, tab_style, tabs, tabs_content,
+    tabs_indicator_classes, tabs_list, tabs_list_classes, tabs_style, tabs_trigger,
+    tabs_trigger_classes, tabs_trigger_foreground, tabs_trigger_text_classes,
+    use_tabs_list_variant,
+};
+
+// --- d3-layout-controls ---
+pub mod collapsible;
+pub mod resizable;
+pub mod scroll_area;
+pub mod separator;
+pub mod toggle;
+pub mod tooltip;
+
+pub use collapsible::{
+    Collapsible, CollapsibleElement, CollapsibleEvent, CollapsibleOpen, CollapsibleProps,
+    CollapsibleTrigger, CollapsibleTriggerElement, CollapsibleTriggerEvent,
+    CollapsibleTriggerProps, collapsible, collapsible_trigger,
+};
+pub use resizable::{
+    RESIZABLE_DEFAULT_STEP, ResizableHandle, ResizableHandleElement, ResizableHandleEvent,
+    ResizableHandleProps, ResizablePanel, ResizablePanelElement, ResizablePanelEvent,
+    ResizablePanelGroup, ResizablePanelGroupElement, ResizablePanelGroupEvent,
+    ResizablePanelGroupProps, ResizablePanelProps, resizable_handle, resizable_panel,
+    resizable_panel_group,
+};
+pub use scroll_area::{
+    ScrollArea, ScrollAreaElement, ScrollAreaEvent, ScrollAreaProps, scroll_area, scrollbar_theme,
+};
+pub use separator::{Separator, SeparatorElement, SeparatorProps, separator};
+pub use toggle::{
+    Toggle, ToggleElement, ToggleEvent, ToggleGroup, ToggleGroupElement, ToggleGroupEvent,
+    ToggleGroupProps, ToggleGroupValue, TogglePressed, ToggleProps, toggle, toggle_group,
+};
+pub use tooltip::{Tooltip, TooltipElement, TooltipEvent, TooltipProps, tooltip, tooltip_bubble};

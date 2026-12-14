@@ -1,23 +1,31 @@
-//! Pure-Rust NSH consumer exercising the D1 and D2 control vertical slices (`Card`, `Badge`,
+//! Pure-Rust NSH consumer exercising the D1, D2, and D3 control vertical slices (`Card`, `Badge`,
 //! `StatusIcon`, `Button`, `IconButton`, `Icon`, `Spinner`, font-aware `Text`, `Field*`, `Input`,
 //! `Textarea`, `Checkbox`, `Switch`, `RadioGroup`/`RadioGroupItem`, `Progress`, `ProgressSegments`,
-//! `Meter`, `Alert`/`AlertTitle`/`AlertDescription`, `Avatar`, `Kbd`, `Skeleton`) plus live theme
-//! switching, `reset_theme()`, per-runtime `ControlDefaults`, and host-owned typed `.apply(...)`
-//! style handoffs with zero QuickJS and zero opt-in shaders.
+//! `Meter`, `Alert`/`AlertTitle`/`AlertDescription`, `Avatar`, `Kbd`, `Skeleton`, `Select`,
+//! `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Tooltip`, `Separator`, `Toggle`/`ToggleGroup`,
+//! `Collapsible`/`CollapsibleTrigger`, `ResizablePanelGroup`/`ResizablePanel`, `ScrollArea`) plus
+//! live theme switching, `reset_theme()`, per-runtime `ControlDefaults`, and host-owned typed
+//! `.apply(...)` style handoffs (`card_style`, `input_style`, `alert_style`, `tabs_style`,
+//! `tab_style`) with zero QuickJS and zero opt-in shaders.
 
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 use nsh_design::{
     AlertVariant, AvatarSize, BadgeVariant, ButtonSize, ButtonVariant, CardRadius, CardSize,
-    CardVariant, ControlDefaults, DarkSelection, DesignStyle, ProgressSegment,
-    ProgressSegmentVariant, ProgressSize, ProgressTone, RadioGroupValue, StatusColors, StatusTone,
-    SwitchSize, alert, alert_description, alert_style, alert_title, apply_design_theme, avatar,
-    badge, button, card, card_content, card_description, card_footer, card_header, card_style,
-    card_title, checkbox, checkbox_style, clamp_progress, field, field_description, field_error,
-    field_label, glass_tokens, icon, icon_button, input, input_style, kbd, meter, meter_style,
-    progress, progress_segments, progress_style, radio_group, radio_group_item, radio_group_style,
-    radio_item_style, reset_control_defaults, reset_theme, set_control_defaults, skeleton, spinner,
-    status_icon, switch, switch_style, text as design_text, textarea,
+    CardVariant, CollapsibleOpen, CollapsibleTriggerLook, ControlDefaults, DarkSelection,
+    DesignStyle, ProgressSegment, ProgressSegmentVariant, ProgressSize, ProgressTone,
+    RadioGroupValue, ResizableDirection, SelectItem, SelectValue, SeparatorOrientation,
+    StatusColors, StatusTone, SwitchSize, TabsListVariant, TabsValue, ToggleGroupMode,
+    ToggleGroupValue, TogglePressed, alert, alert_description, alert_style, alert_title,
+    apply_design_theme, avatar, badge, button, card, card_content, card_description, card_footer,
+    card_header, card_style, card_title, checkbox, checkbox_style, clamp_progress, collapsible,
+    collapsible_trigger, field, field_description, field_error, field_label, glass_tokens, icon,
+    icon_button, input, input_style, kbd, meter, meter_style, progress, progress_segments,
+    progress_style, radio_group, radio_group_item, radio_group_style, radio_item_style,
+    reset_control_defaults, reset_theme, resizable_panel, resizable_panel_group, scroll_area,
+    select, separator, set_control_defaults, skeleton, spinner, status_icon, switch, switch_style,
+    tab_style, tabs, tabs_content, tabs_list, tabs_style, tabs_trigger, text as design_text,
+    textarea, toggle, toggle_group, tooltip,
 };
 
 /// Root pure-Rust gallery component compiling cleanly for desktop and `wasm32-unknown-unknown`.
@@ -40,6 +48,14 @@ pub fn App() -> impl IntoElement {
     let host_toggled = signal(true);
     let form_error_ref = element_ref();
     let form_desc_ref = element_ref();
+
+    // D3 selection, tabs & interactive layout state
+    let d3_model = signal(Some(SharedString::from("openai:default")));
+    let d3_tab = signal(SharedString::from("overview"));
+    let d3_host_tab = signal(SharedString::from("daily"));
+    let d3_bold = signal(false);
+    let d3_align = signal(SharedString::from("left"));
+    let d3_details_open = signal(false);
 
     let _ = apply_design_theme(DesignStyle::Soft, [glass_tokens()]);
 
@@ -527,6 +543,260 @@ pub fn App() -> impl IntoElement {
                             ),
                     ),
             )
+            // D3 Selection, Tabs & Interactive Layout (`Select`, `Tabs`, `tabs_style`/`tab_style`, `Tooltip`, `Separator`, `Toggle`, `Collapsible`, `Resizable`, `ScrollArea`)
+            .child(
+                card()
+                    .test_id("rs-d3-card")
+                    .size(CardSize::Sm)
+                    .child(
+                        card_header()
+                            .child(card_title().child("Selection & Layout (D3)"))
+                            .child(card_description().child(
+                                "Native Select, Tabs, tabs_style()/tab_style(), Tooltip, Separator, Toggle, Collapsible, Resizable, and ScrollArea.",
+                            )),
+                    )
+                    .child(
+                        card_content()
+                            .child(
+                                view()
+                                    .app_class("flex-row flex-wrap items-center gap-3")
+                                    .child(
+                                        select()
+                                            .trigger_test_id("rs-d3-select")
+                                            .trigger_class("w-56")
+                                            .accessibility_label("Model")
+                                            .items(vec![
+                                                SelectItem::new("openai:default", "Default")
+                                                    .group("OpenAI"),
+                                                SelectItem::new("anthropic:default", "Default")
+                                                    .group("Anthropic"),
+                                                SelectItem::new("openai:mini", "Mini")
+                                                    .group("OpenAI"),
+                                            ])
+                                            .value(move || SelectValue::Controlled(d3_model.get()))
+                                            .on_value_change(move |v: &Option<SharedString>| {
+                                                d3_model.set(v.clone());
+                                            }),
+                                    )
+                                    .child(
+                                        tooltip()
+                                            .content("Inspect build")
+                                            .shortcut("⌘I")
+                                            .delay(0.0)
+                                            .child(
+                                                button()
+                                                    .test_id("rs-d3-tip-btn")
+                                                    .variant(ButtonVariant::Outline)
+                                                    .size(ButtonSize::Sm)
+                                                    .child("Inspect"),
+                                            ),
+                                    )
+                                    .child(
+                                        separator()
+                                            .test_id("rs-d3-sep-v")
+                                            .orientation(SeparatorOrientation::Vertical)
+                                            .decorative(false)
+                                            .app_class("h-6"),
+                                    )
+                                    .child(
+                                        toggle()
+                                            .test_id("rs-d3-toggle")
+                                            .pressed(move || TogglePressed::from(d3_bold.get()))
+                                            .accessibility_label("Bold")
+                                            .on_pressed_change(move |next: &bool| {
+                                                d3_bold.set(*next)
+                                            })
+                                            .child("Bold"),
+                                    )
+                                    .child(
+                                        toggle_group()
+                                            .test_id("rs-d3-toggle-group")
+                                            .mode(ToggleGroupMode::Single)
+                                            .value(move || ToggleGroupValue::from(d3_align.get()))
+                                            .accessibility_label("Alignment")
+                                            .on_value_change(move |vals: &Vec<SharedString>| {
+                                                d3_align.set(
+                                                    vals.first()
+                                                        .cloned()
+                                                        .unwrap_or_else(|| SharedString::from("none")),
+                                                );
+                                            })
+                                            .child(
+                                                toggle()
+                                                    .test_id("rs-d3-align-left")
+                                                    .value("left")
+                                                    .child("Left"),
+                                            )
+                                            .child(
+                                                toggle()
+                                                    .test_id("rs-d3-align-right")
+                                                    .value("right")
+                                                    .child("Right"),
+                                            ),
+                                    ),
+                            )
+                            .child(separator().test_id("rs-d3-sep-h").decorative(false))
+                            .child(
+                                tabs()
+                                    .test_id("rs-d3-tabs")
+                                    .value(move || TabsValue::from(d3_tab.get()))
+                                    .on_value_change(move |next: &SharedString| {
+                                        d3_tab.set(next.clone());
+                                    })
+                                    .child(
+                                        tabs_list()
+                                            .variant(TabsListVariant::Default)
+                                            .accessibility_label("D3 tabs")
+                                            .child(
+                                                tabs_trigger()
+                                                    .test_id("rs-d3-tab-overview")
+                                                    .value("overview")
+                                                    .child("Overview"),
+                                            )
+                                            .child(
+                                                tabs_trigger()
+                                                    .test_id("rs-d3-tab-details")
+                                                    .value("details")
+                                                    .child("Details"),
+                                            ),
+                                    )
+                                    .child(
+                                        tabs_content()
+                                            .value("overview")
+                                            .child(design_text().child("D3 overview panel")),
+                                    )
+                                    .child(
+                                        tabs_content()
+                                            .value("details")
+                                            .child(design_text().child("D3 details panel")),
+                                    ),
+                            )
+                            // Host-owned nsh_base::tabs() / tab() styled via tabs_style() & tab_style()
+                            .child(
+                                tabs_style()
+                                    .variant(TabsListVariant::Chips)
+                                    .apply(
+                                        nsh_base::tabs()
+                                            .test_id("rs-host-tabs")
+                                            .accessibility_label("Host period switcher")
+                                            .child(
+                                                tab_style()
+                                                    .variant(TabsListVariant::Chips)
+                                                    .selected(true)
+                                                    .apply(
+                                                        nsh_base::tab()
+                                                            .test_id("rs-host-tab-daily")
+                                                            .selected(move || {
+                                                                d3_host_tab.get().as_ref()
+                                                                    == "daily"
+                                                            })
+                                                            .on_press(move |_: &()| {
+                                                                d3_host_tab.set(SharedString::from(
+                                                                    "daily",
+                                                                ))
+                                                            })
+                                                            .child(text("Daily")),
+                                                    ),
+                                            )
+                                            .child(
+                                                tab_style()
+                                                    .variant(TabsListVariant::Chips)
+                                                    .selected(false)
+                                                    .apply(
+                                                        nsh_base::tab()
+                                                            .test_id("rs-host-tab-weekly")
+                                                            .selected(move || {
+                                                                d3_host_tab.get().as_ref()
+                                                                    == "weekly"
+                                                            })
+                                                            .on_press(move |_: &()| {
+                                                                d3_host_tab.set(SharedString::from(
+                                                                    "weekly",
+                                                                ))
+                                                            })
+                                                            .child(text("Weekly")),
+                                                    ),
+                                            ),
+                                    ),
+                            )
+                            .child(
+                                collapsible()
+                                    .test_id("rs-d3-collapsible")
+                                    .open(move || CollapsibleOpen::from(d3_details_open.get()))
+                                    .on_open_change(move |next: &bool| d3_details_open.set(*next))
+                                    .trigger(
+                                        collapsible_trigger()
+                                            .test_id("rs-d3-coll-trigger")
+                                            .look(CollapsibleTriggerLook::Button)
+                                            .open(move || {
+                                                CollapsibleOpen::from(d3_details_open.get())
+                                            })
+                                            .on_open_change(move |next: &bool| {
+                                                d3_details_open.set(*next)
+                                            })
+                                            .label("Build log"),
+                                    )
+                                    .child(
+                                        design_text()
+                                            .test_id("rs-d3-coll-body")
+                                            .child("Collapsible build log body"),
+                                    ),
+                            )
+                            .child(
+                                resizable_panel_group()
+                                    .test_id("rs-d3-resizable")
+                                    .direction(ResizableDirection::Horizontal)
+                                    .handle_accessibility_label("Resize D3 panes")
+                                    .handle_test_id("rs-d3-handle")
+                                    .with_handle(true)
+                                    .app_class("h-20 w-[440px] rounded-md border border-border")
+                                    .child(
+                                        resizable_panel()
+                                            .test_id("rs-d3-pane-left")
+                                            .size(px(200.0))
+                                            .min_size(px(120.0))
+                                            .child(
+                                                scroll_area()
+                                                    .test_id("rs-d3-scroll")
+                                                    .app_class("h-full")
+                                                    .content_class("gap-1 p-2")
+                                                    .child(design_text().child("Scroll pane item")),
+                                            ),
+                                    )
+                                    .child(
+                                        resizable_panel()
+                                            .test_id("rs-d3-pane-right")
+                                            .min_size(px(120.0))
+                                            .child(
+                                                view()
+                                                    .app_class("p-2")
+                                                    .child(design_text().child("Right pane")),
+                                            ),
+                                    ),
+                            ),
+                    )
+                    .child(
+                        card_footer().child(
+                            design_text()
+                                .test_id("rs-d3-summary")
+                                .app_class("text-sm text-muted-foreground")
+                                .child(text(move || {
+                                    format!(
+                                        "D3:model={}|tab={}|host={}|bold={}|align={}|open={}",
+                                        d3_model
+                                            .get()
+                                            .as_deref()
+                                            .unwrap_or("none"),
+                                        d3_tab.get(),
+                                        d3_host_tab.get(),
+                                        d3_bold.get(),
+                                        d3_align.get(),
+                                        d3_details_open.get()
+                                    )
+                                })),
+                        ),
+                    ),
+            )
             // Host-owned view styled solely via typed `card_style()` recipe (zero wrapper)
             .child(
                 card_style()
@@ -568,13 +838,17 @@ mod tests {
     #[test]
     fn pure_rust_gallery_renders_and_switches_presets() {
         let mut config = EngineConfig::new(windowed_root::<App>());
-        config.viewport = size(px(900.0), px(2000.0));
+        config.viewport = size(px(900.0), px(2800.0));
         config.environment.os = Os::MacOs;
         let mut app = Headless::start(config).unwrap();
         app.wait_for("id:rs-heading").unwrap();
         assert!(app.shows("NSH Design (Rust)"));
         assert!(app.shows("Preset: soft · Presses: 0"));
         assert!(app.shows("D2:nsh-design|cb=false|sw=true|ch=stable"));
+        assert!(app.shows("D3:model=openai:default|tab=overview|host=daily|bold=false|align=left|open=false"));
+        assert!(app.shows("OpenAI › Default"));
+        assert!(app.shows("D3 overview panel"));
+        assert!(app.shows("Scroll pane item"));
         assert!(app.shows("Build passed"));
         assert!(app.shows("Host Callout"));
         assert!(app.shows("⌘K"));
@@ -609,6 +883,28 @@ mod tests {
             20.0
         );
         assert!(app.screen().layout("id:rs-d2-skeleton").unwrap().is_some());
+        assert_eq!(
+            app.screen()
+                .layout("id:rs-d3-sep-h")
+                .unwrap()
+                .unwrap()
+                .bounds
+                .size
+                .height
+                .0,
+            1.0
+        );
+        assert_eq!(
+            app.screen()
+                .layout("id:rs-d3-sep-v")
+                .unwrap()
+                .unwrap()
+                .bounds
+                .size
+                .width
+                .0,
+            1.0
+        );
 
         app.press("id:rs-primary-btn").unwrap();
         app.wait_for("text:Preset: soft · Presses: 1").unwrap();
@@ -619,9 +915,29 @@ mod tests {
         app.wait_for("text:D2:nsh-design|cb=true|sw=false|ch=beta")
             .unwrap();
 
+        // Exercise D3 controls (Select, Tabs, host tabs_style/tab_style, Toggle, ToggleGroup, Collapsible)
+        app.press("id:rs-d3-select").unwrap();
+        app.wait_for("role:option[Mini]").unwrap();
+        app.press("role:option[Mini]").unwrap();
+        app.press("id:rs-d3-tab-details").unwrap();
+        app.press("id:rs-host-tab-weekly").unwrap();
+        app.press("id:rs-d3-toggle").unwrap();
+        app.press("id:rs-d3-align-right").unwrap();
+        app.press("id:rs-d3-coll-trigger").unwrap();
+        app.wait_for(
+            "text:D3:model=openai:mini|tab=details|host=weekly|bold=true|align=right|open=true",
+        )
+        .unwrap();
+        assert!(app.shows("D3 details panel"));
+        assert!(app.shows("Collapsible build log body"));
+
+        // Theme switch preserves both D2 and D3 state
         app.press("id:preset-blueprint").unwrap();
         app.wait_for("text:Preset: blueprint · Presses: 1").unwrap();
         assert!(app.shows("D2:nsh-design|cb=true|sw=false|ch=beta"));
+        assert!(app.shows(
+            "D3:model=openai:mini|tab=details|host=weekly|bold=true|align=right|open=true"
+        ));
 
         let prose = app
             .screen()

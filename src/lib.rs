@@ -122,6 +122,37 @@ pub use recipes::{
     kbd_text, skeleton_class, skeleton_classes, skeleton_style,
 };
 
+// --- d3-layout-controls ---
+pub use native::{
+    Collapsible, CollapsibleElement, CollapsibleEvent, CollapsibleOpen, CollapsibleProps,
+    CollapsibleTrigger, CollapsibleTriggerElement, CollapsibleTriggerEvent,
+    CollapsibleTriggerProps, RESIZABLE_DEFAULT_STEP, ResizableHandle, ResizableHandleElement,
+    ResizableHandleEvent, ResizableHandleProps, ResizablePanel, ResizablePanelElement,
+    ResizablePanelEvent, ResizablePanelGroup, ResizablePanelGroupElement, ResizablePanelGroupEvent,
+    ResizablePanelGroupProps, ResizablePanelProps, ScrollArea, ScrollAreaElement, ScrollAreaEvent,
+    ScrollAreaProps, Separator, SeparatorElement, SeparatorProps, Toggle, ToggleElement,
+    ToggleEvent, ToggleGroup, ToggleGroupElement, ToggleGroupEvent, ToggleGroupProps,
+    ToggleGroupValue, TogglePressed, ToggleProps, Tooltip, TooltipElement, TooltipEvent,
+    TooltipProps, collapsible, collapsible_trigger, resizable_handle, resizable_panel,
+    resizable_panel_group, scroll_area, scrollbar_theme, separator, toggle, toggle_group, tooltip,
+    tooltip_bubble,
+};
+pub use recipes::{
+    COLLAPSIBLE_BUTTON_TRIGGER_CLASS, COLLAPSIBLE_HEADING_TEXT_CLASS, CollapsibleTriggerLook,
+    CollapsibleTriggerStyle, EMPTY_BOX_CLASS, ItemSize, ItemVariant, RESIZABLE_GROUP_CLASS,
+    ResizableDirection, ResizableStyle, SCROLL_AREA_CLASS, SCROLLBAR_HORIZONTAL_CLASS,
+    SCROLLBAR_THUMB_CLASS, SCROLLBAR_VERTICAL_CLASS, SEPARATOR_HORIZONTAL_CLASS,
+    SEPARATOR_VERTICAL_CLASS, ScrollAreaStyle, SeparatorOrientation, SeparatorStyle,
+    SidebarMenuButtonSize, TOOLTIP_BOX_BASE, TOOLTIP_SHORTCUT_CLASS, TOOLTIP_TEXT_CLASS,
+    ToggleGroupMode, ToggleGroupStyle, ToggleSize, ToggleStyle, ToggleVariant,
+    collapsible_chevron_classes, collapsible_heading_trigger_classes, collapsible_trigger_style,
+    empty_box, empty_media_box, item_box, item_media_box, resizable_handle_classes,
+    resizable_handle_grip_classes, resizable_style, scroll_area_style, separator_classes,
+    separator_style, sidebar_menu_button_box, sidebar_menu_button_text, toggle_box_classes,
+    toggle_foreground, toggle_group_classes, toggle_group_style, toggle_style, toggle_text_classes,
+    tooltip_box, tooltip_shortcut, tooltip_style, tooltip_text,
+};
+
 #[native_module("nsh-design/native")]
 fn native(registry: &mut Registry) {
     registry.module::<DesignRuntime>();
@@ -172,4 +203,36 @@ fn native(registry: &mut Registry) {
     registry.register::<Avatar>();
     registry.register::<Kbd>();
     registry.register::<Skeleton>();
+    // --- d3-select-tabs ---
+    registry.register::<Select>();
+    registry.register::<Tabs>();
+    registry.register::<TabsList>();
+    registry.register::<TabsTrigger>();
+    registry.register::<TabsContent>();
+    // --- d3-layout-controls ---
+    registry.register::<Tooltip>();
+    registry.register::<Separator>();
+    registry.register::<Toggle>();
+    registry.register::<ToggleGroup>();
+    registry.register::<Collapsible>();
+    registry.register::<CollapsibleTrigger>();
+    registry.register::<ResizablePanelGroup>();
+    registry.register::<ResizablePanel>();
+    registry.register::<ResizableHandle>();
+    registry.register::<ScrollArea>();
 }
+
+// --- d3-select-tabs ---
+pub use native::{
+    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, Select, SelectElement, SelectEntry,
+    SelectEvent, SelectGroup, SelectItem, SelectOption, SelectProps, SelectSize, SelectStyle,
+    SelectValue, TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabStyle, Tabs, TabsContent,
+    TabsContentElement, TabsContentProps, TabsElement, TabsEvent, TabsList, TabsListElement,
+    TabsListProps, TabsListVariant, TabsListVariantCtx, TabsProps, TabsStyle, TabsTrigger,
+    TabsTriggerElement, TabsTriggerEvent, TabsTriggerProps, TabsValue, format_select_title, select,
+    select_item_classes, select_popup_classes, select_style, select_trigger_classes,
+    select_trigger_text_classes, select_trigger_title, tab_style, tabs, tabs_content,
+    tabs_indicator_classes, tabs_list, tabs_list_classes, tabs_style, tabs_trigger,
+    tabs_trigger_classes, tabs_trigger_foreground, tabs_trigger_text_classes,
+    use_tabs_list_variant,
+};
