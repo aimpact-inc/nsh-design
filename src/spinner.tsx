@@ -1,6 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Spinner as NativeSpinner } from "nsh-design/native";
-import { cn, Foreground } from "./utils.tsx";
+import { cn, Foreground, uiStrings } from "./utils.tsx";
 
 export interface SpinnerProps {
   /** Shown beside it in muted text, and what a screen reader says (a status: "Loading skills…"). */
@@ -22,7 +22,7 @@ export function Spinner(props: SpinnerProps) {
     <NativeSpinner
       testID={props.testID}
       label={props.label}
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={props.accessibilityLabel ?? uiStrings().loading}
       iconClass={cn(foreground(), props.class)}
     />
   );

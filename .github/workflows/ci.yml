@@ -54,6 +54,8 @@ jobs:
           binary="$(find "$dest" -type f -name nsh -print -quit)"
           "$binary" --version
           dirname "$binary" >> "$GITHUB_PATH"
+      - name: Install libclang for the hybrid QuickJS test runner
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang libclang-dev pkg-config
       - name: Typecheck, test and build the consumer
         working-directory: examples/gallery
         run: |
