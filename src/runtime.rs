@@ -16,7 +16,7 @@ use std::task::{Context, Poll, Waker};
 use nsh_core::Color;
 use nsh_core::element::ImageSrc;
 use nsh_core::prelude::{
-    ModuleCx, SharedString, Tokens, dark, global, module, register_font, set_tokens, spawn,
+    ModuleCx, Owner, SharedString, Tokens, dark, global, module, register_font, set_tokens, spawn,
     tokens, try_global, try_os,
 };
 
@@ -183,21 +183,25 @@ fn start_font_registration_if_needed(shared: &Rc<RefCell<FontRegInner>>) {
     let mono_answer = register_font(mono_bytes);
     let shared_clone = Rc::clone(shared);
 
-    spawn(async move {
-        let sans = sans_answer.await;
-        let mono = mono_answer.await;
-        let resolved = match (sans, mono) {
-            (Ok(s), Ok(m)) => Ok(vec![s, m]),
-            (Err(e), _) | (_, Err(e)) => Err(e),
-        };
-        let waiters = {
-            let mut inner = shared_clone.borrow_mut();
-            inner.result = Some(resolved);
-            std::mem::take(&mut inner.waiters)
-        };
-        for waker in waiters {
-            waker.wake();
-        }
+    // Detach from any calling render effect's Owner so re-rendering or unmounting the first
+    // `Text` that triggered lazy font loading never cancels the runtime-wide registration.
+    Owner::detached().run(move || {
+        spawn(async move {
+            let sans = sans_answer.await;
+            let mono = mono_answer.await;
+            let resolved = match (sans, mono) {
+                (Ok(s), Ok(m)) => Ok(vec![s, m]),
+                (Err(e), _) | (_, Err(e)) => Err(e),
+            };
+            let waiters = {
+                let mut inner = shared_clone.borrow_mut();
+                inner.result = Some(resolved);
+                std::mem::take(&mut inner.waiters)
+            };
+            for waker in waiters {
+                waker.wake();
+            }
+        });
     });
 }
 

@@ -5,7 +5,7 @@ import { controlDefaults } from "./controls.ts";
 import { floatingSurface, glassMaterial } from "./material.ts";
 import { refraction } from "./refraction.ts";
 import { colorClass, destructiveText } from "./tokens.ts";
-import { Foreground, renderContent } from "./utils.tsx";
+import { Foreground, renderContent, uiStrings } from "./utils.tsx";
 
 /**
  * shadcn/ui's variants, plus `overlay` (kit extension): a transparent hit area over a picture (a pixel scene). It draws
@@ -112,6 +112,7 @@ export function Button(props: ButtonProps) {
       size={size()}
       disabled={props.disabled}
       loading={props.loading}
+      loadingLabel={props.loading ? uiStrings().loading : undefined}
       selected={selected()}
       expanded={props.expanded}
       hasPopup={props.hasPopup}

@@ -52,6 +52,12 @@ export function Text(p: TextProps) {
     <NativeText
       mono={/\bfont-mono\b/.test(p.class ?? "")}
       style={p.style}
+      activeStyle={p.activeStyle}
+      hoverStyle={p.hoverStyle}
+      focusStyle={p.focusStyle}
+      focusWithinStyle={p.focusWithinStyle}
+      focusVisibleStyle={p.focusVisibleStyle}
+      disabledStyle={p.disabledStyle}
       allowFontScaling={p.allowFontScaling}
       maxFontSizeMultiplier={p.maxFontSizeMultiplier}
       adjustsFontSizeToFit={p.adjustsFontSizeToFit}
@@ -69,10 +75,29 @@ export function Text(p: TextProps) {
       accessibilityElementsHidden={p.accessibilityElementsHidden}
       importantForAccessibility={p.importantForAccessibility}
       accessibilityLiveRegion={p.accessibilityLiveRegion}
+      accessibilityActions={p.accessibilityActions}
       accessibilityLevel={p.accessibilityLevel}
+      accessibilityActiveDescendant={p.accessibilityActiveDescendant}
+      accessibilityControls={p.accessibilityControls}
+      accessibilityDescribedBy={p.accessibilityDescribedBy}
       tooltip={p.tooltip}
       focusable={p.focusable}
       onLayout={p.onLayout}
+      onFileDragEnter={p.onFileDragEnter}
+      onFileDragLeave={p.onFileDragLeave}
+      onFileDrop={p.onFileDrop}
+      onMouseEnter={p.onMouseEnter}
+      onMouseMove={p.onMouseMove}
+      onMouseLeave={p.onMouseLeave}
+      onMouseUp={p.onMouseUp}
+      onContextMenu={p.onContextMenu}
+      onAccessibilityAction={p.onAccessibilityAction}
+      ios={p.ios}
+      android={p.android}
+      macos={p.macos}
+      windows={p.windows}
+      desktop={p.desktop}
+      web={p.web}
       ref={p.ref}
     >
       {p.children}

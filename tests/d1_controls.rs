@@ -266,6 +266,15 @@ fn CardAndHostFixture() -> impl IntoElement {
                 .variant(CardVariant::Muted)
                 .child(card_title().test_id("title-xs").child("XS Title")),
         )
+        // Caller layout override applied after Card's own recipe preserves recipe fill/radius.
+        .child(
+            card()
+                .test_id("card-layout-override")
+                .size(CardSize::Sm)
+                .variant(CardVariant::Muted)
+                .app_class("w-[240px]")
+                .child(text("Fixed width card")),
+        )
         // Host-owned view for gen-ui#64 / fin-ui#88: zero wrapper, owns test_id + element_ref + role + label
         .child(
             card_style()
@@ -328,6 +337,27 @@ fn card_inherited_size_and_gen_ui_host_owned_style_handoff() {
     assert_eq!(
         app.screen().accessibility_level("id:title-default").unwrap(),
         Some(2)
+    );
+
+    // Caller layout override (`w-[240px]`) wins while Card's own muted recipe fill is preserved.
+    assert_eq!(
+        app.screen()
+            .layout("id:card-layout-override")
+            .unwrap()
+            .unwrap()
+            .bounds
+            .size
+            .width
+            .0,
+        240.0
+    );
+    assert_eq!(
+        app.screen()
+            .view_style("id:card-layout-override")
+            .unwrap()
+            .unwrap()
+            .background_color,
+        Some(0xf0f0_f0ff)
     );
 
     // Host-owned view keeps its own role, label, test_id, element_ref with ZERO wrapper view.
@@ -642,8 +672,23 @@ fn ButtonInteractionFixture() -> impl IntoElement {
                     button()
                         .test_id("btn-loading")
                         .loading(true)
+                        .loading_label(move || {
+                            Some(SharedString::from(if selected.get() {
+                                "Uploading localized"
+                            } else {
+                                "Loading draft"
+                            }))
+                        })
                         .on_press(move |_: &()| loading_presses.update(|n| *n += 1))
                         .child("Uploading"),
+                )
+                // Caller layout override (`w-[220px]`) preserves Lg height (40 pt) and primary fill.
+                .child(
+                    button()
+                        .test_id("btn-layout-override")
+                        .size(ButtonSize::Lg)
+                        .app_class("w-[220px]")
+                        .child("Wide Action"),
                 )
                 .child(
                     button()
@@ -712,6 +757,24 @@ fn button_variants_sizes_press_delivery_loading_disabled_and_keyboard_focus() {
         }
     }
 
+    // Caller layout override (`w-[220px]`) wins while Button's own Lg height & primary fill remain intact.
+    let wide_bounds = app
+        .screen()
+        .layout("id:btn-layout-override")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    assert_eq!(wide_bounds.size.width.0, 220.0);
+    assert_eq!(wide_bounds.size.height.0, 40.0);
+    assert_eq!(
+        app.screen()
+            .view_style("id:btn-layout-override")
+            .unwrap()
+            .unwrap()
+            .background_color,
+        Some(0x3b74_d4ff)
+    );
+
     // Icon inside Button gets default size-4 (16 pt).
     assert_eq!(
         app.screen()
@@ -774,6 +837,13 @@ fn button_variants_sizes_press_delivery_loading_disabled_and_keyboard_focus() {
         .unwrap();
     assert!(loading_a11y.disabled);
     assert!(loading_a11y.busy);
+    assert_eq!(
+        app.screen()
+            .accessibility(Some("id:btn-loading >> label:Loading draft"))
+            .unwrap()
+            .and_then(|n| n.role),
+        Some(AccessibilityRole::Progressbar)
+    );
 
     let link_a11y = app
         .screen()
@@ -808,6 +878,14 @@ fn button_variants_sizes_press_delivery_loading_disabled_and_keyboard_focus() {
             .unwrap()
             .unwrap()
             .selected
+    );
+    // Reactive loading_label updates the mounted Spinner inside Button without remounting.
+    assert_eq!(
+        app.screen()
+            .accessibility(Some("id:btn-loading >> label:Uploading localized"))
+            .unwrap()
+            .and_then(|n| n.role),
+        Some(AccessibilityRole::Progressbar)
     );
 
     // Disabled & loading suppress presses.

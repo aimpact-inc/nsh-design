@@ -32,6 +32,9 @@ pub struct ButtonProps {
     /// Prepends a [`crate::native::Spinner`], sets `busy`, and disables presses while active.
     #[prop(default)]
     pub loading: Prop<bool>,
+    /// Screen-reader label for the loading spinner when `loading` is true (defaults to
+    /// `ui_strings().loading`).
+    pub loading_label: Prop<Option<SharedString>>,
     /// Selected state (`selected:` styles and screen-reader selected state).
     #[prop(default)]
     pub selected: Prop<bool>,
@@ -146,7 +149,9 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .on_press_down(move |_: &()| cx.emit(ButtonEvent::PressDown))
         .on_press_up(move |_: &()| cx.emit(ButtonEvent::PressUp))
         .child(props.backdrop.place(|layer| layer))
-        .child(when(move || props.loading.get(), spinner))
+        .child(when(move || props.loading.get(), move || {
+            spinner().accessibility_label(props.loading_label)
+        }))
         .children_each(props.children, move |child, _| {
             if child.is_text() {
                 text("")
