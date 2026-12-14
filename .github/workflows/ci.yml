@@ -101,6 +101,17 @@ jobs:
             echo "Forbidden QuickJS or shader/catalog dependency detected on wasm32-unknown-unknown"
             exit 1
           fi
+          min_tree="$(cargo tree --no-default-features -e features -i nsh-base)"
+          printf '%s\n' "$min_tree"
+          if printf '%s\n' "$min_tree" | grep -Eq 'nsh-base feature "default"|feature "(editor|rich-editor|plot|term|highlight|math|shader)"'; then
+            echo "Forbidden optional nsh-base feature detected under --no-default-features"
+            exit 1
+          fi
+          min_wasm_tree="$(cargo tree --no-default-features --target wasm32-unknown-unknown -e no-dev)"
+          if printf '%s\n' "$min_wasm_tree" | grep -Eq '\b(nsh-js|rquickjs|quickjs|naga|wgpu|resvg)\b'; then
+            echo "Forbidden QuickJS or shader/catalog dependency detected under --no-default-features on wasm32"
+            exit 1
+          fi
       - name: Test and lint the Rust crate
         run: |
           cargo test
@@ -109,6 +120,17 @@ jobs:
         run: |
           rustup target add wasm32-unknown-unknown
           cargo check --target wasm32-unknown-unknown
+      - name: Verify optional Cargo feature matrix (fonts / icons)
+        run: |
+          cargo clippy --no-default-features --all-targets -- -D warnings
+          cargo test --no-default-features --test d5_features
+          cargo check --no-default-features --target wasm32-unknown-unknown
+          cargo clippy --no-default-features --features fonts --all-targets -- -D warnings
+          cargo test --no-default-features --features fonts --test d5_features
+          cargo check --no-default-features --features fonts --target wasm32-unknown-unknown
+          cargo clippy --no-default-features --features icons --all-targets -- -D warnings
+          cargo test --no-default-features --features icons --test d5_features
+          cargo check --no-default-features --features icons --target wasm32-unknown-unknown
       - name: Verify pure-Rust consumer (examples/gallery-rs)
         run: |
           gallery_tree="$(cargo tree --manifest-path examples/gallery-rs/Cargo.toml --target wasm32-unknown-unknown -e no-dev)"

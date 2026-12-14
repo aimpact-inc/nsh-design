@@ -1,9 +1,9 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
 import { DesignRuntime, Icon as NativeIcon } from "nsh-design/native";
-import type { shapes } from "./generated/lucide.ts";
+import type { IconName } from "./generated/lucide.ts";
 import { Foreground } from "./utils.tsx";
 
-export type IconName = keyof typeof shapes;
+export type { IconName };
 
 /** Enumerate only when the icon picker is used. Eager enumeration retains all
  * SVG strings in bundles that only import text and code components. */
