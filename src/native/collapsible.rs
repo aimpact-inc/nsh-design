@@ -139,7 +139,7 @@ pub fn Collapsible(props: CollapsibleProps, cx: Scope<CollapsibleEvent>) -> impl
         .open(is_open)
         .reveal(move || props.reveal.get() && !reduce_motion())
         .content(view().child(props.children))
-        .child(props.trigger.place(|trigger| trigger))
+        .child(view().child(props.trigger.place(|trigger| trigger)))
 }
 
 /// Props of [`CollapsibleTrigger`].
