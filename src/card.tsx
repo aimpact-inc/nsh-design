@@ -1,28 +1,21 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
+import { CARD_SIZE_CLASSES, CARD_VARIANT_CLASSES } from "./generated/controls.ts";
 import { context, Text, View, type JSX } from "nsh";
 import { cn, renderContent } from "./utils.tsx";
 
 /** `default` 24 pt of padding, `sm` 16 pt for dense panels, `xs` 12 pt for list cards and tiles. */
-export type CardSize = "default" | "sm" | "xs";
+export type CardSize = keyof typeof CARD_SIZE_CLASSES;
 
 /**
  * shadcn/ui's card, plus two kit variants: `muted` (a flat `muted` well: a figure tile, a quoted block) and `warning`
  * (outlined in `warning`: something that waits on the user, an approval).
  */
-export type CardVariant = "default" | "muted" | "warning";
+export type CardVariant = keyof typeof CARD_VARIANT_CLASSES;
 
-const VARIANT_CLASSES: Readonly<Record<CardVariant, string>> = {
-  default: "border-border bg-card shadow-sm",
-  muted: "border-transparent bg-muted",
-  warning: "border-warning/60 bg-card shadow-sm",
-};
+const VARIANT_CLASSES: Readonly<Record<CardVariant, string>> = CARD_VARIANT_CLASSES;
 
-const SIZE_CLASSES: Readonly<Record<CardSize, string>> = {
-  default: "gap-6 p-6",
-  sm: "gap-4 p-4",
-  xs: "gap-2 p-3",
-};
+const SIZE_CLASSES: Readonly<Record<CardSize, string>> = CARD_SIZE_CLASSES;
 
 const CardSizeContext = context<CardSize>("default");
 

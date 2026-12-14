@@ -1,4 +1,5 @@
 import { signal } from "nsh";
+import { STATUS_TEXT_CLASSES } from "./generated/controls.ts";
 
 /** Set in the app's UI entry. Color and spacing values still belong in the app theme. */
 export interface ControlDefaults {
@@ -27,26 +28,8 @@ export function controlDefaults(): ControlDefaults {
   return defaults();
 }
 
-// Small text on a tint needs more contrast than the fill of the same color.
-const accentText = "text-[color-mix(in_srgb,var(--primary)_70%,var(--foreground))]";
-const infoText = "text-[color-mix(in_srgb,var(--info)_70%,var(--foreground))]";
-const shared = {
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-destructive",
-  dangerMuted: "text-destructive/90",
-  info: infoText,
-  accent: accentText,
-};
-
-const separate: typeof shared = {
-  success: "text-success-text",
-  warning: "text-warning-text",
-  danger: "text-danger-text",
-  dangerMuted: "text-danger-text/90",
-  info: "text-info-text",
-  accent: "text-brand-text",
-};
+const shared = STATUS_TEXT_CLASSES.shared;
+const separate = STATUS_TEXT_CLASSES.separateText;
 
 /** Read inside reactive expressions so mounted controls follow the host's text palette. */
 export function statusText() {
