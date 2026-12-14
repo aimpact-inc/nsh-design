@@ -29,25 +29,37 @@ pub use material::{
     glass_material_for, is_positive_blur, parse_major_version,
 };
 pub use native::{
-    Badge, BadgeElement, BadgeProps, Button, ButtonElement, ButtonEvent, ButtonProps, Card,
-    CardAction, CardActionElement, CardActionProps, CardContent, CardContentElement,
-    CardContentProps, CardDescription, CardDescriptionElement, CardDescriptionProps, CardElement,
-    CardFooter, CardFooterElement, CardFooterProps, CardHeader, CardHeaderElement,
-    CardHeaderProps, CardProps, CardSizeCtx, CardTitle, CardTitleElement, CardTitleProps,
-    ForegroundCtx, Icon, IconButton, IconButtonElement, IconButtonEvent, IconButtonProps,
-    IconElement, IconProps, Spinner, SpinnerElement, SpinnerProps, StatusIcon, StatusIconElement,
-    StatusIconProps, Text, TextElement, TextProps, badge, button, card, card_action, card_content,
-    card_description, card_footer, card_header, card_title, icon, icon_button, provide_foreground,
-    resolve_text_base_style, spinner, status_icon, text, use_card_size, use_foreground,
+    Badge, BadgeElement, BadgeProps, Button, ButtonElement, ButtonEvent, ButtonProps,
+    CHECKBOX_INDICATOR_SIZE, Card, CardAction, CardActionElement, CardActionProps, CardContent,
+    CardContentElement, CardContentProps, CardDescription, CardDescriptionElement,
+    CardDescriptionProps, CardElement, CardFooter, CardFooterElement, CardFooterProps, CardHeader,
+    CardHeaderElement, CardHeaderProps, CardProps, CardSizeCtx, CardTitle, CardTitleElement,
+    CardTitleProps, Checkbox, CheckboxElement, CheckboxEvent, CheckboxProps, ForegroundCtx, Icon,
+    IconButton, IconButtonElement, IconButtonEvent, IconButtonProps, IconElement, IconProps,
+    METER_INDICATOR_CLASS, METER_TRACK_CLASS, Meter, MeterElement, MeterProps,
+    PROGRESS_SEGMENTS_RAIL_CLASS, Progress, ProgressElement, ProgressProps, ProgressSegment,
+    ProgressSegmentVariant, ProgressSegments, ProgressSegmentsElement, ProgressSegmentsProps,
+    ProgressSize, ProgressTone, RadioGroup, RadioGroupElement, RadioGroupEvent, RadioGroupItem,
+    RadioGroupItemElement, RadioGroupItemProps, RadioGroupProps, RadioGroupValue,
+    ResolvedProgressSegment, SWITCH_LG_HIT_SLOP, Spinner, SpinnerElement, SpinnerProps, StatusIcon,
+    StatusIconElement, StatusIconProps, Switch, SwitchElement, SwitchEvent, SwitchProps,
+    SwitchSize, Text, TextElement, TextProps, badge, button, card, card_action, card_content,
+    card_description, card_footer, card_header, card_title, checkbox, checkbox_box_classes,
+    checkbox_hit_slop_for, checkbox_indicator_classes, clamp_progress, icon, icon_button, meter,
+    progress, progress_indicator_classes, progress_segments, progress_track_classes,
+    provide_foreground, radio_disc_classes, radio_dot_classes, radio_group, radio_group_classes,
+    radio_group_item, radio_item_classes, resolve_progress_segments, resolve_text_base_style,
+    spinner, status_icon, switch, switch_box_classes, switch_hit_slop, switch_thumb_classes,
+    switch_track_classes, text, use_card_size, use_foreground,
 };
 pub use recipes::{
     BadgeStyle, BadgeVariant, ButtonFinish, ButtonSize, ButtonStyle, ButtonVariant, CardSize,
     CardStyle, CardVariant, FOCUS_RING, FOCUS_WITHIN_RING, MOTION_COLOR, MOTION_POPUP,
-    MOTION_POPUP_HIDDEN, MOTION_PRESS, Recipes, StatusTone, badge_box, badge_foreground,
-    badge_icon_foreground, badge_style, badge_text, badge_underlay_box, button_box,
-    button_foreground, button_style, button_text, button_text_for_finish, button_variants,
-    card_class, card_style, card_title_classes, card_variants, cn, icon_button_box, icon_classes,
-    status_icon_classes, status_icon_name,
+    MOTION_POPUP_HIDDEN, MOTION_PRESS, MOTION_THUMB, Recipes, StatusTone, badge_box,
+    badge_foreground, badge_icon_foreground, badge_style, badge_text, badge_underlay_box,
+    button_box, button_foreground, button_style, button_text, button_text_for_finish,
+    button_variants, card_class, card_style, card_title_classes, card_variants, cn,
+    icon_button_box, icon_classes, status_icon_classes, status_icon_name,
 };
 pub use runtime::{
     DesignRuntime, UiStrings, active_color_class, active_color_hex, active_color_token,
@@ -88,4 +100,11 @@ fn native(registry: &mut Registry) {
     registry.register::<Icon>();
     registry.register::<Spinner>();
     registry.register::<Text>();
+    registry.register::<Checkbox>();
+    registry.register::<RadioGroup>();
+    registry.register::<RadioGroupItem>();
+    registry.register::<Switch>();
+    registry.register::<Progress>();
+    registry.register::<ProgressSegments>();
+    registry.register::<Meter>();
 }

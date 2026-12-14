@@ -30,6 +30,9 @@ pub const MOTION_COLOR: &str = "transition-colors duration-100 ease-out motion-r
 /// Shared press scale transition (disabled under reduced motion).
 pub const MOTION_PRESS: &str = "transition-all duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
+/// Shared switch thumb transform transition (disabled under reduced motion).
+pub const MOTION_THUMB: &str = "transition-transform duration-200 ease-in-out motion-reduce:transition-none";
+
 /// Shared popup transition (disabled under reduced motion).
 pub const MOTION_POPUP: &str = "transition-all duration-150 ease-out motion-reduce:transition-none";
 
