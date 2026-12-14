@@ -1,9 +1,9 @@
 # NSH Design
 
-Native TSX controls, typography, icons and color themes for [NSH](https://github.com/longbridge/nsh) 0.9.
+Rust and TSX controls, typography, icons and color themes for [NSH](https://github.com/longbridge/nsh) 0.9.
 Use the controls on their own or together with [NSH Dev UI](https://github.com/aimpact-inc/nsh-dev-ui)
 for developer tools, workflows and whiteboards. NSH supplies the native primitives. The controls
-require no extra runtime crate, React dependency or network service.
+require no React dependency or network service.
 
 ![NSH Design gallery with buttons, fields, selection controls, status, progress and a dialog](docs/gallery.png)
 
@@ -57,6 +57,24 @@ mount(() => {
   );
 });
 ```
+
+### Packaging and toolchain (`>=0.4.0`)
+
+Starting with **`0.4.0`**, `nsh-design` is a Rust-first hybrid package (`#[native_module("nsh-design/native")]`)
+serving both pure-Rust apps (see [examples/gallery-rs](examples/gallery-rs)) and TSX apps through
+the six `nsh.json` entrypoints.
+
+- **Rust toolchain required for TSX consumers:** Every direct or transitive TSX consumer of
+  `nsh-design >=0.4.0` needs `cargo` and `rustc` (edition 2024) on `PATH` for `nsh check`,
+  `nsh test`, `nsh build`, and `nsh package` (plus `wasm32-unknown-unknown` for `--target web`,
+  and GTK4/glib/WebKitGTK dev headers for `--target linux`).
+- **Cache `~/.nsh/builds` in CI:** First-time builds compile the shared native workspace in
+  `~/.nsh/builds`; caching `~/.nsh/builds` (alongside Cargo's cache) in CI amortizes the cold
+  compile and keeps subsequent warm builds fast.
+- **OTA updates:** Native controls compiled in Rust ship in the host binary rather than inside
+  JS-only `.nshpkg` OTA bundles, so updates to migrated native controls require a host rebuild.
+- **`0.3.x` compatibility:** `0.3.2` remains untouched as a pure-TSX package with no Rust
+  requirement for existing `^0.3` consumers (such as `nsh-dev-ui`).
 
 ## What belongs here
 
