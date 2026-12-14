@@ -30,6 +30,9 @@ pub const MOTION_COLOR: &str = "transition-colors duration-100 ease-out motion-r
 /// Shared press scale transition (disabled under reduced motion).
 pub const MOTION_PRESS: &str = "transition-all duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
+/// Shared switch thumb transform transition (disabled under reduced motion).
+pub const MOTION_THUMB: &str = "transition-transform duration-200 ease-in-out motion-reduce:transition-none";
+
 /// Shared popup transition (disabled under reduced motion).
 pub const MOTION_POPUP: &str = "transition-all duration-150 ease-out motion-reduce:transition-none";
 
@@ -760,6 +763,326 @@ pub fn icon_classes(own: &str, inherited: &str, has_explicit_size: bool) -> Stri
 }
 
 // ---------------------------------------------------------------------------
+// D2 Field, Input, Textarea, InputGroup, and Label recipes & typed builders
+// ---------------------------------------------------------------------------
+
+/// Height scale of a [`crate::native::Input`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum InputSize {
+    /// Standard 36 pt field height (`h-9`).
+    #[default]
+    Default,
+    /// Dense 32 pt field height (`h-8`), for toolbars and compact rows.
+    Sm,
+}
+
+impl InputSize {
+    /// Returns the string name of this input size (`"default"` or `"sm"`).
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Sm => "sm",
+        }
+    }
+}
+
+/// Entry mode of a [`crate::native::Input`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum InputType {
+    /// Plain visible text entry (`"text"`).
+    #[default]
+    Text,
+    /// Masked password entry (`"password"`).
+    Password,
+}
+
+impl InputType {
+    /// Returns the string name of this input type (`"text"` or `"password"`).
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Password => "password",
+        }
+    }
+}
+
+/// Stacking orientation of a [`crate::native::Field`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum FieldOrientation {
+    /// Label stacked above the control (`"vertical"`, default).
+    #[default]
+    Vertical,
+    /// Control placed beside its label and description (`"horizontal"`).
+    Horizontal,
+}
+
+impl FieldOrientation {
+    /// Returns the string name of this field orientation (`"vertical"` or `"horizontal"`).
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Vertical => "vertical",
+            Self::Horizontal => "horizontal",
+        }
+    }
+}
+
+/// Placement of an [`crate::native::InputGroupAddon`] relative to its input.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum InputGroupAddonAlign {
+    /// Bottom toolbar row under a multi-line composer (`"block-end"`, default).
+    #[default]
+    #[prop(rename = "block-end")]
+    BlockEnd,
+    /// Leading inline slot before a single-line input (`"inline-start"`).
+    #[prop(rename = "inline-start")]
+    InlineStart,
+    /// Trailing inline slot after a single-line input (`"inline-end"`).
+    #[prop(rename = "inline-end")]
+    InlineEnd,
+}
+
+impl InputGroupAddonAlign {
+    /// Returns the string name of this addon alignment.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::BlockEnd => "block-end",
+            Self::InlineStart => "inline-start",
+            Self::InlineEnd => "inline-end",
+        }
+    }
+}
+
+/// Borderless single-line input frame classes inside an [`crate::native::InputGroup`].
+pub const INPUT_GROUP_INPUT_FRAME: &str = "flex-1 self-stretch min-w-0 bg-transparent px-2";
+/// Borderless multi-line textarea frame classes inside an [`crate::native::InputGroup`].
+pub const INPUT_GROUP_TEXTAREA_FRAME: &str =
+    "min-h-12 max-h-60 self-stretch bg-transparent px-3 pt-3 pb-1";
+/// Layout classes for [`crate::native::FieldSet`].
+pub const FIELD_SET_CLASS: &str = "gap-4";
+/// Typography classes for [`crate::native::FieldLegend`].
+pub const FIELD_LEGEND_CLASS: &str = "text-base font-medium text-foreground";
+/// Layout classes for [`crate::native::FieldGroup`].
+pub const FIELD_GROUP_CLASS: &str = "gap-5";
+/// Layout classes for [`crate::native::FieldContent`].
+pub const FIELD_CONTENT_CLASS: &str = "min-w-0 flex-1 gap-1";
+/// Typography classes for [`crate::native::FieldDescription`].
+pub const FIELD_DESCRIPTION_CLASS: &str = "text-sm text-muted-foreground";
+/// Typography classes for [`crate::native::Label`] text.
+pub const LABEL_TEXT_CLASS: &str = "text-sm font-medium leading-snug text-foreground";
+
+/// Shared field frame recipe: `border-input` (or destructive ring when `invalid`), transparent
+/// surface with dark wash, light shadow, color motion, focus ring, and `disabled:opacity-50`.
+pub fn field_frame(invalid: bool) -> String {
+    cn(&[
+        "rounded-md border bg-transparent shadow-xs dark:bg-input/30",
+        if invalid {
+            "border-destructive ring-[3px] ring-destructive/20 dark:ring-destructive/40"
+        } else {
+            "border-input"
+        },
+        MOTION_COLOR,
+        FOCUS_RING,
+        "disabled:opacity-50",
+    ])
+}
+
+/// Shared editable field text recipe with an explicit optional host `field_font` override.
+pub fn field_text_with(mono: bool, field_font: Option<&str>) -> String {
+    cn(&[
+        "text-sm text-foreground placeholder:text-muted-foreground",
+        field_font.unwrap_or(""),
+        if mono { "font-mono" } else { "" },
+    ])
+}
+
+/// Shared editable field text recipe reading `control_defaults().field_font` reactively.
+pub fn field_text(mono: bool) -> String {
+    let defaults = control_defaults();
+    field_text_with(mono, defaults.field_font.as_deref())
+}
+
+/// Shared box recipe for root styled [`crate::native::Input`] (`h-9` or `h-8`, horizontal padding,
+/// and [`field_frame`]).
+pub fn input_box(size: InputSize, invalid: bool) -> String {
+    let height = match size {
+        InputSize::Default => "h-9",
+        InputSize::Sm => "h-8",
+    };
+    cn(&[height, "min-w-0 px-3", &field_frame(invalid)])
+}
+
+/// Shared box recipe for [`crate::native::Textarea`] (`min-h-16 px-3 py-2` plus [`field_frame`]).
+pub fn textarea_box(invalid: bool) -> String {
+    cn(&["min-h-16 px-3 py-2", &field_frame(invalid)])
+}
+
+/// Shared container recipe for [`crate::native::InputGroup`] (`focusWithinRing`, invalid ring, and
+/// disabled dim).
+pub fn input_group_box(invalid: bool, disabled: bool) -> String {
+    cn(&[
+        "min-w-0 rounded-md border bg-transparent shadow-xs dark:bg-input/30",
+        if invalid {
+            "border-destructive ring-[3px] ring-destructive/20 dark:ring-destructive/40"
+        } else {
+            "border-input"
+        },
+        MOTION_COLOR,
+        FOCUS_WITHIN_RING,
+        if disabled { "opacity-50" } else { "" },
+    ])
+}
+
+/// Shared row recipe for [`crate::native::InputGroupAddon`].
+pub fn input_group_addon_box(align: InputGroupAddonAlign) -> String {
+    let align_cls = match align {
+        InputGroupAddonAlign::InlineEnd => "pr-2",
+        InputGroupAddonAlign::InlineStart => "pl-2.5",
+        InputGroupAddonAlign::BlockEnd => "min-h-11 px-3 pb-2",
+    };
+    cn(&["flex-row items-center gap-2", align_cls])
+}
+
+/// Shared layout recipe for [`crate::native::Field`].
+pub fn field_box(orientation: FieldOrientation) -> String {
+    match orientation {
+        FieldOrientation::Horizontal => "flex-row items-center gap-3".to_owned(),
+        FieldOrientation::Vertical => "gap-2".to_owned(),
+    }
+}
+
+/// Shared container recipe for [`crate::native::Label`].
+pub fn label_box(disabled: bool) -> String {
+    cn(&[
+        "flex-row items-center gap-1",
+        if disabled { "opacity-50" } else { "" },
+    ])
+}
+
+/// Computes the required asterisk classes for [`crate::native::Label`] from [`ControlDefaults`].
+pub fn label_required_class(defaults: &ControlDefaults) -> String {
+    cn(&[
+        "text-sm font-medium leading-snug",
+        defaults.status_text().danger,
+    ])
+}
+
+/// Computes the error text classes for [`crate::native::FieldError`] from [`ControlDefaults`].
+pub fn field_error_class(defaults: &ControlDefaults) -> String {
+    cn(&["text-sm", defaults.status_text().danger])
+}
+
+/// Composable typed Rust input recipe for pure-Rust consumers (e.g. `gen-ui#64`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct InputStyle {
+    /// Height scale (`Default` `h-9` or `Sm` `h-8`).
+    pub size: InputSize,
+    /// Invalid border and destructive ring styling.
+    pub invalid: bool,
+    /// Monospace family (`font-mono`).
+    pub mono: bool,
+}
+
+/// Starts a typed [`InputStyle`] recipe builder.
+pub const fn input_style() -> InputStyle {
+    InputStyle {
+        size: InputSize::Default,
+        invalid: false,
+        mono: false,
+    }
+}
+
+impl InputStyle {
+    /// Sets the height scale (`InputSize::Default` or `InputSize::Sm`).
+    pub const fn size(mut self, size: InputSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Marks the field invalid (destructive border and ring).
+    pub const fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+
+    /// Switches editable text to the monospace family (`font-mono`).
+    pub const fn mono(mut self, mono: bool) -> Self {
+        self.mono = mono;
+        self
+    }
+
+    /// Resolves the box/frame classes (`input_box`).
+    pub fn box_class(self) -> String {
+        input_box(self.size, self.invalid)
+    }
+
+    /// Resolves the text classes (`field_text`) using active runtime defaults.
+    pub fn text_class(self) -> String {
+        field_text(self.mono)
+    }
+
+    /// Resolves the full combined input class string using active runtime defaults.
+    pub fn class(self) -> String {
+        cn(&[&self.box_class(), &self.text_class()])
+    }
+
+    /// Applies reactive `.app_class(...)` directly to any host-owned element with zero wrapper.
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(self.class())))
+    }
+}
+
+/// Composable typed Rust textarea recipe for pure-Rust consumers (e.g. `gen-ui#64`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct TextareaStyle {
+    /// Invalid border and destructive ring styling.
+    pub invalid: bool,
+    /// Monospace family (`font-mono`).
+    pub mono: bool,
+}
+
+/// Starts a typed [`TextareaStyle`] recipe builder.
+pub const fn textarea_style() -> TextareaStyle {
+    TextareaStyle {
+        invalid: false,
+        mono: false,
+    }
+}
+
+impl TextareaStyle {
+    /// Marks the textarea invalid (destructive border and ring).
+    pub const fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+
+    /// Switches editable text to the monospace family (`font-mono`).
+    pub const fn mono(mut self, mono: bool) -> Self {
+        self.mono = mono;
+        self
+    }
+
+    /// Resolves the box/frame classes (`textarea_box`).
+    pub fn box_class(self) -> String {
+        textarea_box(self.invalid)
+    }
+
+    /// Resolves the text classes (`field_text`) using active runtime defaults.
+    pub fn text_class(self) -> String {
+        field_text(self.mono)
+    }
+
+    /// Resolves the full combined textarea class string using active runtime defaults.
+    pub fn class(self) -> String {
+        cn(&[&self.box_class(), &self.text_class()])
+    }
+
+    /// Applies reactive `.app_class(...)` directly to any host-owned element with zero wrapper.
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(self.class())))
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Native JS bridge module (`Recipes`) — synchronous single authority for TSX
 // ---------------------------------------------------------------------------
 
@@ -931,5 +1254,495 @@ impl Recipes {
             inherited.as_deref().unwrap_or(""),
             has_explicit_size.unwrap_or(false),
         )
+    }
+
+    /// Computes `fieldFrame(invalid)` from the single Rust field recipe.
+    pub fn field_frame(invalid: Option<bool>) -> String {
+        field_frame(invalid.unwrap_or(false))
+    }
+
+    /// Computes `fieldText(mono)` with an optional host `fieldFont` override.
+    pub fn field_text(mono: Option<bool>, field_font: Option<String>) -> String {
+        field_text_with(mono.unwrap_or(false), field_font.as_deref())
+    }
+
+    /// Computes `inputBox(size, invalid)` from the single Rust input recipe.
+    pub fn input_box(size: Option<InputSize>, invalid: Option<bool>) -> String {
+        input_box(size.unwrap_or_default(), invalid.unwrap_or(false))
+    }
+
+    /// Computes `textareaBox(invalid)` from the single Rust textarea recipe.
+    pub fn textarea_box(invalid: Option<bool>) -> String {
+        textarea_box(invalid.unwrap_or(false))
+    }
+
+    /// Computes `InputGroup` outer frame classes from the single Rust recipe.
+    pub fn input_group_box(invalid: Option<bool>, disabled: Option<bool>) -> String {
+        input_group_box(invalid.unwrap_or(false), disabled.unwrap_or(false))
+    }
+
+    /// Computes `InputGroupAddon` alignment classes from the single Rust recipe.
+    pub fn input_group_addon_box(align: Option<InputGroupAddonAlign>) -> String {
+        input_group_addon_box(align.unwrap_or_default())
+    }
+
+    /// Computes `Field` layout classes for vertical or horizontal orientation.
+    pub fn field_box(orientation: Option<FieldOrientation>) -> String {
+        field_box(orientation.unwrap_or_default())
+    }
+
+    /// Returns the shared `FieldDescription` text classes (`text-sm text-muted-foreground`).
+    pub fn field_description_class() -> String {
+        FIELD_DESCRIPTION_CLASS.to_owned()
+    }
+
+    /// Computes `Label` container classes for enabled or disabled state.
+    pub fn label_box(disabled: Option<bool>) -> String {
+        label_box(disabled.unwrap_or(false))
+    }
+
+    /// Computes the shared popup surface classes (`bg-popover`, hairline border, `rounded-md`,
+    /// `shadow-md`, popup transition) from the single Rust recipe authority.
+    pub fn popup_surface() -> String {
+        crate::native::popup::popup_surface()
+    }
+
+    /// Computes the shared popup item row classes honoring phone touch targets (`min-h-11` on iOS,
+    /// `min-h-12` on Android, `min-h-8` on desktop) from the single Rust recipe authority.
+    pub fn popup_item(desktop: Option<bool>, os: Option<String>) -> String {
+        let desktop = desktop.unwrap_or(true);
+        let platform_os = match os.as_deref().map(str::to_ascii_lowercase).as_deref() {
+            Some("android") => nsh_core::platform::Os::Android,
+            Some("ios") => nsh_core::platform::Os::Ios,
+            Some("macos") => nsh_core::platform::Os::MacOs,
+            Some("windows") => nsh_core::platform::Os::Windows,
+            Some("linux") => nsh_core::platform::Os::Linux,
+            Some("web") => nsh_core::platform::Os::Web,
+            _ if desktop => nsh_core::platform::Os::MacOs,
+            _ => nsh_core::platform::Os::Ios,
+        };
+        crate::native::popup::popup_item_for(desktop, platform_os)
+    }
+
+    // D2 display atoms
+
+    /// Returns the outer box Tailwind classes for `Alert`.
+    pub fn alert_box() -> String {
+        alert_box().to_owned()
+    }
+
+    /// Returns the default Lucide icon name for an [`AlertVariant`].
+    pub fn alert_icon_name(variant: Option<AlertVariant>) -> String {
+        alert_icon_name(variant.unwrap_or_default()).to_owned()
+    }
+
+    /// Computes leading icon classes (`mt-0.5 <tone-color>`) for an [`AlertVariant`].
+    pub fn alert_icon_classes(
+        variant: Option<AlertVariant>,
+        status_colors: Option<StatusColors>,
+    ) -> String {
+        let defaults = ControlDefaults {
+            status_colors,
+            ..ControlDefaults::default()
+        };
+        alert_icon_classes(variant.unwrap_or_default(), &defaults)
+    }
+
+    /// Computes `AlertTitle` classes (`text-sm font-medium <tone-color>`) for an [`AlertVariant`].
+    pub fn alert_title_classes(
+        variant: Option<AlertVariant>,
+        status_colors: Option<StatusColors>,
+    ) -> String {
+        let defaults = ControlDefaults {
+            status_colors,
+            ..ControlDefaults::default()
+        };
+        alert_title_classes(variant.unwrap_or_default(), &defaults)
+    }
+
+    /// Computes `AlertDescription` text classes (`text-sm <desc-color>`) for an [`AlertVariant`].
+    pub fn alert_description_classes(
+        variant: Option<AlertVariant>,
+        status_colors: Option<StatusColors>,
+    ) -> String {
+        let defaults = ControlDefaults {
+            status_colors,
+            ..ControlDefaults::default()
+        };
+        alert_description_classes(variant.unwrap_or_default(), &defaults)
+    }
+
+    /// Returns the outer box Tailwind classes for an [`AvatarSize`].
+    pub fn avatar_box(size: Option<AvatarSize>) -> String {
+        avatar_box(size.unwrap_or_default()).to_owned()
+    }
+
+    /// Returns the fallback circle Tailwind classes for an [`AvatarSize`].
+    pub fn avatar_fallback_classes(size: Option<AvatarSize>) -> String {
+        avatar_fallback_classes(size.unwrap_or_default()).to_owned()
+    }
+
+    /// Returns the outer keycap Tailwind classes for `Kbd`.
+    pub fn kbd_box() -> String {
+        kbd_box().to_owned()
+    }
+
+    /// Returns the text Tailwind classes for `Kbd`.
+    pub fn kbd_text() -> String {
+        kbd_text().to_owned()
+    }
+
+    /// Returns the Tailwind classes for `Skeleton` given a reduced-motion preference.
+    pub fn skeleton_classes(reduced_motion: bool) -> String {
+        skeleton_classes(reduced_motion).to_owned()
+    }
+}
+
+// D2 display atoms
+// ---------------------------------------------------------------------------
+// Alert recipes & typed builder (`gen-ui#64` Callout)
+// ---------------------------------------------------------------------------
+
+/// Outer container classes for [`crate::native::Alert`].
+pub const ALERT_BOX_CLASS: &str =
+    "flex-row items-start gap-3 rounded-lg border border-border bg-card px-4 py-3";
+/// Inner body wrapper classes holding `AlertTitle` and `AlertDescription`.
+pub const ALERT_BODY_CLASS: &str = "min-w-0 flex-1 gap-0.5";
+/// Wrapper classes for [`crate::native::AlertDescription`].
+pub const ALERT_DESCRIPTION_WRAPPER_CLASS: &str = "gap-1";
+
+/// Semantic tone of an [`crate::native::Alert`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum AlertVariant {
+    #[default]
+    Default,
+    Destructive,
+    Success,
+    Warning,
+}
+
+impl AlertVariant {
+    pub const ALL: [Self; 4] = [
+        Self::Default,
+        Self::Destructive,
+        Self::Success,
+        Self::Warning,
+    ];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Destructive => "destructive",
+            Self::Success => "success",
+            Self::Warning => "warning",
+        }
+    }
+}
+
+/// Returns the outer container Tailwind classes for an alert.
+pub const fn alert_box() -> &'static str {
+    ALERT_BOX_CLASS
+}
+
+/// Returns the default Lucide icon name for an [`AlertVariant`].
+pub const fn alert_icon_name(variant: AlertVariant) -> &'static str {
+    match variant {
+        AlertVariant::Default => "info",
+        AlertVariant::Destructive => "circle-alert",
+        AlertVariant::Success => "circle-check",
+        AlertVariant::Warning => "triangle-alert",
+    }
+}
+
+/// Returns the tone ink utility class shared by the alert's leading icon and title.
+pub fn alert_tone_color(variant: AlertVariant, defaults: &ControlDefaults) -> &'static str {
+    let status = defaults.status_text();
+    match variant {
+        AlertVariant::Default => "text-card-foreground",
+        AlertVariant::Destructive => status.danger,
+        AlertVariant::Success => status.success,
+        AlertVariant::Warning => status.warning,
+    }
+}
+
+/// Computes the leading icon classes (`mt-0.5 <tone-color>`) for an alert.
+pub fn alert_icon_classes(variant: AlertVariant, defaults: &ControlDefaults) -> String {
+    cn(&["mt-0.5", alert_tone_color(variant, defaults)])
+}
+
+/// Computes the title classes (`text-sm font-medium <tone-color>`) for an alert.
+pub fn alert_title_classes(variant: AlertVariant, defaults: &ControlDefaults) -> String {
+    cn(&["text-sm font-medium", alert_tone_color(variant, defaults)])
+}
+
+/// Returns the description ink utility class (destructive follows alert ink; others stay muted).
+pub fn alert_description_color(variant: AlertVariant, defaults: &ControlDefaults) -> &'static str {
+    match variant {
+        AlertVariant::Destructive => defaults.status_text().danger_muted,
+        AlertVariant::Default | AlertVariant::Success | AlertVariant::Warning => {
+            "text-muted-foreground"
+        }
+    }
+}
+
+/// Computes the description text classes (`text-sm <desc-color>`) for an alert.
+pub fn alert_description_classes(variant: AlertVariant, defaults: &ControlDefaults) -> String {
+    cn(&["text-sm", alert_description_color(variant, defaults)])
+}
+
+/// Composable typed Rust alert recipe for host-owned views (e.g. `gen-ui#64` `Callout`) that want
+/// `nsh-design` alert container, icon, title, and description classes without adding a wrapper.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct AlertStyle {
+    pub variant: AlertVariant,
+}
+
+/// Starts a typed [`AlertStyle`] recipe builder.
+pub const fn alert_style() -> AlertStyle {
+    AlertStyle {
+        variant: AlertVariant::Default,
+    }
+}
+
+impl AlertStyle {
+    pub const fn variant(mut self, variant: AlertVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    /// Returns the default Lucide icon name for this alert tone.
+    pub const fn icon_name(self) -> &'static str {
+        alert_icon_name(self.variant)
+    }
+
+    /// Returns the outer alert container classes.
+    pub fn box_class(self) -> String {
+        alert_box().to_owned()
+    }
+
+    /// Alias for [`Self::box_class`] matching [`CardStyle::class`].
+    pub fn class(self) -> String {
+        self.box_class()
+    }
+
+    /// Resolves leading icon classes using explicit [`ControlDefaults`].
+    pub fn icon_class_with(self, defaults: &ControlDefaults) -> String {
+        alert_icon_classes(self.variant, defaults)
+    }
+
+    /// Resolves leading icon classes using the active runtime's [`ControlDefaults`].
+    pub fn icon_class(self) -> String {
+        self.icon_class_with(&control_defaults())
+    }
+
+    /// Resolves title classes using explicit [`ControlDefaults`].
+    pub fn title_class_with(self, defaults: &ControlDefaults) -> String {
+        alert_title_classes(self.variant, defaults)
+    }
+
+    /// Resolves title classes using the active runtime's [`ControlDefaults`].
+    pub fn title_class(self) -> String {
+        self.title_class_with(&control_defaults())
+    }
+
+    /// Resolves description classes using explicit [`ControlDefaults`].
+    pub fn description_class_with(self, defaults: &ControlDefaults) -> String {
+        alert_description_classes(self.variant, defaults)
+    }
+
+    /// Resolves description classes using the active runtime's [`ControlDefaults`].
+    pub fn description_class(self) -> String {
+        self.description_class_with(&control_defaults())
+    }
+
+    /// Applies reactive `.app_class(...)` directly to any host-owned element with zero wrapper.
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(alert_box())))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Avatar recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Image classes inside [`crate::native::Avatar`].
+pub const AVATAR_IMAGE_CLASS: &str = "size-full";
+
+/// Size scale of an [`crate::native::Avatar`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum AvatarSize {
+    /// `size-5` (20 pt) with `text-[10px]` fallback initials for compact rows.
+    Xs,
+    /// `size-8` (32 pt) with `text-xs` fallback initials (default).
+    #[default]
+    Md,
+}
+
+impl AvatarSize {
+    pub const ALL: [Self; 2] = [Self::Xs, Self::Md];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Xs => "xs",
+            Self::Md => "md",
+        }
+    }
+}
+
+/// Returns the outer box Tailwind classes for an avatar at `size`.
+pub const fn avatar_box(size: AvatarSize) -> &'static str {
+    match size {
+        AvatarSize::Xs => "size-5 shrink-0 overflow-hidden rounded-full",
+        AvatarSize::Md => "size-8 shrink-0 overflow-hidden rounded-full",
+    }
+}
+
+/// Returns the initials fallback container classes for an avatar at `size`.
+pub const fn avatar_fallback_classes(size: AvatarSize) -> &'static str {
+    match size {
+        AvatarSize::Xs => {
+            "size-full items-center justify-center rounded-full bg-muted font-medium text-muted-foreground text-[10px]"
+        }
+        AvatarSize::Md => {
+            "size-full items-center justify-center rounded-full bg-muted font-medium text-muted-foreground text-xs"
+        }
+    }
+}
+
+/// Composable typed Rust avatar recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct AvatarStyle {
+    pub size: AvatarSize,
+}
+
+/// Starts a typed [`AvatarStyle`] recipe builder.
+pub const fn avatar_style() -> AvatarStyle {
+    AvatarStyle {
+        size: AvatarSize::Md,
+    }
+}
+
+impl AvatarStyle {
+    pub const fn size(mut self, size: AvatarSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    pub fn box_class(self) -> String {
+        avatar_box(self.size).to_owned()
+    }
+
+    pub fn class(self) -> String {
+        self.box_class()
+    }
+
+    pub fn fallback_class(self) -> String {
+        avatar_fallback_classes(self.size).to_owned()
+    }
+
+    pub const fn image_class(self) -> &'static str {
+        AVATAR_IMAGE_CLASS
+    }
+
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(avatar_box(self.size))))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Kbd recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Outer keycap container classes for [`crate::native::Kbd`].
+pub const KBD_BOX_CLASS: &str =
+    "h-5 min-w-5 shrink-0 flex-row items-center justify-center self-start rounded-sm bg-muted px-1";
+/// Inner keycap text classes for [`crate::native::Kbd`].
+pub const KBD_TEXT_CLASS: &str = "text-xs font-medium text-muted-foreground";
+
+/// Returns the outer keycap classes for `Kbd`.
+pub const fn kbd_box() -> &'static str {
+    KBD_BOX_CLASS
+}
+
+/// Returns the keycap text classes for `Kbd`.
+pub const fn kbd_text() -> &'static str {
+    KBD_TEXT_CLASS
+}
+
+/// Composable typed Rust keycap recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct KbdStyle;
+
+/// Starts a typed [`KbdStyle`] recipe builder.
+pub const fn kbd_style() -> KbdStyle {
+    KbdStyle
+}
+
+impl KbdStyle {
+    pub fn box_class(self) -> String {
+        kbd_box().to_owned()
+    }
+
+    pub fn class(self) -> String {
+        self.box_class()
+    }
+
+    pub const fn text_class(self) -> &'static str {
+        kbd_text()
+    }
+
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(kbd_box())))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Skeleton recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Base loading placeholder classes without animation (used under reduced motion).
+pub const SKELETON_BASE_CLASS: &str = "h-4 rounded-md bg-accent";
+/// Pulsing loading placeholder classes (default when reduced motion is off).
+pub const SKELETON_PULSE_CLASS: &str = "h-4 rounded-md bg-accent animate-pulse";
+
+/// Returns the Tailwind classes for [`crate::native::Skeleton`] given `reduced_motion`.
+pub const fn skeleton_classes(reduced_motion: bool) -> &'static str {
+    if reduced_motion {
+        SKELETON_BASE_CLASS
+    } else {
+        SKELETON_PULSE_CLASS
+    }
+}
+
+/// Returns the Tailwind classes for [`crate::native::Skeleton`] using the active runtime's
+/// `reduce_motion()` setting (defaults to pulsing outside an engine).
+pub fn skeleton_class() -> &'static str {
+    let reduced = nsh_core::prelude::try_os().is_some() && nsh_core::prelude::reduce_motion();
+    skeleton_classes(reduced)
+}
+
+/// Composable typed Rust skeleton recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SkeletonStyle;
+
+/// Starts a typed [`SkeletonStyle`] recipe builder.
+pub const fn skeleton_style() -> SkeletonStyle {
+    SkeletonStyle
+}
+
+impl SkeletonStyle {
+    /// Resolves skeleton classes for an explicit reduced-motion setting.
+    pub const fn class_for(self, reduced_motion: bool) -> &'static str {
+        skeleton_classes(reduced_motion)
+    }
+
+    /// Resolves skeleton classes for the active runtime's `reduce_motion()` preference.
+    pub fn class(self) -> String {
+        skeleton_class().to_owned()
+    }
+
+    /// Applies reactive `.app_class(...)` directly to any host-owned element.
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(skeleton_class())))
     }
 }

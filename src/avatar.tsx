@@ -1,7 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { type ImageAsset } from "nsh";
-import { Avatar as BaseAvatar } from "nsh/base";
-import { cn } from "./utils.tsx";
+import { type ImageAsset, type ViewRef } from "nsh";
+import { Avatar as NativeAvatar } from "nsh-design/native";
 
 export type AvatarSize = "xs" | "md";
 
@@ -17,24 +16,21 @@ export interface AvatarProps {
   class?: string;
   accessibilityLabel?: string;
   testID?: string;
+  ref?: ViewRef | ((node: ViewRef) => void);
 }
 
 /** shadcn/ui's Avatar (image with an initials fallback) on `nsh/base`'s: round, `bg-muted` behind the initials. */
 export function Avatar(props: AvatarProps) {
-  const small = () => props.size === "xs";
   return (
-    <BaseAvatar
+    <NativeAvatar
       testID={props.testID}
       name={props.name}
       src={props.src}
       fallbackDelay={props.fallbackDelay}
-      accessibilityLabel={props.accessibilityLabel ?? props.name}
-      class={cn(small() ? "size-5" : "size-8", "shrink-0 overflow-hidden rounded-full", props.class)}
-      fallbackClass={cn(
-        "size-full items-center justify-center rounded-full bg-muted font-medium text-muted-foreground",
-        small() ? "text-[10px]" : "text-xs",
-      )}
-      imageClass="size-full"
+      size={props.size ?? "md"}
+      accessibilityLabel={props.accessibilityLabel}
+      class={props.class}
+      ref={props.ref}
     />
   );
 }

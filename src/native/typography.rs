@@ -1,7 +1,7 @@
 //! Native font-aware `Text` component preserving CJK fallback stacks, lazy per-runtime WOFF2
 //! registration, antialiased prose smoothing, and body letter spacing.
 
-use nsh_core::element::{Style, TextPartStyle};
+use nsh_core::element::{Style, StyleRefinement, TextPartStyle};
 use nsh_core::prelude::*;
 use nsh_core::{FontFamily, FontSmoothing, PropertyValue, StyleDecl, StyleKey};
 
@@ -60,6 +60,36 @@ pub fn resolve_text_base_style(mono: bool) -> Style {
     Style::from_decls(decls)
 }
 
+/// Computes the typed [`StyleRefinement`] base style for prose (`mono = false`) or code
+/// (`mono = true`), used when a Rust caller supplies a typed `.style(|s| ...)` closure so caller
+/// typed declarations override the resolved font stack in exact order.
+pub(crate) fn resolve_text_base_refinement(mono: bool) -> StyleRefinement {
+    let kind = if mono { FontKind::Mono } else { FontKind::Sans };
+    let family = active_font_family(kind);
+    if family == kind.bundled_stack() {
+        ensure_fonts();
+    }
+    let mut style = StyleRefinement::default().font_family(SharedString::from(family));
+    if !mono {
+        style = style.font_smoothing(FontSmoothing::Antialiased);
+        if let Some(spacing) = active_tracking_body() {
+            style = style.letter_spacing(px(spacing));
+        }
+    }
+    style
+}
+
+/// Combines the active font-aware base style with a caller's `user` style so both Rust typed
+/// `.style(|s| ...)` overrides and TSX inline `style={{...}}` overrides win while preserving CJK
+/// fallback stacks over Tailwind `font-mono`.
+pub(crate) fn merge_text_base_with_user(mono: bool, user: Style) -> Style {
+    if user.is_typed() {
+        Style::from(resolve_text_base_refinement(mono)).then(&user)
+    } else {
+        resolve_text_base_style(mono).then(&user)
+    }
+}
+
 fn effective_min_font_scale(adjusts: bool, min_scale: Option<f32>) -> f32 {
     if !adjusts {
         return 1.0;
@@ -88,10 +118,8 @@ pub fn Text(props: TextProps) -> impl IntoElement {
                 props.minimum_font_scale.get(),
             )
         })
-        .inline_style(move || {
-            let base = resolve_text_base_style(props.mono.get());
-            let user = Style::from(props.style.get());
-            base.then(&user)
+        .state_inline_style(move || {
+            merge_text_base_with_user(props.mono.get(), Style::from(props.style.get()))
         })
         .child(props.children)
 }
