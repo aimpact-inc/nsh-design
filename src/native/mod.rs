@@ -157,3 +157,30 @@ pub use toggle::{
     ToggleGroupProps, ToggleGroupValue, TogglePressed, ToggleProps, toggle, toggle_group,
 };
 pub use tooltip::{Tooltip, TooltipElement, TooltipEvent, TooltipProps, tooltip, tooltip_bubble};
+
+// --- d4-modals ---
+pub mod dialog;
+pub mod modal;
+pub mod sheet;
+
+pub use dialog::{
+    AlertDialog, AlertDialogAction, AlertDialogAnswer, AlertDialogInput, AlertDialogOptions,
+    AlertDialogPresentation, AlertDialogResult, AlertDialogRole, Dialog, DialogApi, DialogBody,
+    DialogBodyElement, DialogBodyProps, DialogCtx, DialogDescription, DialogDescriptionElement,
+    DialogDescriptionProps, DialogElement, DialogEvent, DialogFooter, DialogFooterElement,
+    DialogFooterProps, DialogHeader, DialogHeaderElement, DialogHeaderProps, DialogProps,
+    DialogTitle, DialogTitleElement, DialogTitleProps, alert_dialog, dialog, dialog_body,
+    dialog_description, dialog_footer, dialog_header, dialog_title, show_alert_dialog,
+    use_dialog_ctx,
+};
+pub use modal::{
+    InitialFocus, ModalLayer, ModalLayerElement, ModalLayerEvent, ModalLayerProps, ReturnFocus,
+    modal_layer,
+};
+pub use sheet::{
+    Sheet, SheetApi, SheetContent, SheetContentElement, SheetContentProps, SheetCtx,
+    SheetDescription, SheetDescriptionElement, SheetDescriptionProps, SheetElement, SheetEvent,
+    SheetFooter, SheetFooterElement, SheetFooterProps, SheetHeader, SheetHeaderElement,
+    SheetHeaderProps, SheetProps, SheetTitle, SheetTitleElement, SheetTitleProps, sheet,
+    sheet_content, sheet_description, sheet_footer, sheet_header, sheet_title, use_sheet_ctx,
+};

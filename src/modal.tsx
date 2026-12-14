@@ -1,9 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { computed, View, type JSX } from "nsh";
-import { Dialog as BaseDialog } from "nsh/base";
-import { cn } from "./utils.tsx";
-import { dialogAnimation } from "./motion.ts";
-import { colorClass } from "./tokens.ts";
+import { type JSX, type ViewRef } from "nsh";
+import { ModalLayer as NativeModalLayer } from "nsh-design/native";
 
 export interface ModalLayerProps {
   open: boolean;
@@ -18,8 +15,12 @@ export interface ModalLayerProps {
   onDismiss: () => void;
   /** A press on the backdrop, the pointer's only. */
   onBackdropPress?: () => void;
+  /** The control to focus once it opens. */
+  initialFocusRef?: () => ViewRef | undefined;
   /** It finished appearing. */
   onOpen?: () => void;
+  /** Gives the focus back to the opener after it closes. */
+  onReturnFocus?: () => void;
   /** Lays the panel out in the layer: centered for a `Dialog`, at an edge for a `Sheet`. */
   class: string;
   /** The panel. */
@@ -27,41 +28,33 @@ export interface ModalLayerProps {
 }
 
 /**
- * The modal layer under the kit's `Dialog` and `Sheet`: `nsh/base`'s `Dialog`, which owns the focus trap, Escape and the
- * dialog's role and name for screen readers, with its popup filling the layer and holding the backdrop and the panel.
+ * The modal layer under the kit's `Dialog` and `Sheet`: native Rust `ModalLayer` built on
+ * `nsh_base::dialog()`, which owns the focus trap, Escape, single-owner `overlayOpen()` tracking,
+ * reduced motion, and the dialog's role and name for screen readers.
  *
- * The backdrop is the kit's own. `nsh/base` draws its `backdropClass` part (and `Sheet`'s backdrop) as a pressable view
- * with no name, which Windows UI Automation exposes as an unnamed, keyboard-focusable Button over the whole window,
- * where Narrator's scan lands (byok-sdk#2516, Windows 150 % run). This one is hidden from screen readers and is no Tab stop, so its
- * press is the pointer's only. The layer fades in and out as one (none under reduced motion).
+ * The backdrop is the kit's own pointer-only scrim (`accessibilityElementsHidden`, `focusable={false}`)
+ * rather than `nsh/base`'s built-in backdrop so Windows UI Automation / Narrator never see an unnamed
+ * focusable Button over the window (`byok-sdk#2516`).
  */
 export function ModalLayer(props: ModalLayerProps) {
-  // `nsh/base`'s dialog makes its layer again each time its `open` reads anew, so it reads one that changes only when
-  // the value does: an `open` derived from changing state (a detail panel's tab) keeps the sheet and its focus.
-  const open = computed(() => props.open);
   return (
-    <BaseDialog
-      testID={props.testID}
-      open={open()}
+    <NativeModalLayer
+      open={props.open}
+      modalTestId={props.testID}
       role={props.role ?? "dialog"}
-      animation={dialogAnimation()}
-      closeOnEscape={props.closeOnEscape}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityDescription={props.accessibilityDescription}
-      class={cn("absolute inset-0", props.class)}
-      onOpen={props.onOpen}
-      onCancel={() => {
-        if (props.closeOnEscape) props.onDismiss();
+      closeOnEscape={props.closeOnEscape}
+      layerClass={props.class}
+      onOpen={() => {
+        props.initialFocusRef?.()?.focus();
+        props.onOpen?.();
       }}
+      onDismiss={() => props.onDismiss()}
+      onBackdropPress={() => props.onBackdropPress?.()}
+      onReturnFocus={() => props.onReturnFocus?.()}
     >
-      <View
-        testID={props.testID === undefined ? undefined : `${props.testID}-backdrop`}
-        accessibilityElementsHidden
-        focusable={false}
-        class={cn("absolute inset-0", colorClass("bg", "scrim", "bg-black/50"))}
-        onPress={() => props.onBackdropPress?.()}
-      />
       {props.children}
-    </BaseDialog>
+    </NativeModalLayer>
   );
 }
