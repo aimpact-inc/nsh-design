@@ -1,8 +1,8 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Text, View, type JSX } from "nsh";
 import { Recipes } from "nsh-design/native";
-import { Separator } from "./separator.tsx";
-import { cn, renderContent } from "./utils.tsx";
+import { Separator } from "./separator";
+import { cn, renderContent } from "./utils";
 
 /**
  * shadcn/ui's variants, plus `warning` (kit extension, as on `Card`): a row that waits on the user, outlined in

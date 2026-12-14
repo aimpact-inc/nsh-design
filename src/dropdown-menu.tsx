@@ -10,11 +10,11 @@ import {
   DropdownMenuSub as NativeDropdownMenuSub,
   Recipes,
 } from "nsh-design/native";
-import { type IconName } from "./icon.tsx";
-import { motion } from "./motion.ts";
-import { trackOverlay } from "./overlay.ts";
-import { popupItem, popupSurface } from "./popup.ts";
-import { cn } from "./utils.tsx";
+import { type IconName } from "./icon";
+import { motion } from "./motion";
+import { trackOverlay } from "./overlay";
+import { popupItem, popupSurface } from "./popup";
+import { cn } from "./utils";
 
 export interface DropdownMenuProps {
   /** What opens it: a `Button` (shadcn/ui's `DropdownMenuTrigger asChild`). `nsh/base` anchors the menu to it. */

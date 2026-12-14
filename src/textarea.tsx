@@ -1,7 +1,7 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { type InputRef, type SubmitBehavior, type ViewRef } from "nsh";
 import { Textarea as NativeTextarea, TextareaBase as NativeTextareaBase } from "nsh-design/native";
-import { type KeyboardProps } from "./input.tsx";
+import { type KeyboardProps } from "./input";
 
 export interface TextareaProps extends KeyboardProps {
   ref?: InputRef | ((ref: InputRef) => void);

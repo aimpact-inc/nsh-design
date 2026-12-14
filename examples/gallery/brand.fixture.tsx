@@ -2,7 +2,7 @@ import { mount, setTheme, signal, token, View } from "nsh";
 import { Button, Card, setControlDefaults } from "nsh-design";
 import { Input, Text } from "nsh-design/typography";
 import { colorToken, designTheme, glassMaterial, glassTokens, mergeTokens, type DesignTokens } from "nsh-design/themes";
-import { grove } from "./brands.ts";
+import { grove } from "./brands";
 
 // A host may also supply its entire NSH theme, independent of the presets.
 const own: DesignTokens = {

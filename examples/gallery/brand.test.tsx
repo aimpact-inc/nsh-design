@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 import { designTheme, mergeTokens } from "nsh-design/themes";
-import { grove } from "./brands.ts";
+import { grove } from "./brands";
 
 test("token maps compose without mutating the preset, input, or any other app", () => {
   const original = designTheme("studio");

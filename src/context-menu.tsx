@@ -8,11 +8,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
-} from "./dropdown-menu.tsx";
-import { motion } from "./motion.ts";
-import { trackOverlay } from "./overlay.ts";
-import { popupSurface } from "./popup.ts";
-import { cn } from "./utils.tsx";
+} from "./dropdown-menu";
+import { motion } from "./motion";
+import { trackOverlay } from "./overlay";
+import { popupSurface } from "./popup";
+import { cn } from "./utils";
 
 export interface ContextMenuProps {
   /** The area a right click (Ctrl-click, Shift+F10, the Menu key, a held finger) opens the menu on. */

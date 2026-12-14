@@ -2,11 +2,11 @@ import { colorScheme, mount, Scroll, setColorScheme, setTheme, signal, View, win
 import { Icon, IconButton, Select, Tabs, TabsList, TabsTrigger } from "nsh-design";
 import { liquidGlassTokens } from "nsh-design/liquid";
 import { glassTokens, mergeTokens } from "nsh-design/themes";
-import { themes } from "./brands.ts";
-import { Materials } from "./Materials.tsx";
+import { themes } from "./brands";
+import { Materials } from "./Materials";
 import { Text } from "nsh-design/typography";
-import { Controls } from "./Controls.tsx";
-import { Icons, Type } from "./Foundations.tsx";
+import { Controls } from "./Controls";
+import { Icons, Type } from "./Foundations";
 
 const pages = ["Components", "Icons", "Typography", "Glass"];
 const choices = [...themes, { value: "host", title: "Host" }];

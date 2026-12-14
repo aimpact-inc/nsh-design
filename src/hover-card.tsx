@@ -1,9 +1,9 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { type JSX } from "nsh";
 import { HoverCard as BaseHoverCard } from "nsh/base";
-import { motion } from "./motion.ts";
-import { popupSurface } from "./popup.ts";
-import { cn } from "./utils.tsx";
+import { motion } from "./motion";
+import { popupSurface } from "./popup";
+import { cn } from "./utils";
 
 export interface HoverCardProps {
   trigger: JSX.Element;

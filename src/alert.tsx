@@ -6,9 +6,9 @@ import {
   AlertTitle as NativeAlertTitle,
   Recipes,
 } from "nsh-design/native";
-import { controlDefaults } from "./controls.ts";
-import { type IconName } from "./icon.tsx";
-import { renderContent } from "./utils.tsx";
+import { controlDefaults } from "./controls";
+import { type IconName } from "./icon";
+import { renderContent } from "./utils";
 
 /** shadcn/ui's `default` and `destructive`, plus the kit's `success` and `warning` status tones. */
 export type AlertVariant = "default" | "destructive" | "success" | "warning";

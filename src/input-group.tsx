@@ -6,9 +6,9 @@ import {
   InputGroupInput as NativeInputGroupInput,
   InputGroupTextarea as NativeInputGroupTextarea,
 } from "nsh-design/native";
-import { Button, type ButtonProps } from "./button.tsx";
-import { type InputProps } from "./input.tsx";
-import { type TextareaProps } from "./textarea.tsx";
+import { Button, type ButtonProps } from "./button";
+import { type InputProps } from "./input";
+import { type TextareaProps } from "./textarea";
 
 export interface InputGroupProps {
   invalid?: boolean;

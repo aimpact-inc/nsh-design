@@ -1,7 +1,7 @@
 import { mount, setTheme, Text, View } from "nsh";
 import { Badge, Button } from "nsh-design";
 import { glassTokens, mergeTokens } from "nsh-design/themes";
-import { themes } from "./brands.ts";
+import { themes } from "./brands";
 
 setTheme(themes[0]!.theme);
 mount(() => (

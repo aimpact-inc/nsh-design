@@ -1,7 +1,7 @@
 import { platform, type PlatformInfo, type Theme } from "nsh";
 import { Recipes, type GlassMaterial } from "nsh-design/native";
-import { glassTokensData } from "./generated/design.ts";
-import { colorClass, readToken } from "./tokens.ts";
+import { glassTokensData } from "./generated/design";
+import { colorClass, readToken } from "./tokens";
 
 /** Opt-in surface for floating actions. A host can override any part or turn it off with zero blur. */
 export const glassTokens = glassTokensData satisfies Theme["cssVars"];

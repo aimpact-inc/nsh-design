@@ -1,7 +1,7 @@
 import { computed, signal, View, windowSize } from "nsh";
 import { Button, Card, Icon, Input, Tabs, TabsList, TabsTrigger, iconNames, type IconName } from "nsh-design";
 import { fonts, Text } from "nsh-design/typography";
-import { Snippet } from "./Snippet.tsx";
+import { Snippet } from "./Snippet";
 
 export function Icons() {
   const glyphs = iconNames();

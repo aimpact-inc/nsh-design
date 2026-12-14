@@ -5,7 +5,7 @@ import {
   Toggle as NativeToggle,
   ToggleGroup as NativeToggleGroup,
 } from "nsh-design/native";
-import { Foreground, renderContent } from "./utils.tsx";
+import { Foreground, renderContent } from "./utils";
 
 export type ToggleVariant = "default" | "outline";
 export type ToggleSize = "default" | "sm" | "lg";

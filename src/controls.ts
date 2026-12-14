@@ -1,6 +1,6 @@
 import { signal } from "nsh";
 import { DesignRuntime } from "nsh-design/native";
-import { defaultControlSettings, statusTextClasses } from "./generated/design.ts";
+import { defaultControlSettings, statusTextClasses } from "./generated/design";
 
 /** Set in the app's UI entry. Color and spacing values still belong in the app theme. */
 export interface ControlDefaults {

@@ -10,7 +10,7 @@ import {
   DialogTitle as NativeDialogTitle,
   type DialogRef,
 } from "nsh-design/native";
-import { renderContent } from "./utils.tsx";
+import { renderContent } from "./utils";
 
 interface DialogState {
   setTitle: (title: string) => void;

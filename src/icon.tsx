@@ -1,7 +1,7 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
 import { DesignRuntime, Icon as NativeIcon } from "nsh-design/native";
-import type { IconName } from "./generated/lucide.ts";
-import { Foreground } from "./utils.tsx";
+import type { IconName } from "./generated/lucide";
+import { Foreground } from "./utils";
 
 export type { IconName };
 

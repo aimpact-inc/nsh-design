@@ -4,7 +4,7 @@ import { Button, Card, Icon, Switch } from "nsh-design";
 import { canRefract, liquidGlassTokens } from "nsh-design/liquid";
 import { glassMaterial } from "nsh-design/themes";
 import { Text } from "nsh-design/typography";
-import { Snippet } from "./Snippet.tsx";
+import { Snippet } from "./Snippet";
 
 const finishes = { native: "Liquid Glass", blur: "Backdrop blur", solid: "Solid surface" };
 

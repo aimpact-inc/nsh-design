@@ -1,6 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Spinner as NativeSpinner } from "nsh-design/native";
-import { Foreground, uiStrings } from "./utils.tsx";
+import { Foreground, uiStrings } from "./utils";
 
 export interface SpinnerProps {
   /** Shown beside it in muted text, and what a screen reader says (a status: "Loading skills…"). */
