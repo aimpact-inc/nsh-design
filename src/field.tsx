@@ -1,25 +1,34 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { statusText } from "./controls.ts";
-import { Text, View, type JSX } from "nsh";
-import { Label } from "./label.tsx";
-import { cn, renderContent } from "./utils.tsx";
+import { type JSX, type ViewRef } from "nsh";
+import {
+  Field as NativeField,
+  FieldContent as NativeFieldContent,
+  FieldDescription as NativeFieldDescription,
+  FieldError as NativeFieldError,
+  FieldGroup as NativeFieldGroup,
+  FieldLabel as NativeFieldLabel,
+  FieldLegend as NativeFieldLegend,
+  FieldSet as NativeFieldSet,
+  Recipes,
+} from "nsh-design/native";
+import { renderContent } from "./utils.tsx";
 
 /** shadcn/ui's FieldSet: a group of related fields, under a `FieldLegend`. */
 export function FieldSet(props: { testID?: string; class?: string; children?: JSX.Element }) {
-  return <View testID={props.testID} class={cn("gap-4", props.class)}>{props.children}</View>;
+  return (
+    <NativeFieldSet testID={props.testID} class={props.class}>
+      {props.children}
+    </NativeFieldSet>
+  );
 }
 
 export function FieldLegend(props: { children: string }) {
-  return (
-    <Text role="header" accessibilityLevel={3} class="text-base font-medium text-foreground">
-      {props.children}
-    </Text>
-  );
+  return <NativeFieldLegend>{props.children}</NativeFieldLegend>;
 }
 
 /** Fields stacked with the form's rhythm. */
 export function FieldGroup(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("gap-5", props.class)}>{props.children}</View>;
+  return <NativeFieldGroup class={props.class}>{props.children}</NativeFieldGroup>;
 }
 
 export interface FieldProps {
@@ -34,35 +43,45 @@ export interface FieldProps {
 /** shadcn/ui's Field: a label, its control, a description and an error on one spine. */
 export function Field(props: FieldProps) {
   return (
-    <View
+    <NativeField
+      orientation={props.orientation}
+      invalid={props.invalid}
       testID={props.testID}
-      class={cn(props.orientation === "horizontal" ? "flex-row items-center gap-3" : "gap-2", props.class)}
+      class={props.class}
     >
       {props.children}
-    </View>
+    </NativeField>
   );
 }
 
 /** A horizontal field's text column: its label and description beside the control. */
 export function FieldContent(props: { children?: JSX.Element }) {
-  return <View class="min-w-0 flex-1 gap-1">{props.children}</View>;
+  return <NativeFieldContent>{props.children}</NativeFieldContent>;
 }
 
-export function FieldLabel(props: { required?: boolean; children: string }) {
-  return <Label required={props.required}>{props.children}</Label>;
+export function FieldLabel(props: { required?: boolean; disabled?: boolean; children: string }) {
+  return (
+    <NativeFieldLabel required={props.required} disabled={props.disabled}>
+      {props.children}
+    </NativeFieldLabel>
+  );
 }
 
-export function FieldDescription(props: { testID?: string; children?: JSX.Element }) {
-  return <View testID={props.testID}>{() => renderContent(props.children, "text-sm text-muted-foreground")}</View>;
+export function FieldDescription(props: { ref?: ViewRef | ((ref: ViewRef) => void); testID?: string; children?: JSX.Element }) {
+  return (
+    <NativeFieldDescription ref={props.ref} testID={props.testID}>
+      {() => renderContent(props.children, Recipes.fieldDescriptionClass())}
+    </NativeFieldDescription>
+  );
 }
 
 /** The field's error, announced as it appears; renders nothing without text. */
-export function FieldError(props: { testID?: string; children?: string | null | false }) {
+export function FieldError(props: { ref?: ViewRef | ((ref: ViewRef) => void); testID?: string; children?: string | null | false }) {
   return (
     <If when={Boolean(props.children)}>
-      <View testID={props.testID} role="alert">
-        <Text class={cn("text-sm", statusText().danger)}>{props.children as string}</Text>
-      </View>
+      <NativeFieldError ref={props.ref} testID={props.testID}>
+        {props.children as string}
+      </NativeFieldError>
     </If>
   );
 }

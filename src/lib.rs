@@ -33,21 +33,40 @@ pub use native::{
     CardAction, CardActionElement, CardActionProps, CardContent, CardContentElement,
     CardContentProps, CardDescription, CardDescriptionElement, CardDescriptionProps, CardElement,
     CardFooter, CardFooterElement, CardFooterProps, CardHeader, CardHeaderElement,
-    CardHeaderProps, CardProps, CardSizeCtx, CardTitle, CardTitleElement, CardTitleProps,
-    ForegroundCtx, Icon, IconButton, IconButtonElement, IconButtonEvent, IconButtonProps,
-    IconElement, IconProps, Spinner, SpinnerElement, SpinnerProps, StatusIcon, StatusIconElement,
-    StatusIconProps, Text, TextElement, TextProps, badge, button, card, card_action, card_content,
-    card_description, card_footer, card_header, card_title, icon, icon_button, provide_foreground,
-    resolve_text_base_style, spinner, status_icon, text, use_card_size, use_foreground,
+    CardHeaderProps, CardProps, CardSizeCtx, CardTitle, CardTitleElement, CardTitleProps, Field,
+    FieldContent, FieldContentElement, FieldContentProps, FieldDescription,
+    FieldDescriptionElement, FieldDescriptionProps, FieldElement, FieldError, FieldErrorElement,
+    FieldErrorProps, FieldGroup, FieldGroupElement, FieldGroupProps, FieldLabel,
+    FieldLabelElement, FieldLabelProps, FieldLegend, FieldLegendElement, FieldLegendProps,
+    FieldProps, FieldSet, FieldSetElement, FieldSetProps, ForegroundCtx, Icon, IconButton,
+    IconButtonElement, IconButtonEvent, IconButtonProps, IconElement, IconProps, Input,
+    InputElement, InputEvent, InputGroup, InputGroupAddon, InputGroupAddonElement,
+    InputGroupAddonProps, InputGroupElement, InputGroupInput, InputGroupInputElement,
+    InputGroupInputProps, InputGroupProps, InputGroupTextarea, InputGroupTextareaElement,
+    InputProps, Label, LabelElement, LabelProps, SelectedRange, Spinner, SpinnerElement,
+    SpinnerProps, StatusIcon, StatusIconElement, StatusIconProps, Text, TextElement, TextProps,
+    Textarea, TextareaBase, TextareaBaseElement, TextareaBaseProps, TextareaElement,
+    TextareaProps, TypographyInput, TypographyInputElement, TypographyInputProps, badge, button,
+    card, card_action, card_content, card_description, card_footer, card_header, card_title,
+    field, field_content, field_description, field_error, field_group, field_label, field_legend,
+    field_set, icon, icon_button, input, input_group, input_group_addon, input_group_button,
+    input_group_input, input_group_textarea, label, provide_foreground, resolve_text_base_style,
+    spinner, status_icon, text, textarea, textarea_base, typography_input, use_card_size,
+    use_foreground,
 };
 pub use recipes::{
     BadgeStyle, BadgeVariant, ButtonFinish, ButtonSize, ButtonStyle, ButtonVariant, CardSize,
-    CardStyle, CardVariant, FOCUS_RING, FOCUS_WITHIN_RING, MOTION_COLOR, MOTION_POPUP,
-    MOTION_POPUP_HIDDEN, MOTION_PRESS, Recipes, StatusTone, badge_box, badge_foreground,
+    CardStyle, CardVariant, FIELD_CONTENT_CLASS, FIELD_DESCRIPTION_CLASS, FIELD_GROUP_CLASS,
+    FIELD_LEGEND_CLASS, FIELD_SET_CLASS, FOCUS_RING, FOCUS_WITHIN_RING, FieldOrientation,
+    INPUT_GROUP_INPUT_FRAME, INPUT_GROUP_TEXTAREA_FRAME, InputGroupAddonAlign, InputSize,
+    InputStyle, InputType, LABEL_TEXT_CLASS, MOTION_COLOR, MOTION_POPUP, MOTION_POPUP_HIDDEN,
+    MOTION_PRESS, Recipes, StatusTone, TextareaStyle, badge_box, badge_foreground,
     badge_icon_foreground, badge_style, badge_text, badge_underlay_box, button_box,
     button_foreground, button_style, button_text, button_text_for_finish, button_variants,
-    card_class, card_style, card_title_classes, card_variants, cn, icon_button_box, icon_classes,
-    status_icon_classes, status_icon_name,
+    card_class, card_style, card_title_classes, card_variants, cn, field_box, field_error_class,
+    field_frame, field_text, field_text_with, icon_button_box, icon_classes, input_box,
+    input_group_addon_box, input_group_box, input_style, label_box, label_required_class,
+    status_icon_classes, status_icon_name, textarea_box, textarea_style,
 };
 pub use runtime::{
     DesignRuntime, UiStrings, active_color_class, active_color_hex, active_color_token,
@@ -88,4 +107,21 @@ fn native(registry: &mut Registry) {
     registry.register::<Icon>();
     registry.register::<Spinner>();
     registry.register::<Text>();
+    registry.register::<Input>();
+    registry.register::<InputGroupInput>();
+    registry.register::<TypographyInput>();
+    registry.register::<TextareaBase>();
+    registry.register::<Textarea>();
+    registry.register::<InputGroupTextarea>();
+    registry.register::<Label>();
+    registry.register::<FieldSet>();
+    registry.register::<FieldLegend>();
+    registry.register::<FieldGroup>();
+    registry.register::<Field>();
+    registry.register::<FieldContent>();
+    registry.register::<FieldLabel>();
+    registry.register::<FieldDescription>();
+    registry.register::<FieldError>();
+    registry.register::<InputGroup>();
+    registry.register::<InputGroupAddon>();
 }
