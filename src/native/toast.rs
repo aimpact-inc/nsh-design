@@ -405,6 +405,14 @@ impl ToastSpec {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct LiveCopyState {
+    revision: u64,
+    title: SharedString,
+    description: Option<SharedString>,
+    dismiss_label: Option<SharedString>,
+}
+
 #[derive(Clone)]
 struct StoredToast {
     revision: u64,
@@ -415,6 +423,7 @@ struct StoredToast {
     cancel: Option<ToastButton>,
     dismissible: bool,
     dismiss_label: Option<SharedString>,
+    live_copy: Option<Rc<RefCell<LiveCopyState>>>,
 }
 
 /// Snapshot of a mounted imperative toast returned by [`active_toasts`].
@@ -499,9 +508,19 @@ fn bump_store(sig: Signal<ToastStoreState>, inner: &Rc<RefCell<ToastStoreInner>>
 }
 
 fn record_from_entry((id, entry, status): (&SharedString, &StoredToast, ToastTransitionStatus)) -> ToastRecord {
+    let (revision, dismiss_label) = match &entry.live_copy {
+        Some(live) => {
+            let live = live.borrow();
+            (
+                entry.revision.wrapping_add(live.revision),
+                live.dismiss_label.clone(),
+            )
+        }
+        None => (entry.revision, entry.dismiss_label.clone()),
+    };
     ToastRecord {
         id: id.clone(),
-        revision: entry.revision,
+        revision,
         kind: entry.kind,
         title: entry.title.clone(),
         description: entry.description.clone(),
@@ -509,14 +528,14 @@ fn record_from_entry((id, entry, status): (&SharedString, &StoredToast, ToastTra
         action: entry.action.clone(),
         cancel: entry.cancel.clone(),
         dismissible: entry.dismissible,
-        dismiss_label: entry.dismiss_label.clone(),
+        dismiss_label,
     }
 }
 
-/// Enqueues an imperative toast into the current NSH runtime and returns its assigned ID.
-///
-/// Outside an entered runtime, returns the caller's ID (or `"toast-0"`) without side effects.
-pub fn toast_show(spec: ToastSpec) -> SharedString {
+fn push_stored_toast(
+    spec: ToastSpec,
+    live_copy: Option<Rc<RefCell<LiveCopyState>>>,
+) -> SharedString {
     let Some(sig) = try_global::<ToastStoreState>() else {
         return spec.id.unwrap_or_else(|| SharedString::from("toast-0"));
     };
@@ -540,6 +559,7 @@ pub fn toast_show(spec: ToastSpec) -> SharedString {
             cancel: spec.cancel,
             dismissible: spec.dismissible,
             dismiss_label: spec.dismiss_label,
+            live_copy,
         };
         let t = now();
         inner
@@ -553,6 +573,13 @@ pub fn toast_show(spec: ToastSpec) -> SharedString {
     };
     bump_store(sig, &inner_rc);
     id
+}
+
+/// Enqueues an imperative toast into the current NSH runtime and returns its assigned ID.
+///
+/// Outside an entered runtime, returns the caller's ID (or `"toast-0"`) without side effects.
+pub fn toast_show(spec: ToastSpec) -> SharedString {
+    push_stored_toast(spec, None)
 }
 
 /// Shows an informational imperative toast with default `4000 ms` duration and returns its ID.
@@ -680,13 +707,15 @@ pub struct ToastStore;
 
 #[module]
 impl ToastStore {
-    /// Enqueues or replaces an imperative toast in the current runtime's toast store.
+    /// Enqueues or replaces an imperative toast in the current runtime's toast store and returns
+    /// its assigned ID (allocated from the shared per-runtime counter when `id` is omitted or
+    /// empty so Rust and TSX notifications never collide).
     ///
     /// Pass a negative duration or `Infinity` (or `null` for `loading`) to keep the toast visible
     /// until dismissed. Pass `null` for non-loading kinds to use the default `4000 ms` timeout.
     #[allow(clippy::too_many_arguments)]
     pub fn push(
-        id: String,
+        id: Option<String>,
         kind: ToastKind,
         title: String,
         description: Option<String>,
@@ -698,7 +727,7 @@ impl ToastStore {
         cancel_label: Option<String>,
         on_cancel: Option<Callback<()>>,
         _cx: &mut ModuleCx,
-    ) {
+    ) -> String {
         let duration = match duration_ms {
             Some(ms) if ms.is_finite() && ms >= 0.0 => Some(Duration::from_secs_f64(ms / 1000.0)),
             Some(_) => None,
@@ -706,18 +735,28 @@ impl ToastStore {
             None => Some(Duration::from_millis(TOAST_DEFAULT_DURATION_MS)),
         };
 
-        let mut spec = ToastSpec::new(title)
+        let live = Rc::new(RefCell::new(LiveCopyState {
+            revision: 0,
+            title: SharedString::from(title),
+            description: description
+                .filter(|s| !s.is_empty())
+                .map(SharedString::from),
+            dismiss_label: dismiss_label
+                .filter(|s| !s.is_empty())
+                .map(SharedString::from),
+        }));
+        let live_title = Rc::clone(&live);
+        let live_desc = Rc::clone(&live);
+
+        let mut spec = ToastSpec::new(ToastText::dynamic(move || live_title.borrow().title.clone()))
             .kind(kind)
             .duration(duration)
-            .dismissible(dismissible.unwrap_or(true));
-        if !id.is_empty() {
+            .dismissible(dismissible.unwrap_or(true))
+            .description(ToastText::dynamic(move || {
+                live_desc.borrow().description.clone().unwrap_or_default()
+            }));
+        if let Some(id) = id.filter(|s| !s.is_empty()) {
             spec = spec.id(id);
-        }
-        if let Some(desc) = description.filter(|s| !s.is_empty()) {
-            spec = spec.description(desc);
-        }
-        if let Some(label) = dismiss_label.filter(|s| !s.is_empty()) {
-            spec = spec.dismiss_label(label);
         }
         if let Some(label) = action_label.filter(|s| !s.is_empty()) {
             let cb = on_action;
@@ -735,7 +774,58 @@ impl ToastStore {
                 }
             });
         }
-        let _ = toast_show(spec);
+        push_stored_toast(spec, Some(live)).to_string()
+    }
+
+    /// Updates a mounted imperative toast's title, description, and dismiss label in place without
+    /// resetting its timer or lifecycle phase. Returns `false` once the toast is no longer active.
+    pub fn update_copy(
+        id: String,
+        title: String,
+        description: Option<String>,
+        dismiss_label: Option<String>,
+        _cx: &mut ModuleCx,
+    ) -> bool {
+        let Some(sig) = try_global::<ToastStoreState>() else {
+            return false;
+        };
+        let inner_rc = sig.with_untracked(|s| Rc::clone(&s.inner));
+        let key = SharedString::from(id);
+        let (alive, changed) = {
+            let inner = inner_rc.borrow();
+            match inner.manager.get(&key) {
+                None => (false, false),
+                Some(stored) => match &stored.live_copy {
+                    None => (true, false),
+                    Some(live) => {
+                        let next_title = SharedString::from(title);
+                        let next_desc = description
+                            .filter(|s| !s.is_empty())
+                            .map(SharedString::from);
+                        let next_dismiss = dismiss_label
+                            .filter(|s| !s.is_empty())
+                            .map(SharedString::from);
+                        let mut state = live.borrow_mut();
+                        if state.title == next_title
+                            && state.description == next_desc
+                            && state.dismiss_label == next_dismiss
+                        {
+                            (true, false)
+                        } else {
+                            state.revision = state.revision.wrapping_add(1);
+                            state.title = next_title;
+                            state.description = next_desc;
+                            state.dismiss_label = next_dismiss;
+                            (true, true)
+                        }
+                    }
+                },
+            }
+        };
+        if changed {
+            bump_store(sig, &inner_rc);
+        }
+        alive
     }
 
     /// Dismisses a single imperative toast by `id`, or all active toasts when `id` is `null`.

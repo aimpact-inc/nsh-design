@@ -1,4 +1,5 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
+import { cleanup, effect, signal, type Signal } from "nsh";
 import { type ToastTransitionStatus } from "nsh/base";
 import {
   Toast as NativeToast,
@@ -99,14 +100,31 @@ function normalizePlacement(position?: ToastPosition): AnchorValue {
   }
 }
 
-let nextToastSeq = 0;
+interface ReactiveToastEntry {
+  title: ToastData["title"];
+  description?: ToastData["description"];
+}
+
+// Non-overlapping automatic ID namespace (`js-toast-*`) so synchronous TSX `toast(...)` IDs never
+// collide with Rust `ToastStoreInner::allocate_id()` (`toast-*`) in the same runtime.
+let nextJsToastSeq = 0;
+
+// Tracks live TSX imperative toast copy readers so reactive `() => string` titles/descriptions and
+// `setUiStrings(...)` dismiss labels stay live for the toast's lifetime with zero eager side effects.
+const reactiveToasts = /* @__PURE__ */ new Map<string, ReactiveToastEntry>();
+let reactiveVersion: Signal<number> | null = null;
+
+function bumpReactiveToasts(): void {
+  const version = reactiveVersion;
+  if (version) version.set(version() + 1);
+}
 
 function enqueueToast(kind: ToastType | "loading", title: ToastData["title"], options?: ToastOptions): string {
-  const id = options?.id && options.id.length > 0 ? options.id : `toast-${++nextToastSeq}`;
+  const id = options?.id && options.id.length > 0 ? options.id : `js-toast-${++nextJsToastSeq}`;
   const titleText = read(title) ?? "";
   const descriptionText = read(options?.description) ?? null;
   const duration = options?.duration !== undefined ? options.duration : null;
-  ToastStore.push(
+  void ToastStore.push(
     id,
     kind,
     titleText,
@@ -119,6 +137,8 @@ function enqueueToast(kind: ToastType | "loading", title: ToastData["title"], op
     options?.cancel?.label ?? null,
     options?.cancel ? () => options.cancel!.onClick() : null,
   );
+  reactiveToasts.set(id, { title, description: options?.description });
+  bumpReactiveToasts();
   return id;
 }
 
@@ -142,6 +162,11 @@ export const toast: ToastFn = /* @__PURE__ */ Object.assign(
     error: (title: ToastData["title"], options?: ToastOptions) => enqueueToast("error", title, options),
     loading: (title: ToastData["title"], options?: ToastOptions) => enqueueToast("loading", title, options),
     dismiss: (id?: string) => {
+      if (id) {
+        reactiveToasts.delete(id);
+      } else {
+        reactiveToasts.clear();
+      }
       ToastStore.dismiss(id ?? null);
     },
   },
@@ -206,6 +231,31 @@ export function Toaster(props: ToasterProps) {
       </NativeToaster>
     );
   }
+  const version = signal(0);
+  const ownsVersion = reactiveVersion === null;
+  if (ownsVersion) {
+    reactiveVersion = version;
+  }
+  const activeVersion = reactiveVersion!;
+  effect(() => {
+    activeVersion();
+    const strings = uiStrings();
+    for (const [id, entry] of [...reactiveToasts.entries()]) {
+      const nextTitle = read(entry.title) ?? "";
+      const nextDesc = read(entry.description) ?? null;
+      const nextDismiss = strings.dismiss(nextTitle);
+      void ToastStore.updateCopy(id, nextTitle, nextDesc, nextDismiss).then((alive) => {
+        if (!alive && reactiveToasts.get(id) === entry) {
+          reactiveToasts.delete(id);
+        }
+      });
+    }
+  });
+  cleanup(() => {
+    if (ownsVersion && reactiveVersion === version) {
+      reactiveVersion = null;
+    }
+  });
   return (
     <NativeToaster
       placement={normalizePlacement(props.position)}

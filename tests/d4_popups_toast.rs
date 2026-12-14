@@ -225,8 +225,8 @@ fn native_module_registrations_docs_web_split_and_recipes() {
     toast_dismiss(Some("off"));
     toast_clear();
     let mut cx = ModuleCx::default();
-    ToastStore::push(
-        "js-1".into(),
+    let pushed_id = ToastStore::push(
+        Some("js-1".into()),
         ToastKind::Info,
         "Outside".into(),
         None,
@@ -239,6 +239,14 @@ fn native_module_registrations_docs_web_split_and_recipes() {
         None,
         &mut cx,
     );
+    assert_eq!(pushed_id, "js-1");
+    assert!(!ToastStore::update_copy(
+        "js-1".into(),
+        "Updated".into(),
+        None,
+        None,
+        &mut cx
+    ));
     assert_eq!(ToastStore::count(&mut cx), 0);
     ToastStore::dismiss(Some("js-1".into()), &mut cx);
     ToastStore::clear(&mut cx);
