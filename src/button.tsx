@@ -1,5 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
+import { BUTTON_SIZE_CLASSES, BUTTON_VARIANT_NAMES } from "./generated/controls.ts";
 import { colorClass, colorToken, destructiveText } from "./tokens.ts";
 import { floatingSurface, glassMaterial } from "./material.ts";
 import { refraction } from "./refraction.ts";
@@ -15,8 +16,8 @@ import { buttonSlop } from "./touch.ts";
  * no fill, so the picture under it stays visible, and only a ring: on hover a two-tone ring, a `foreground` border inside
  * a `card` halo, so one of the two tones holds `3:1` on any pixel under it; `primary` while selected.
  */
-export type ButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "overlay" | "floating";
-export type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
+export type ButtonVariant = (typeof BUTTON_VARIANT_NAMES)[number];
+export type ButtonSize = keyof typeof BUTTON_SIZE_CLASSES;
 type Finish = ButtonVariant | "lens";
 
 // shadcn/ui new-york v4 `buttonVariants`, split into the box (the `nsh/base` Button) and its label's color, since a
@@ -52,16 +53,7 @@ const VARIANT_TEXT: Readonly<Record<Finish, string>> = {
   get lens() { return colorClass("text", "glass-foreground", "text-card-foreground"); },
 };
 
-const SIZE_BOX: Readonly<Record<ButtonSize, string>> = {
-  default: "h-9 px-4 gap-2",
-  xs: "h-6 px-2 gap-1",
-  sm: "h-8 px-3 gap-1.5",
-  lg: "h-10 px-6 gap-2",
-  icon: "size-9",
-  "icon-xs": "size-6",
-  "icon-sm": "size-8",
-  "icon-lg": "size-10",
-};
+const SIZE_BOX: Readonly<Record<ButtonSize, string>> = BUTTON_SIZE_CLASSES;
 
 /** shadcn/ui's `buttonVariants`: the box classes of a button, for a trigger that is not a `Button` itself. */
 export function buttonVariants(options: { variant?: ButtonVariant; size?: ButtonSize } = {}): string {

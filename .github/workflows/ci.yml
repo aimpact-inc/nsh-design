@@ -50,3 +50,25 @@ jobs:
           nsh test
           nsh build
           git diff --exit-code -- nsh.lock
+
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify nsh-base feature hygiene
+        run: |
+          tree="$(cargo tree -e features -i nsh-base)"
+          printf '%s\n' "$tree"
+          if printf '%s\n' "$tree" | grep -Eq 'feature "(editor|rich-editor|plot|term|highlight|math|shader)"'; then
+            echo "Forbidden optional nsh-base feature detected"
+            exit 1
+          fi
+      - name: Test and lint the Rust foundation
+        run: |
+          cargo test
+          cargo clippy --all-targets -- -D warnings
+      - name: Check wasm32-unknown-unknown build
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo check --target wasm32-unknown-unknown

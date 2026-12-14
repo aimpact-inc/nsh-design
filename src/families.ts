@@ -1,9 +1,10 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
-const cjk = "'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC'";
-export const faces = { sans: "Inter", mono: "JetBrains Mono" } as const;
-export const native = { sans: "system-ui", mono: "monospace" } as const;
+import { BODY_TRACKING, FONT_FACES, FONT_STACKS, NATIVE_FONTS } from "./generated/themes.ts";
+
+export const faces = FONT_FACES;
+export const native = NATIVE_FONTS;
 export const fonts = {
-  sans: `${faces.sans}, ${cjk}, system-ui, sans-serif`,
-  mono: `'${faces.mono}', ui-monospace, Menlo, Consolas, ${cjk}, monospace`,
+  sans: FONT_STACKS.sans,
+  mono: FONT_STACKS.mono,
 };
-export const tracking = -0.12;
+export const tracking = BODY_TRACKING;

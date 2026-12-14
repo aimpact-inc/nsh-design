@@ -1,5 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { statusText } from "./controls.ts";
+import { BADGE_VARIANT_BOX_CLASSES, STATUS_ICON_TONES } from "./generated/controls.ts";
 import { destructiveText } from "./tokens.ts";
 import { View, type JSX } from "nsh";
 import { Icon, type IconName } from "./icon.tsx";
@@ -12,28 +13,9 @@ import { cn, Foreground, renderContent } from "./utils.tsx";
  * `destructive` stays shadcn/ui's filled pill. A status pill always pairs its color with words, and a glyph or icon
  * where it can.
  */
-export type BadgeVariant =
-  | "default"
-  | "secondary"
-  | "destructive"
-  | "outline"
-  | "ghost"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info";
+export type BadgeVariant = keyof typeof BADGE_VARIANT_BOX_CLASSES;
 
-const VARIANT_BOX: Readonly<Record<BadgeVariant, string>> = {
-  default: "border-transparent bg-primary",
-  secondary: "border-transparent bg-secondary",
-  destructive: "border-transparent bg-destructive dark:bg-destructive/60",
-  outline: "border-border",
-  ghost: "border-transparent px-0",
-  success: "border-transparent bg-success/15",
-  warning: "border-transparent bg-warning/15",
-  danger: "border-transparent bg-destructive/15",
-  info: "border-transparent bg-info/15",
-};
+const VARIANT_BOX: Readonly<Record<BadgeVariant, string>> = BADGE_VARIANT_BOX_CLASSES;
 
 const VARIANT_TEXT: Readonly<Record<BadgeVariant, string>> = {
   default: "text-primary-foreground",
@@ -101,16 +83,16 @@ export function Badge(props: BadgeProps) {
  * not (the `warning` fill is under `3:1`). `success`, `warning`, `destructive` and `info` are the badge tones; `accent`
  * asks for the user (brand text); `muted` is a settled or idle state; `unknown` is a state not read, a dashed ring.
  */
-export type StatusTone = "success" | "warning" | "destructive" | "info" | "accent" | "muted" | "unknown";
+export type StatusTone = keyof typeof STATUS_ICON_TONES;
 
 const STATUS_MARK: Readonly<Record<StatusTone, { readonly icon: IconName; readonly color: string }>> = {
-  success: { icon: "circle-check", get color() { return statusText().success; } },
-  warning: { icon: "triangle-alert", get color() { return statusText().warning; } },
-  destructive: { icon: "circle-x", get color() { return statusText().danger; } },
-  info: { icon: "circle-dot", get color() { return statusText().info; } },
-  accent: { icon: "circle-alert", get color() { return statusText().accent; } },
-  muted: { icon: "circle", color: "text-muted-foreground" },
-  unknown: { icon: "circle-dashed", color: "text-muted-foreground" },
+  success: { icon: STATUS_ICON_TONES.success, get color() { return statusText().success; } },
+  warning: { icon: STATUS_ICON_TONES.warning, get color() { return statusText().warning; } },
+  destructive: { icon: STATUS_ICON_TONES.destructive, get color() { return statusText().danger; } },
+  info: { icon: STATUS_ICON_TONES.info, get color() { return statusText().info; } },
+  accent: { icon: STATUS_ICON_TONES.accent, get color() { return statusText().accent; } },
+  muted: { icon: STATUS_ICON_TONES.muted, color: "text-muted-foreground" },
+  unknown: { icon: STATUS_ICON_TONES.unknown, color: "text-muted-foreground" },
 };
 
 export interface StatusIconProps {

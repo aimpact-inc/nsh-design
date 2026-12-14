@@ -1,0 +1,576 @@
+{
+  "$schema": "nsh-design/theme-parity/v1",
+  "manifest": {
+    "light": {
+      "success": "#0f6953",
+      "warning": "#884d08",
+      "success-text": "#214e45",
+      "destructive-foreground": "#ffffff"
+    },
+    "dark": {
+      "success": "#65dabb",
+      "warning": "#ffc46d",
+      "success-text": "#93efb8",
+      "destructive-foreground": "#ffffff"
+    }
+  },
+  "cases": [
+    {
+      "id": "preset-soft",
+      "style": "soft",
+      "layers": [],
+      "expected": {
+        "light": {
+          "background": "#f7f7f7ff",
+          "foreground": "#1f1f1fff",
+          "card": "#ffffffff",
+          "card-foreground": "#1f1f1fff",
+          "border": "#e0e0e0ff",
+          "muted": "#f0f0f0ff",
+          "muted-foreground": "#5c5c5cff",
+          "primary": "#3b74d4ff",
+          "primary-foreground": "#ffffffff",
+          "ring": "#3b74d4ff",
+          "link": "#335b9eff",
+          "info": "#3b74d4ff",
+          "brand-text": "#3b74d4ff",
+          "success": "#0f6953ff",
+          "warning": "#884d08ff",
+          "destructive": "#a82938ff",
+          "destructive-foreground": "#ffffffff",
+          "chart-1": "#3b74d4ff",
+          "chart-2": "#087c65ff",
+          "chart-5": "#5b7414ff",
+          "scrim": "#00000080",
+          "switch-thumb": "#ffffffff",
+          "radius": 12,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "dark": {
+          "background": "#141414ff",
+          "foreground": "#f2f2f2ff",
+          "card": "#1e1e1eff",
+          "card-foreground": "#f2f2f2ff",
+          "border": "#3a3a3aff",
+          "muted": "#2b2b2bff",
+          "muted-foreground": "#b8b8b8ff",
+          "primary": "#7eabf0ff",
+          "primary-foreground": "#0c1a30ff",
+          "ring": "#7eabf0ff",
+          "link": "#a1c0f1ff",
+          "info": "#7eabf0ff",
+          "brand-text": "#7eabf0ff",
+          "success": "#65dabbff",
+          "warning": "#ffc46dff",
+          "destructive": "#ff8594ff",
+          "destructive-foreground": "#ffffffff",
+          "chart-1": "#7eabf0ff",
+          "chart-2": "#5cdec1ff",
+          "chart-5": "#bcd36fff",
+          "scrim": "#00000080",
+          "switch-thumb": "#ffffffff",
+          "radius": 12,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "preset-blueprint",
+      "style": "blueprint",
+      "layers": [],
+      "expected": {
+        "light": {
+          "background": "#f0f6ffff",
+          "foreground": "#142e50ff",
+          "card": "#ffffffff",
+          "border": "#c8d8efff",
+          "muted": "#e7f0fcff",
+          "muted-foreground": "#435e7eff",
+          "primary": "#1351c5ff",
+          "primary-foreground": "#ffffffff",
+          "ring": "#1351c5ff",
+          "link": "#1347a2ff",
+          "chart-1": "#1351c5ff",
+          "radius": 5,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "dark": {
+          "background": "#0c1729ff",
+          "foreground": "#eff6ffff",
+          "card": "#122239ff",
+          "border": "#314561ff",
+          "muted": "#192d48ff",
+          "muted-foreground": "#a4bedfff",
+          "primary": "#80b8ffff",
+          "primary-foreground": "#07182bff",
+          "ring": "#80b8ffff",
+          "link": "#a1cbffff",
+          "chart-1": "#80b8ffff",
+          "radius": 5,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "preset-studio",
+      "style": "studio",
+      "layers": [],
+      "expected": {
+        "light": {
+          "background": "#f5f4f0ff",
+          "foreground": "#242520ff",
+          "card": "#ffffffff",
+          "border": "#dfded6ff",
+          "muted": "#eeede8ff",
+          "muted-foreground": "#62625bff",
+          "primary": "#262824ff",
+          "primary-foreground": "#ffffffff",
+          "success": "#0c674aff",
+          "ring": "#262824ff",
+          "link": "#252723ff",
+          "radius": 16,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "dark": {
+          "background": "#161714ff",
+          "foreground": "#faf9f5ff",
+          "card": "#20211eff",
+          "border": "#3a3c35ff",
+          "muted": "#292a26ff",
+          "muted-foreground": "#bebfb6ff",
+          "primary": "#f5f5ebff",
+          "primary-foreground": "#20221dff",
+          "success": "#65dabbff",
+          "ring": "#f5f5ebff",
+          "link": "#f7f6eeff",
+          "radius": 16,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "preset-lime",
+      "style": "lime",
+      "layers": [],
+      "expected": {
+        "light": {
+          "background": "#ffffffff",
+          "foreground": "#0a0c10ff",
+          "card": "#ffffffff",
+          "border": "#dadde3ff",
+          "muted": "#f4f5f7ff",
+          "muted-foreground": "#59616eff",
+          "primary": "#0a0c10ff",
+          "primary-foreground": "#cfff0fff",
+          "secondary": "#1c0f48ff",
+          "secondary-foreground": "#ffffffff",
+          "brand-text": "#1c0f48ff",
+          "info": "#1351c5ff",
+          "success": "#097030ff",
+          "warning": "#a54200ff",
+          "destructive": "#bc102cff",
+          "chart-1": "#0a0c10ff",
+          "chart-5": "#5b7414ff",
+          "link": "#0a0c10ff",
+          "radius": 8,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "dark": {
+          "background": "#0a0c10ff",
+          "foreground": "#f1f3f6ff",
+          "card": "#12151bff",
+          "border": "#2a2f39ff",
+          "muted": "#1a1e26ff",
+          "muted-foreground": "#9aa1adff",
+          "primary": "#cfff0fff",
+          "primary-foreground": "#0a0c10ff",
+          "secondary": "#1c0f48ff",
+          "secondary-foreground": "#cfff0fff",
+          "brand-text": "#cfff0fff",
+          "info": "#80b8ffff",
+          "success": "#3fe07fff",
+          "warning": "#ffa41bff",
+          "destructive": "#ff5a5fff",
+          "chart-1": "#cfff0fff",
+          "chart-5": "#80b8ffff",
+          "link": "#d9fb54ff",
+          "radius": 8,
+          "tracking-body": -0.12,
+          "font-sans": "Inter",
+          "font-mono": "JetBrains Mono"
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "soft-with-grove",
+      "style": "soft",
+      "layers": [
+        {
+          "theme": {
+            "font-sans": "system-ui",
+            "font-mono": "monospace",
+            "radius": "8px",
+            "tracking-body": "0px"
+          },
+          "light": {
+            "background": "#f4f7f4",
+            "foreground": "#152e25",
+            "border": "#d6e3dc",
+            "muted": "#e9f1eb",
+            "muted-foreground": "#465f53",
+            "primary": "#12614a",
+            "primary-foreground": "#ffffff",
+            "chart-2": "#91542a",
+            "chart-3": "#5a4cac"
+          },
+          "dark": {
+            "background": "#0c1815",
+            "foreground": "#e2f1ea",
+            "card": "#12251f",
+            "border": "#314c42",
+            "muted": "#192f27",
+            "muted-foreground": "#b5ccbf",
+            "primary": "#71dcad",
+            "primary-foreground": "#071e18",
+            "chart-2": "#fbb579",
+            "chart-3": "#aca1ff"
+          }
+        }
+      ],
+      "expected": {
+        "light": {
+          "background": "#f4f7f4ff",
+          "foreground": "#152e25ff",
+          "primary": "#12614aff",
+          "ring": "#12614aff",
+          "link": "#13523fff",
+          "chart-1": "#12614aff",
+          "chart-2": "#91542aff",
+          "chart-3": "#5a4cacff",
+          "radius": 8,
+          "tracking-body": 0,
+          "font-sans": null,
+          "font-mono": "monospace"
+        },
+        "dark": {
+          "background": "#0c1815ff",
+          "foreground": "#e2f1eaff",
+          "primary": "#71dcadff",
+          "ring": "#71dcadff",
+          "link": "#93e2bfff",
+          "chart-1": "#71dcadff",
+          "chart-2": "#fbb579ff",
+          "chart-3": "#aca1ffff",
+          "radius": 8,
+          "tracking-body": 0,
+          "font-sans": null,
+          "font-mono": "monospace"
+        },
+        "resolvedFonts": {
+          "sans": "system-ui",
+          "mono": "monospace"
+        }
+      }
+    },
+    {
+      "id": "studio-layer-precedence-and-host-extension",
+      "style": "studio",
+      "layers": [
+        {
+          "theme": {
+            "primary": "#3a5945",
+            "radius": "4px",
+            "host-emphasis": "var(--primary)",
+            "host-tint": "color-mix(in srgb, var(--primary) 40%, transparent)"
+          }
+        },
+        {
+          "dark": {
+            "primary": "#aaffaa"
+          }
+        }
+      ],
+      "expected": {
+        "light": {
+          "background": "#f5f4f0ff",
+          "primary": "#3a5945ff",
+          "ring": "#3a5945ff",
+          "chart-1": "#3a5945ff",
+          "host-emphasis": "#3a5945ff",
+          "host-tint": "#3a594566",
+          "radius": 4
+        },
+        "dark": {
+          "background": "#161714ff",
+          "primary": "#aaffaaff",
+          "ring": "#aaffaaff",
+          "chart-1": "#aaffaaff",
+          "host-emphasis": "#aaffaaff",
+          "host-tint": "#aaffaa66",
+          "radius": 4
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "same-layer-appearance-wins",
+      "style": "soft",
+      "layers": [
+        {
+          "theme": {
+            "primary": "#224466",
+            "brand-accent": "var(--primary)"
+          },
+          "light": {
+            "primary": "#113355"
+          },
+          "dark": {
+            "primary": "#88bbff"
+          }
+        }
+      ],
+      "expected": {
+        "light": {
+          "primary": "#113355ff",
+          "ring": "#113355ff",
+          "brand-accent": "#113355ff"
+        },
+        "dark": {
+          "primary": "#88bbffff",
+          "ring": "#88bbffff",
+          "brand-accent": "#88bbffff"
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "soft-with-glass-and-host-tint",
+      "style": "soft",
+      "includeGlass": true,
+      "layers": [
+        {
+          "theme": {
+            "glass-blur": "8px",
+            "glass-tint": "#bceeebb0",
+            "glass-foreground": "#082c35"
+          }
+        }
+      ],
+      "expected": {
+        "light": {
+          "glass-blur": 8,
+          "glass-tint": "#bceeebb0",
+          "glass-edge": "#ffffff99",
+          "glass-foreground": "#082c35ff",
+          "glass-depth": null
+        },
+        "dark": {
+          "glass-blur": 8,
+          "glass-tint": "#bceeebb0",
+          "glass-edge": "#ffffff52",
+          "glass-foreground": "#082c35ff",
+          "glass-depth": null
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "soft-with-liquid-glass",
+      "style": "soft",
+      "includeLiquidGlass": true,
+      "layers": [],
+      "expected": {
+        "light": {
+          "glass-blur": 12,
+          "glass-tint": "#ffffff9e",
+          "glass-edge": "#ffffff99",
+          "glass-foreground": "#1f1f1fff",
+          "glass-depth": 13,
+          "glass-index": 1.48,
+          "glass-rim": 1.35,
+          "glass-sheen": 0.88
+        },
+        "dark": {
+          "glass-blur": 12,
+          "glass-tint": "#1e1e1eb3",
+          "glass-edge": "#ffffff52",
+          "glass-foreground": "#f2f2f2ff",
+          "glass-depth": 13,
+          "glass-index": 1.48,
+          "glass-rim": 1.35,
+          "glass-sheen": 0.88
+        },
+        "resolvedFonts": {
+          "sans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+        }
+      }
+    },
+    {
+      "id": "host-only-merge-and-cjk-font-stacks",
+      "style": null,
+      "fontStacks": {
+        "sans": "\"Georgia\", \"PingFang SC\", \"Noto Sans CJK SC\", serif",
+        "mono": "'Example Mono', 'Noto Sans CJK SC', monospace"
+      },
+      "layers": [
+        {
+          "theme": {
+            "review-focus": "var(--primary)",
+            "destructive-foreground": "#25101e"
+          }
+        },
+        {
+          "theme": {
+            "font-sans": "Georgia",
+            "font-mono": "monospace",
+            "radius": "6px",
+            "tracking-body": "0.4px"
+          },
+          "light": {
+            "primary": "#86401d",
+            "primary-foreground": "#ffffff"
+          },
+          "dark": {
+            "primary": "#fbc596",
+            "primary-foreground": "#311609"
+          }
+        }
+      ],
+      "expected": {
+        "light": {
+          "background": "#ffffffff",
+          "primary": "#86401dff",
+          "primary-foreground": "#ffffffff",
+          "review-focus": "#86401dff",
+          "destructive-foreground": "#25101eff",
+          "radius": 6,
+          "tracking-body": 0.4,
+          "font-sans": "Georgia",
+          "font-mono": "monospace"
+        },
+        "dark": {
+          "background": "#0a0a0aff",
+          "primary": "#fbc596ff",
+          "primary-foreground": "#311609ff",
+          "review-focus": "#fbc596ff",
+          "destructive-foreground": "#25101eff",
+          "radius": 6,
+          "tracking-body": 0.4,
+          "font-sans": "Georgia",
+          "font-mono": "monospace"
+        },
+        "resolvedFonts": {
+          "sans": "\"Georgia\", \"PingFang SC\", \"Noto Sans CJK SC\", serif",
+          "mono": "monospace"
+        }
+      }
+    }
+  ],
+  "fontStackSequence": {
+    "fontStacks": {
+      "sans": "\"Georgia\", \"PingFang SC\", \"Noto Sans CJK SC\", serif",
+      "mono": "'Example Mono', 'Noto Sans CJK SC', monospace"
+    },
+    "steps": [
+      {
+        "caseId": "host-only-merge-and-cjk-font-stacks",
+        "expectedSans": "\"Georgia\", \"PingFang SC\", \"Noto Sans CJK SC\", serif",
+        "expectedMono": "monospace"
+      },
+      {
+        "caseId": "preset-soft",
+        "expectedSans": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif",
+        "expectedMono": "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', monospace"
+      },
+      {
+        "caseId": "soft-with-grove",
+        "expectedSans": "system-ui",
+        "expectedMono": "monospace"
+      },
+      {
+        "caseId": "host-only-merge-and-cjk-font-stacks",
+        "expectedSans": "\"Georgia\", \"PingFang SC\", \"Noto Sans CJK SC\", serif",
+        "expectedMono": "monospace"
+      },
+      {
+        "caseId": null,
+        "expectedSans": "system-ui",
+        "expectedMono": "monospace"
+      }
+    ]
+  },
+  "manifestResetExpected": {
+    "light": {
+      "background": "#ffffffff",
+      "primary": "#171717ff",
+      "success": "#0f6953ff",
+      "warning": "#884d08ff",
+      "success-text": "#214e45ff",
+      "destructive-foreground": "#ffffffff",
+      "radius": 10,
+      "tracking-body": null,
+      "host-emphasis": null,
+      "review-focus": null,
+      "font-sans": null,
+      "font-mono": null
+    },
+    "dark": {
+      "background": "#0a0a0aff",
+      "primary": "#e5e5e5ff",
+      "success": "#65dabbff",
+      "warning": "#ffc46dff",
+      "success-text": "#93efb8ff",
+      "destructive-foreground": "#ffffffff",
+      "radius": 10,
+      "tracking-body": null,
+      "host-emphasis": null,
+      "review-focus": null,
+      "font-sans": null,
+      "font-mono": null
+    },
+    "resolvedFonts": {
+      "sans": "system-ui",
+      "mono": "monospace"
+    }
+  }
+}
