@@ -5,7 +5,8 @@ use nsh_core::element::ElementTarget;
 use nsh_core::prelude::*;
 
 use crate::native::input::{
-    InputEvent, SelectedRange, bind_reactive_selected_range, parse_auto_fill, wire_input_events,
+    InputEvent, SelectedRange, bind_reactive_selected_range, bind_text, parse_auto_fill,
+    wire_input_events,
 };
 use crate::recipes::{INPUT_GROUP_TEXTAREA_FRAME, cn, field_text, textarea_box};
 
@@ -138,23 +139,8 @@ fn build_textarea(
     frame_fn: impl Fn() -> String + 'static,
     cx: Scope<InputEvent>,
 ) -> nsh_base::Input {
-    let controlled = value.get_untracked().is_some();
-
     let el = nsh_base::input()
         .multiline(true)
-        .when(controlled, |el| {
-            el.value(move || {
-                value
-                    .get()
-                    .map(|s| s.as_str().to_owned())
-                    .unwrap_or_default()
-            })
-        })
-        .when(!controlled, |el| {
-            el.when_some(default_value.get_untracked(), |el, v| {
-                el.default_value(v.as_str().to_owned())
-            })
-        })
         .placeholder(move || {
             placeholder
                 .get()
@@ -187,6 +173,7 @@ fn build_textarea(
             ])))
         });
 
+    let el = bind_text(el, value, default_value);
     let el = bind_reactive_selected_range(el, selected_range);
     wire_input_events(el, cx)
 }

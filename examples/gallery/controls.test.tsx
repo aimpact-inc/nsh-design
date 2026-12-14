@@ -114,3 +114,31 @@ test("invalid Field wires accessibilityDescribedBy, enforces readonly/disabled, 
   await app.keyboard.press("x");
   await app.waitFor("text:Form:abcx|chg=4|sub=abc|f=1|b=0|brand=soft");
 });
+
+for (const field of ["input", "textarea", "group", "typography"]) {
+  test(`${field} follows a value or defaultValue that arrives after mount`, async () => {
+    const app = await open("./late-value.fixture.tsx", options);
+    const text = (id: string) => app.value(`id:${id}-${field}`);
+    await app.type(`id:emptied-${field}`, "typed");
+    await app.type(`id:initial-${field}`, "typed");
+    expect(text("emptied")).toBe("typed");
+    expect(text("released")).toBe("held");
+
+    await app.press("id:arrive");
+    expect(text("loaded")).toBe("late");
+    expect(text("emptied")).toBe("");
+    expect(text("released")).toBe("");
+    expect(text("initial")).toBe("late default");
+
+    // An uncontrolled field keeps its own text.
+    await app.type(`id:initial-${field}`, "!");
+    expect(text("initial")).toBe("late default!");
+  });
+}
+
+test("typography Text and Input deliver host events their types accept", async () => {
+  const app = await open("./late-value.fixture.tsx", options);
+  await app.press("id:link");
+  await app.type("id:host-events", "a");
+  expect(app.shows("text:presses=1|focusEntries=1")).toBe(true);
+});

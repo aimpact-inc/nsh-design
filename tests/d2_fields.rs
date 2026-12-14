@@ -1512,3 +1512,72 @@ fn typography_input_paste_scrollbar_and_reactive_optional_props_work() {
     app.press("id:clear-sel").unwrap();
     assert_eq!(app.screen().id("id:reactive-input").unwrap(), reactive_id);
 }
+
+// ---------------------------------------------------------------------------
+// 9. A value or default_value that arrives after mount reaches every field builder
+// ---------------------------------------------------------------------------
+
+#[component]
+fn LateValueFixture() -> impl IntoElement {
+    let _ = apply_design_theme(DesignStyle::Soft, std::iter::empty::<DesignTokens>());
+    let value = signal(None::<SharedString>);
+    let initial = signal(None::<SharedString>);
+
+    view()
+        .app_class("flex-1 gap-3 bg-background p-4")
+        .child(input().test_id("input").value(value))
+        .child(textarea().test_id("textarea").value(value))
+        .child(input_group_input().test_id("group").value(value))
+        .child(typography_input().test_id("typography").value(value))
+        .child(input().test_id("initial").default_value(initial))
+        .child(
+            button()
+                .test_id("arrive")
+                .on_press(move |_: &()| {
+                    value.set(Some("late".into()));
+                    initial.set(Some("late default".into()));
+                })
+                .child("Arrive"),
+        )
+        .child(
+            button()
+                .test_id("release")
+                .on_press(move |_: &()| value.set(None))
+                .child("Release"),
+        )
+        .child(
+            button()
+                .test_id("empty")
+                .on_press(move |_: &()| value.set(Some("".into())))
+                .child("Empty"),
+        )
+}
+
+#[test]
+fn fields_follow_a_value_that_arrives_after_mount() {
+    let mut app = Headless::start(desktop_config::<LateValueFixture>(false)).unwrap();
+    app.first_render().unwrap();
+    app.type_text("id:initial", "typed").unwrap();
+
+    app.press("id:arrive").unwrap();
+    for field in ["id:input", "id:textarea", "id:group", "id:typography"] {
+        assert_eq!(app.screen().input_text(field).unwrap(), Some("late"), "{field}");
+    }
+    assert_eq!(
+        app.screen().input_text("id:initial").unwrap(),
+        Some("late default"),
+        "the first default applies until a value is set, as on the host input"
+    );
+
+    app.press("id:release").unwrap();
+    for field in ["id:input", "id:textarea", "id:group", "id:typography"] {
+        assert_eq!(app.screen().input_text(field).unwrap(), Some(""), "{field}");
+        app.type_text(field, "own").unwrap();
+        assert_eq!(app.screen().input_text(field).unwrap(), Some("own"), "{field}");
+    }
+
+    app.press("id:empty").unwrap();
+    for field in ["id:input", "id:textarea", "id:group", "id:typography"] {
+        assert_eq!(app.screen().input_text(field).unwrap(), Some(""), "{field}");
+    }
+}
