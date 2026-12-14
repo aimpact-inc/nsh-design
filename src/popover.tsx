@@ -1,6 +1,10 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { type JSX, type ViewRef } from "nsh";
-import { Popover as NativePopover } from "nsh-design/native";
+import { signal, type JSX, type ViewRef } from "nsh";
+import { Popover as BasePopover } from "nsh/base";
+import { motion } from "./motion.ts";
+import { trackOverlay } from "./overlay.ts";
+import { popupSurface } from "./popup.ts";
+import { cn } from "./utils.tsx";
 
 export interface PopoverProps {
   /** What opens it (shadcn/ui's `PopoverTrigger asChild`). */
@@ -26,12 +30,18 @@ export interface PopoverProps {
   children?: JSX.Element;
 }
 
-/** shadcn/ui's Popover on `nsh/base`'s: the kit's popup surface, `p-4`, anchored to its trigger. */
+/**
+ * shadcn/ui's Popover on `nsh/base`'s: the kit's Rust popup surface recipe, `p-4`, anchored to its trigger at a single
+ * JS slot hop (`slot_target_of` adopts trigger presses & anchor rect) with single-owner Rust `OverlayTracker`.
+ */
 export function Popover(props: PopoverProps) {
+  const shown = signal(Boolean(props.defaultOpen));
+  const controlled = () => props.open !== undefined && props.open !== null;
+  trackOverlay(() => (controlled() ? Boolean(props.open) : shown()));
   return (
-    <NativePopover
+    <BasePopover
       testID={props.testID}
-      open={props.open}
+      open={controlled() ? Boolean(props.open) : undefined}
       defaultOpen={Boolean(props.defaultOpen)}
       placement={props.placement ?? "bottom"}
       align={props.align ?? "center"}
@@ -41,13 +51,18 @@ export function Popover(props: PopoverProps) {
       closeOnPressOutside={props.closeOnPressOutside ?? true}
       anchor={props.anchor}
       trigger={props.trigger}
-      popupClass={props.class}
-      onOpenChange={(e) => props.onOpenChange?.(e.open)}
+      popupClass={cn(popupSurface, "w-72 gap-2 p-4", props.class)}
+      popupStartingClass={motion.popupHidden}
+      popupEndingClass={motion.popupHidden}
+      onOpenChange={(e) => {
+        if (!controlled()) shown.set(e.open);
+        props.onOpenChange?.(e.open);
+      }}
       onOpen={props.onOpen}
       onClose={props.onClose}
       onCancel={props.onCancel}
     >
       {props.children}
-    </NativePopover>
+    </BasePopover>
   );
 }

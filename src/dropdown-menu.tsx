@@ -1,7 +1,7 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { type JSX } from "nsh";
+import { signal, type JSX } from "nsh";
+import { Menu as BaseMenu } from "nsh/base";
 import {
-  DropdownMenu as NativeDropdownMenu,
   DropdownMenuCheckboxItem as NativeDropdownMenuCheckboxItem,
   DropdownMenuItem as NativeDropdownMenuItem,
   DropdownMenuLabel as NativeDropdownMenuLabel,
@@ -10,6 +10,10 @@ import {
   DropdownMenuSub as NativeDropdownMenuSub,
 } from "nsh-design/native";
 import { type IconName } from "./icon.tsx";
+import { motion } from "./motion.ts";
+import { trackOverlay } from "./overlay.ts";
+import { popupSurface } from "./popup.ts";
+import { cn } from "./utils.tsx";
 
 export interface DropdownMenuProps {
   /** What opens it: a `Button` (shadcn/ui's `DropdownMenuTrigger asChild`). `nsh/base` anchors the menu to it. */
@@ -28,27 +32,35 @@ export interface DropdownMenuProps {
 }
 
 /**
- * shadcn/ui's DropdownMenu on `nsh/base`'s `Menu`, which owns placement, focus, typeahead, submenus and dismissal. The
- * trigger is a prop rather than a child part: `nsh/base` anchors the popup to the element it is given. It comes in with
- * the kit's popup motion and leaves at once, as a platform menu does: `nsh/base`'s menu keeps its Escape while an exit
- * transition runs, so a dialog an item opened would lose its first Escape (PR #2827 review).
+ * shadcn/ui's DropdownMenu on `nsh/base`'s `Menu`, which owns placement, focus, typeahead, submenus and dismissal.
+ * Mounting `nsh/base`'s `Menu` directly keeps `trigger` at a single JS slot hop so `nsh-core`'s `slot_target_of`
+ * adopts the trigger element's presses and anchor rect, while all menu rows/submenus, popup recipes, and single-owner
+ * `overlayOpen()` bookkeeping run in Rust (`nsh-design/native`). Leaves immediately (no `popupEndingClass`) so a dialog
+ * opened by an item receives the very first Escape (PR #2827 review).
  */
 export function DropdownMenu(props: DropdownMenuProps) {
+  const shown = signal(Boolean(props.defaultOpen));
+  const controlled = () => props.open !== undefined && props.open !== null;
+  trackOverlay(() => (controlled() ? Boolean(props.open) : shown()));
   return (
-    <NativeDropdownMenu
+    <BaseMenu
       testID={props.testID}
-      open={props.open}
+      open={controlled() ? Boolean(props.open) : undefined}
       defaultOpen={Boolean(props.defaultOpen)}
       presentation={props.presentation ?? "auto"}
       align={props.align ?? "start"}
       placement={props.placement ?? "bottom"}
       offset={4}
-      popupClass={props.class}
+      popupClass={cn(popupSurface, "min-w-32 gap-0.5 p-1", props.class)}
+      popupStartingClass={motion.popupHidden}
       trigger={props.trigger}
-      onOpenChange={(e) => props.onOpenChange?.(e.open)}
+      onOpenChange={(e) => {
+        if (!controlled()) shown.set(e.open);
+        props.onOpenChange?.(e.open);
+      }}
     >
       {props.children}
-    </NativeDropdownMenu>
+    </BaseMenu>
   );
 }
 

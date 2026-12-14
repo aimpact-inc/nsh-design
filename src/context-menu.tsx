@@ -1,6 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { type JSX } from "nsh";
-import { ContextMenu as NativeContextMenu } from "nsh-design/native";
+import { signal, type JSX } from "nsh";
+import { ContextMenu as BaseContextMenu } from "nsh/base";
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -9,6 +9,10 @@ import {
   DropdownMenuShortcut,
   DropdownMenuSub,
 } from "./dropdown-menu.tsx";
+import { motion } from "./motion.ts";
+import { trackOverlay } from "./overlay.ts";
+import { popupSurface } from "./popup.ts";
+import { cn } from "./utils.tsx";
 
 export interface ContextMenuProps {
   /** The area a right click (Ctrl-click, Shift+F10, the Menu key, a held finger) opens the menu on. */
@@ -24,22 +28,31 @@ export interface ContextMenuProps {
 }
 
 /**
- * shadcn/ui's ContextMenu on `nsh/base`'s, opening at the pointer with the kit's popup surface. Like `DropdownMenu`, it
- * leaves at once (no exit transition), so a dialog one of its items opens takes the first Escape.
+ * shadcn/ui's ContextMenu on `nsh/base`'s, opening at the pointer with the kit's Rust popup surface recipe and
+ * single-owner `overlayOpen()` bookkeeping. Mounting `nsh/base`'s `ContextMenu` directly keeps `trigger` at a single
+ * JS slot hop so right-clicks, Shift+F10, and held-finger touches reach the trigger cleanly. Leaves at once (no exit
+ * transition) so a dialog one of its items opens takes the first Escape.
  */
 export function ContextMenu(props: ContextMenuProps) {
+  const shown = signal(false);
+  const controlled = () => props.open !== undefined && props.open !== null;
+  trackOverlay(() => (controlled() ? Boolean(props.open) : shown()));
   return (
-    <NativeContextMenu
+    <BaseContextMenu
       testID={props.testID}
-      open={props.open}
+      open={controlled() ? Boolean(props.open) : undefined}
       disabled={Boolean(props.disabled)}
       presentation={props.presentation ?? "auto"}
-      popupClass={props.class}
+      popupClass={cn(popupSurface, "min-w-32 gap-0.5 p-1", props.class)}
+      popupStartingClass={motion.popupHidden}
       trigger={props.trigger}
-      onOpenChange={(e) => props.onOpenChange?.(e.open)}
+      onOpenChange={(e) => {
+        if (!controlled()) shown.set(e.open);
+        props.onOpenChange?.(e.open);
+      }}
     >
       {props.children}
-    </NativeContextMenu>
+    </BaseContextMenu>
   );
 }
 
