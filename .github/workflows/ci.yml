@@ -15,7 +15,7 @@ concurrency:
 jobs:
   gallery:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -23,6 +23,17 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: tools/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.nsh/builds
+            examples/gallery/target
+          key: ${{ runner.os }}-gallery-${{ hashFiles('Cargo.toml', 'examples/gallery/nsh.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gallery-
       - name: Verify the offline fonts, icons and licenses
         working-directory: tools
         run: |
@@ -43,6 +54,10 @@ jobs:
           binary="$(find "$dest" -type f -name nsh -print -quit)"
           "$binary" --version
           dirname "$binary" >> "$GITHUB_PATH"
+      - name: Install native build dependencies for the hybrid test runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang libclang-dev pkg-config
       - name: Typecheck, test and build the consumer
         working-directory: examples/gallery
         run: |
@@ -53,18 +68,40 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
       - uses: actions/checkout@v7
-      - name: Verify nsh-base feature hygiene
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: ${{ runner.os }}-rust-${{ hashFiles('Cargo.toml', 'examples/gallery-rs/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-rust-
+      - name: Verify nsh-base feature and pure-Rust dependency hygiene
         run: |
           tree="$(cargo tree -e features -i nsh-base)"
           printf '%s\n' "$tree"
-          if printf '%s\n' "$tree" | grep -Eq 'feature "(editor|rich-editor|plot|term|highlight|math|shader)"'; then
+          if printf '%s\n' "$tree" | grep -Eq 'nsh-base feature "default"|feature "(editor|rich-editor|plot|term|highlight|math|shader)"'; then
             echo "Forbidden optional nsh-base feature detected"
             exit 1
           fi
-      - name: Test and lint the Rust foundation
+          normal="$(cargo tree -e normal)"
+          if printf '%s\n' "$normal" | grep -Eq '\b(nsh-js|rquickjs|quickjs|naga|wgpu|resvg)\b'; then
+            echo "Forbidden QuickJS or shader/catalog dependency detected"
+            exit 1
+          fi
+          wasm_tree="$(cargo tree --target wasm32-unknown-unknown -e no-dev)"
+          if printf '%s\n' "$wasm_tree" | grep -Eq '\b(nsh-js|rquickjs|quickjs|naga|wgpu|resvg)\b'; then
+            echo "Forbidden QuickJS or shader/catalog dependency detected on wasm32-unknown-unknown"
+            exit 1
+          fi
+      - name: Test and lint the Rust crate
         run: |
           cargo test
           cargo clippy --all-targets -- -D warnings
@@ -72,3 +109,13 @@ jobs:
         run: |
           rustup target add wasm32-unknown-unknown
           cargo check --target wasm32-unknown-unknown
+      - name: Verify pure-Rust consumer (examples/gallery-rs)
+        run: |
+          gallery_tree="$(cargo tree --manifest-path examples/gallery-rs/Cargo.toml --target wasm32-unknown-unknown -e no-dev)"
+          if printf '%s\n' "$gallery_tree" | grep -Eq '\b(nsh-js|rquickjs|quickjs|naga|wgpu|resvg)\b'; then
+            echo "Forbidden QuickJS or shader/catalog dependency detected in examples/gallery-rs"
+            exit 1
+          fi
+          cargo test --manifest-path examples/gallery-rs/Cargo.toml
+          cargo clippy --manifest-path examples/gallery-rs/Cargo.toml --all-targets -- -D warnings
+          cargo check --manifest-path examples/gallery-rs/Cargo.toml --target wasm32-unknown-unknown

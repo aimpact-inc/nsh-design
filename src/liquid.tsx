@@ -1,6 +1,5 @@
 // Importing this entry lets floating buttons draw the lens.
 import { cleanup, platform, Shader, shadersAvailable, signal, token, type Theme } from "nsh";
-import { LIQUID_GLASS_EXTRA_TOKENS } from "./generated/themes.ts";
 import { glassTokens, positive, type Target } from "./material.ts";
 import { installRefraction } from "./refraction.ts";
 import { colorToken, readToken } from "./tokens.ts";
@@ -10,7 +9,10 @@ export const liquidGlassTokens = {
   ...glassTokens,
   theme: {
     ...glassTokens.theme,
-    ...LIQUID_GLASS_EXTRA_TOKENS.theme,
+    "glass-depth": "13px",
+    "glass-index": 1.48,
+    "glass-rim": "1.35px",
+    "glass-sheen": 0.88,
   },
 } satisfies Theme["cssVars"];
 

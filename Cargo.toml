@@ -1,29 +1,33 @@
 [package]
 name = "nsh-design"
-version = "0.3.2"
+version = "0.4.0"
 edition = "2024"
 license = "Apache-2.0"
-description = "Controls, themes, typography and icons for Native Shell (NSH) apps in TSX and Rust"
+description = "Controls, themes, typography and icons for Native Shell (NSH) apps in Rust and TSX"
 repository = "https://github.com/aimpact-inc/nsh-design"
 readme = "README.md"
 keywords = ["nshm", "nsh", "ui", "components"]
 categories = ["gui"]
-# The TSX package nsh.json describes plus offline Rust assets/specs, for `nsh add nsh-design`.
+# Includes the checked-in design data, offline generated Rust/TS projections,
+# bundled font and icon assets with license notices, and shared cross-language fixtures.
 include = [
-  "/Cargo.toml",
-  "/README.md",
-  "/LICENSE*",
-  "/NOTICE",
-  "/nsh.json",
-  "/design/**/*",
-  "/fixtures/**/*",
-  "/src/**/*",
-  "/tests/**/*",
+    "/Cargo.toml",
+    "/README.md",
+    "/LICENSE*",
+    "/NOTICE",
+    "/nsh.json",
+    "/data/**/*",
+    "/fixtures/**/*",
+    "/src/**/*",
+    "/tests/**/*",
 ]
 
 [dependencies]
 nsh-core = "0.9"
 nsh-base = { version = "0.9", default-features = false }
-serde_json = "1"
+
+[dev-dependencies]
+nsh-engine = { version = "0.9", default-features = false }
+nsh-testing = { version = "0.9", default-features = false }
 
 [workspace]

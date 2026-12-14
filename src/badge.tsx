@@ -1,10 +1,13 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { statusText } from "./controls.ts";
-import { BADGE_VARIANT_BOX_CLASSES, STATUS_ICON_TONES } from "./generated/controls.ts";
+import { type JSX } from "nsh";
+import {
+  Badge as NativeBadge,
+  Recipes,
+  StatusIcon as NativeStatusIcon,
+} from "nsh-design/native";
+import { controlDefaults } from "./controls.ts";
 import { destructiveText } from "./tokens.ts";
-import { View, type JSX } from "nsh";
-import { Icon, type IconName } from "./icon.tsx";
-import { cn, Foreground, renderContent } from "./utils.tsx";
+import { Foreground, renderContent } from "./utils.tsx";
 
 /**
  * shadcn/ui's badge variants (`ghost`: no fill and no inset, muted, for a status that needs nothing from the user), plus
@@ -13,21 +16,16 @@ import { cn, Foreground, renderContent } from "./utils.tsx";
  * `destructive` stays shadcn/ui's filled pill. A status pill always pairs its color with words, and a glyph or icon
  * where it can.
  */
-export type BadgeVariant = keyof typeof BADGE_VARIANT_BOX_CLASSES;
-
-const VARIANT_BOX: Readonly<Record<BadgeVariant, string>> = BADGE_VARIANT_BOX_CLASSES;
-
-const VARIANT_TEXT: Readonly<Record<BadgeVariant, string>> = {
-  default: "text-primary-foreground",
-  secondary: "text-secondary-foreground",
-  get destructive() { return destructiveText(); },
-  outline: "text-foreground",
-  ghost: "text-muted-foreground",
-  get success() { return statusText().success; },
-  get warning() { return statusText().warning; },
-  get danger() { return statusText().danger; },
-  get info() { return statusText().info; },
-};
+export type BadgeVariant =
+  | "default"
+  | "secondary"
+  | "destructive"
+  | "outline"
+  | "ghost"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info";
 
 export interface BadgeProps {
   variant?: BadgeVariant;
@@ -51,30 +49,22 @@ export interface BadgeProps {
 /** shadcn/ui's Badge: a small pill of text, read as one element. */
 export function Badge(props: BadgeProps) {
   const variant = () => props.variant ?? "default";
-  const pill = (layout: string | undefined) => (
-    <View
-      testID={props.testID}
-      accessible
-      accessibilityLabel={props.accessibilityLabel}
-      class={cn(
-        "h-5 shrink-0 flex-row items-center justify-center gap-1 self-start rounded-full border px-2",
-        VARIANT_BOX[variant()],
-        layout,
-      )}
-    >
-      <Foreground.Provider value={() => cn("size-3", VARIANT_TEXT[variant()])}>
-        {() => renderContent(props.children, cn("text-xs font-medium leading-snug", VARIANT_TEXT[variant()]))}
-      </Foreground.Provider>
-    </View>
-  );
-  if (!props.overPicture) return pill(props.class);
+  const iconForeground = () =>
+    Recipes.badgeIconForeground(variant(), controlDefaults().statusColors ?? null, destructiveText());
+  const textClass = () =>
+    Recipes.badgeText(variant(), controlDefaults().statusColors ?? null, destructiveText());
   return (
-    <View
-      testID={props.testID === undefined ? undefined : `${props.testID}-underlay`}
-      class={cn("self-start rounded-full bg-card", props.class)}
+    <NativeBadge
+      variant={variant()}
+      overPicture={props.overPicture}
+      badgeTestId={props.testID}
+      accessibilityLabel={props.accessibilityLabel}
+      class={props.class}
     >
-      {pill(undefined)}
-    </View>
+      <Foreground.Provider value={iconForeground}>
+        {() => renderContent(props.children, textClass())}
+      </Foreground.Provider>
+    </NativeBadge>
   );
 }
 
@@ -83,17 +73,7 @@ export function Badge(props: BadgeProps) {
  * not (the `warning` fill is under `3:1`). `success`, `warning`, `destructive` and `info` are the badge tones; `accent`
  * asks for the user (brand text); `muted` is a settled or idle state; `unknown` is a state not read, a dashed ring.
  */
-export type StatusTone = keyof typeof STATUS_ICON_TONES;
-
-const STATUS_MARK: Readonly<Record<StatusTone, { readonly icon: IconName; readonly color: string }>> = {
-  success: { icon: STATUS_ICON_TONES.success, get color() { return statusText().success; } },
-  warning: { icon: STATUS_ICON_TONES.warning, get color() { return statusText().warning; } },
-  destructive: { icon: STATUS_ICON_TONES.destructive, get color() { return statusText().danger; } },
-  info: { icon: STATUS_ICON_TONES.info, get color() { return statusText().info; } },
-  accent: { icon: STATUS_ICON_TONES.accent, get color() { return statusText().accent; } },
-  muted: { icon: STATUS_ICON_TONES.muted, color: "text-muted-foreground" },
-  unknown: { icon: STATUS_ICON_TONES.unknown, color: "text-muted-foreground" },
-};
+export type StatusTone = "success" | "warning" | "destructive" | "info" | "accent" | "muted" | "unknown";
 
 export interface StatusIconProps {
   tone: StatusTone;
@@ -105,12 +85,10 @@ export interface StatusIconProps {
 /** A status mark beside its words, never alone: `size-3.5`, the tone's icon in the tone's text step. */
 export function StatusIcon(props: StatusIconProps) {
   return (
-    <View testID={props.testID} class="shrink-0">
-      <Icon
-        name={STATUS_MARK[props.tone].icon}
-        class={cn("size-3.5", STATUS_MARK[props.tone].color)}
-        accessibilityLabel={props.accessibilityLabel}
-      />
-    </View>
+    <NativeStatusIcon
+      tone={props.tone}
+      accessibilityLabel={props.accessibilityLabel}
+      testID={props.testID}
+    />
   );
 }

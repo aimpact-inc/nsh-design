@@ -45,3 +45,20 @@ test("progress skips nonfinite and nonpositive segments and updates to an empty 
   await app.waitFor("id:runs-success", { state: "gone" });
   expect(app.layout("id:runs-warning")).toBeNull();
 });
+
+test("setUiStrings reactively syncs locale signal changes to native UiStrings, Spinner, and loading Button after mount", async () => {
+  const app = await open("./controls.fixture.tsx", { width: 720, height: 960, colorScheme: "light" });
+  expect(app.accessibility("id:native-spinner")?.label).toBe("Loading");
+  expect(app.accessibility("id:tsx-spinner")?.label).toBe("Loading");
+  expect(app.accessibility("id:loading-button >> role:progressbar")?.label).toBe("Loading");
+  await app.press("id:toggle-locale");
+  await app.waitFor("text:Switch to en");
+  expect(app.accessibility("id:native-spinner")?.label).toBe("加载中");
+  expect(app.accessibility("id:tsx-spinner")?.label).toBe("加载中");
+  expect(app.accessibility("id:loading-button >> role:progressbar")?.label).toBe("加载中");
+  await app.press("id:toggle-locale");
+  await app.waitFor("text:Switch to zh");
+  expect(app.accessibility("id:native-spinner")?.label).toBe("Loading");
+  expect(app.accessibility("id:tsx-spinner")?.label).toBe("Loading");
+  expect(app.accessibility("id:loading-button >> role:progressbar")?.label).toBe("Loading");
+});

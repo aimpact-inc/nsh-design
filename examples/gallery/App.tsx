@@ -9,6 +9,7 @@ import { Controls } from "./Controls.tsx";
 import { Icons, Type } from "./Foundations.tsx";
 
 const pages = ["Components", "Icons", "Typography", "Glass"];
+const choices = [...themes, { value: "host", title: "Host" }];
 
 function App() {
   const page = signal("Components");
@@ -16,6 +17,15 @@ function App() {
   const glass = signal(true);
   const depth = signal(0);
   function apply(brand: string | null, enabled: boolean, amount = depth()) {
+    if (brand === "host") {
+      const material = amount > 0 ? liquidGlassTokens : glassTokens;
+      const tuning = amount > 0 ? { theme: { "glass-depth": amount + "px" } } : {};
+      setTheme(enabled ? { cssVars: mergeTokens(material, tuning) } : null);
+      style.set("host");
+      glass.set(enabled);
+      depth.set(enabled ? amount : 0);
+      return;
+    }
     const choice = themes.find(item => item.value === brand);
     if (!choice) return;
     const material = amount > 0 ? liquidGlassTokens : glassTokens;
@@ -53,8 +63,8 @@ function App() {
           <If when={wide()}>{navigation}</If>
           <View class={wide() ? "flex-1 flex-row items-center justify-end gap-2" : "flex-row items-center gap-1"}>
             <Select
-              size="sm" class="w-28" accessibilityLabel="Theme" testID="theme" items={themes}
-              value={style()} onValueChange={next => apply(next, glass())}
+              size="sm" class="w-28" accessibilityLabel="Theme" testID="theme" items={choices}
+              value={style()} onValueChange={next => apply(next, next === "host" ? false : glass())}
             />
             <IconButton compact testID="scheme" icon={colorScheme() === "dark" ? "sun" : "moon"}
               label={colorScheme() === "dark" ? "Light mode" : "Dark mode"}

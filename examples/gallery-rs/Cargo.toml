@@ -1,0 +1,16 @@
+[package]
+name = "nsh-design-gallery-rs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Pure-Rust desktop and wasm32 consumer gallery exercising nsh-design D1 controls with zero QuickJS"
+
+[dependencies]
+nsh-core = "0.9"
+nsh-design = { path = "../.." }
+
+[dev-dependencies]
+nsh-engine = { version = "0.9", default-features = false }
+nsh-testing = { version = "0.9", default-features = false }
+
+[workspace]

@@ -1,4 +1,5 @@
 import { token } from "nsh";
+import { tokenDefaults } from "./generated/design.ts";
 
 // A consuming manifest determines keyof Tokens. A host can also load optional
 // names at runtime with setTheme. An absent token resolves to undefined.
@@ -18,5 +19,5 @@ export function colorClass(property: "bg" | "text" | "border", name: string, fal
 }
 
 export function destructiveText() {
-  return colorClass("text", "destructive-foreground", "text-white");
+  return colorClass("text", tokenDefaults.token, tokenDefaults.fallbackClass);
 }
