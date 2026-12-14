@@ -1475,4 +1475,3 @@ fn typography_text_adjusts_font_size_to_fit_is_reactive_after_mount() {
         "expected shrunk font size after re-enabling fitting, got {reshrunk_on}"
     );
 }
-

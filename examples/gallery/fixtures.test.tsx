@@ -206,4 +206,3 @@ test("the gallery restores the host theme without losing typed input", async () 
   await app.waitFor("id:confirm");
   expect(app.shows("text:Northstar v2 · Editor. This preview sends no invitation.")).toBe(true);
 });
-
