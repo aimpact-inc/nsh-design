@@ -1,64 +1,61 @@
-// Adapted for NSH Design from nsh-dev-ui. See NOTICE.
-import { cn, Foreground } from "./utils.tsx";
-import { Image } from "nsh";
+// Adapted for NSH Design from byok-sdk, repo-harness and nsh-dev-ui. See NOTICE.
+import { Icon as NativeIcon } from "nsh-design/native";
 import { shapes } from "./generated/lucide.ts";
+import { cn, Foreground } from "./utils.tsx";
 
-const urls = new Map<IconName, string>();
-
-function iconURL(name: IconName) {
-  const existing = urls.get(name);
-  if (existing) return existing;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</svg>`;
-  const url = "data:image/svg+xml," + encodeURIComponent(svg);
-  urls.set(name, url);
-  return url;
-}
-
+/** Any bundled Lucide icon name (kebab-case, matching lucide.dev). */
 export type IconName = keyof typeof shapes;
-/** Enumerate only when the icon picker is used. Eager enumeration retains all
- * SVG strings in bundles that only import text and code components. */
+
+/** Enumerate only when the icon picker is used. Eager enumeration retains all SVG strings in minimal bundles. */
 export function iconNames(): readonly IconName[] {
   return Object.keys(shapes) as IconName[];
 }
 
 export interface IconProps {
   name: IconName;
-  /** Color via text-* or tint-* tokens. Decorative by default. */
-  class?: string;
+  /** Square icon size in points. Overrides the default `size-4` and any class sizing when set. */
   size?: number;
+  /** Size (`size-4` by default) and tint (`text-*`, `tint-*`, or the enclosing control's `Foreground`). */
+  class?: string;
+  /** What a screen reader says; leave unset when the icon sits beside text that already names it. */
   accessibilityLabel?: string;
   testID?: string;
 }
 
-/** Explicit size wins over the class. Untinted glyphs follow their control reactively. */
+/** Normalizes legacy `tint-*` color utilities to `text-*` so native `currentColor` SVGs inherit them. */
+function normalizeTint(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  return value.replace(/(^|\s)((?:[a-z0-9-]+:)*)tint-/g, "$1$2text-");
+}
+
+const COLOR_TOKEN = /(^|:)(?:text|tint)-/;
+const DIMENSION_TOKEN = /^(?:size|w|h)-/;
+
+/**
+ * A Lucide icon rendered natively via `svg` with `currentColor` inheritance.
+ * Defaults to 16 pt (`size-4`) and inherits its enclosing control's `Foreground` unless overridden.
+ */
 export function Icon(props: IconProps) {
   const foreground = Foreground();
   const classes = () => {
-    const own = props.class ?? "";
-    const color = /(^|:)(?:text|tint)-/;
-    const dimension = /^(?:size|w|h)-/;
-    const classes = own.split(/\s+/);
-    const inheritsColor = !classes.some(c => color.test(c));
-    const inheritsSize = props.size === undefined && !classes.some(c => dimension.test(c));
+    const own = normalizeTint(props.class) ?? "";
+    const ownList = own ? own.split(/\s+/) : [];
+    const inheritsColor = !ownList.some(c => COLOR_TOKEN.test(c));
+    const inheritsSize = props.size === undefined && !ownList.some(c => DIMENSION_TOKEN.test(c));
     const inherited = foreground().split(/\s+/).filter(c => {
-      if (dimension.test(c)) return inheritsSize;
-      return !color.test(c) || inheritsColor;
+      if (!c) return false;
+      if (DIMENSION_TOKEN.test(c)) return inheritsSize;
+      return !COLOR_TOKEN.test(c) || inheritsColor;
     });
-    const size = inheritsSize && !inherited.some(c => dimension.test(c)) && "size-4";
-    return cn("shrink-0", size, ...inherited, own).replace(/(^|[\s:])text-/g, "$1tint-");
+    return cn(normalizeTint(inherited.join(" ")), own) || undefined;
   };
   return (
-    <Image
-      src={iconURL(props.name)}
+    <NativeIcon
       testID={props.testID}
-      fadeDuration={0}
-      accessible={Boolean(props.accessibilityLabel)}
+      name={props.name}
+      size={props.size}
       accessibilityLabel={props.accessibilityLabel}
-      accessibilityElementsHidden={!props.accessibilityLabel}
       class={classes()}
-      style={props.size === undefined ? { pointerEvents: "none" } : {
-        pointerEvents: "none", width: props.size, height: props.size,
-      }}
     />
   );
 }

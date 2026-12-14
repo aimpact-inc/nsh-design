@@ -1,7 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { reduceMotion, Text, View } from "nsh";
-import { Icon } from "./icon.tsx";
-import { cn, uiStrings } from "./utils.tsx";
+import { Spinner as NativeSpinner } from "nsh-design/native";
+import { cn, Foreground } from "./utils.tsx";
 
 export interface SpinnerProps {
   /** Shown beside it in muted text, and what a screen reader says (a status: "Loading skills…"). */
@@ -18,21 +17,13 @@ export interface SpinnerProps {
  * optional `label` beside it, the whole read as one busy element.
  */
 export function Spinner(props: SpinnerProps) {
+  const foreground = Foreground();
   return (
-    <View
+    <NativeSpinner
       testID={props.testID}
-      accessible
-      role="progressbar"
-      accessibilityLabel={props.label ?? props.accessibilityLabel ?? uiStrings().loading}
-      accessibilityState={{ busy: true }}
-      class="flex-row items-center gap-2"
-    >
-      <View class={cn(reduceMotion() ? "" : "animate-spin")}>
-        <Icon name="loader-circle" class={props.class} />
-      </View>
-      <If when={Boolean(props.label)}>
-        <Text class="text-sm text-muted-foreground">{props.label}</Text>
-      </If>
-    </View>
+      label={props.label}
+      accessibilityLabel={props.accessibilityLabel}
+      iconClass={cn(foreground(), props.class)}
+    />
   );
 }

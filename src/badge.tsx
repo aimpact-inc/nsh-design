@@ -2,8 +2,8 @@
 import { statusText } from "./controls.ts";
 import { BADGE_VARIANT_BOX_CLASSES, STATUS_ICON_TONES } from "./generated/controls.ts";
 import { destructiveText } from "./tokens.ts";
-import { View, type JSX } from "nsh";
-import { Icon, type IconName } from "./icon.tsx";
+import { type JSX } from "nsh";
+import { Badge as NativeBadge, StatusIcon as NativeStatusIcon } from "nsh-design/native";
 import { cn, Foreground, renderContent } from "./utils.tsx";
 
 /**
@@ -14,8 +14,6 @@ import { cn, Foreground, renderContent } from "./utils.tsx";
  * where it can.
  */
 export type BadgeVariant = keyof typeof BADGE_VARIANT_BOX_CLASSES;
-
-const VARIANT_BOX: Readonly<Record<BadgeVariant, string>> = BADGE_VARIANT_BOX_CLASSES;
 
 const VARIANT_TEXT: Readonly<Record<BadgeVariant, string>> = {
   default: "text-primary-foreground",
@@ -51,30 +49,24 @@ export interface BadgeProps {
 /** shadcn/ui's Badge: a small pill of text, read as one element. */
 export function Badge(props: BadgeProps) {
   const variant = () => props.variant ?? "default";
-  const pill = (layout: string | undefined) => (
-    <View
-      testID={props.testID}
-      accessible
+  const rootTestID = () =>
+    props.overPicture
+      ? (props.testID === undefined ? undefined : `${props.testID}-underlay`)
+      : props.testID;
+
+  return (
+    <NativeBadge
+      testID={rootTestID()}
+      pillTestID={props.overPicture ? props.testID : undefined}
+      variant={variant()}
       accessibilityLabel={props.accessibilityLabel}
-      class={cn(
-        "h-5 shrink-0 flex-row items-center justify-center gap-1 self-start rounded-full border px-2",
-        VARIANT_BOX[variant()],
-        layout,
-      )}
+      overPicture={props.overPicture}
+      class={props.class}
     >
       <Foreground.Provider value={() => cn("size-3", VARIANT_TEXT[variant()])}>
         {() => renderContent(props.children, cn("text-xs font-medium leading-snug", VARIANT_TEXT[variant()]))}
       </Foreground.Provider>
-    </View>
-  );
-  if (!props.overPicture) return pill(props.class);
-  return (
-    <View
-      testID={props.testID === undefined ? undefined : `${props.testID}-underlay`}
-      class={cn("self-start rounded-full bg-card", props.class)}
-    >
-      {pill(undefined)}
-    </View>
+    </NativeBadge>
   );
 }
 
@@ -85,32 +77,20 @@ export function Badge(props: BadgeProps) {
  */
 export type StatusTone = keyof typeof STATUS_ICON_TONES;
 
-const STATUS_MARK: Readonly<Record<StatusTone, { readonly icon: IconName; readonly color: string }>> = {
-  success: { icon: STATUS_ICON_TONES.success, get color() { return statusText().success; } },
-  warning: { icon: STATUS_ICON_TONES.warning, get color() { return statusText().warning; } },
-  destructive: { icon: STATUS_ICON_TONES.destructive, get color() { return statusText().danger; } },
-  info: { icon: STATUS_ICON_TONES.info, get color() { return statusText().info; } },
-  accent: { icon: STATUS_ICON_TONES.accent, get color() { return statusText().accent; } },
-  muted: { icon: STATUS_ICON_TONES.muted, color: "text-muted-foreground" },
-  unknown: { icon: STATUS_ICON_TONES.unknown, color: "text-muted-foreground" },
-};
-
 export interface StatusIconProps {
   tone: StatusTone;
-  /** Read by screen readers; without one the mark is decorative, its words beside it. */
+  /** What a screen reader says, when the icon stands alone rather than beside a label that already names the state. */
   accessibilityLabel?: string;
   testID?: string;
 }
 
-/** A status mark beside its words, never alone: `size-3.5`, the tone's icon in the tone's text step. */
+/** A 14 pt status icon, decorative unless `accessibilityLabel` is set. */
 export function StatusIcon(props: StatusIconProps) {
   return (
-    <View testID={props.testID} class="shrink-0">
-      <Icon
-        name={STATUS_MARK[props.tone].icon}
-        class={cn("size-3.5", STATUS_MARK[props.tone].color)}
-        accessibilityLabel={props.accessibilityLabel}
-      />
-    </View>
+    <NativeStatusIcon
+      testID={props.testID}
+      tone={props.tone}
+      accessibilityLabel={props.accessibilityLabel}
+    />
   );
 }

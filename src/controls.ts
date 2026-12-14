@@ -1,4 +1,5 @@
 import { signal } from "nsh";
+import { DesignRuntime } from "nsh-design/native";
 import { STATUS_TEXT_CLASSES } from "./generated/controls.ts";
 
 /** Set in the app's UI entry. Color and spacing values still belong in the app theme. */
@@ -19,9 +20,22 @@ export interface ControlDefaults {
 
 const defaults = signal<ControlDefaults>({});
 
-/** Replaces the defaults in this JS runtime. It never installs a theme or registers fonts. */
+/** Replaces the defaults in this runtime and syncs them into native Rust controls. Never installs a theme or registers fonts. */
 export function setControlDefaults(value: ControlDefaults): void {
-  defaults.set({ ...value });
+  const next = { ...value };
+  defaults.set(next);
+  DesignRuntime.setControlDefaults({
+    titleFont: next.titleFont,
+    fieldFont: next.fieldFont,
+    fontStacks: next.fontStacks
+      ? { sans: next.fontStacks.sans, mono: next.fontStacks.mono }
+      : undefined,
+    cardRadius: next.cardRadius,
+    radioIndicator: next.radioIndicator,
+    statusColors: next.statusColors,
+    progressColor: next.progressColor,
+    darkSelection: next.darkSelection,
+  });
 }
 
 export function controlDefaults(): ControlDefaults {

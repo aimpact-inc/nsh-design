@@ -1,15 +1,13 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
 import { BUTTON_SIZE_CLASSES, BUTTON_VARIANT_NAMES } from "./generated/controls.ts";
-import { colorClass, colorToken, destructiveText } from "./tokens.ts";
+import { colorClass, destructiveText } from "./tokens.ts";
 import { floatingSurface, glassMaterial } from "./material.ts";
 import { refraction } from "./refraction.ts";
 import { signal, type JSX, type ViewRef } from "nsh";
-import { Button as BaseButton } from "nsh/base";
-import { Spinner } from "./spinner.tsx";
+import { Button as NativeButton } from "nsh-design/native";
 import { cn, focusRing, Foreground, renderContent } from "./utils.tsx";
 import { motion } from "./motion.ts";
-import { buttonSlop } from "./touch.ts";
 
 /**
  * shadcn/ui's variants, plus `overlay` (kit extension): a transparent hit area over a picture (a pixel scene). It draws
@@ -20,10 +18,8 @@ export type ButtonVariant = (typeof BUTTON_VARIANT_NAMES)[number];
 export type ButtonSize = keyof typeof BUTTON_SIZE_CLASSES;
 type Finish = ButtonVariant | "lens";
 
-// shadcn/ui new-york v4 `buttonVariants`, split into the box (the `nsh/base` Button) and its label's color, since a
-// native text takes no color from its parent.
+// Tailwind class recipes kept for host triggers that are not a `Button` itself (`buttonVariants`, `buttonText`).
 const VARIANT_BOX: Readonly<Record<Finish, string>> = {
-  // A selected box keeps the accent fill under the pointer: its label is `accent-foreground`, unreadable on `primary`.
   default: "bg-primary shadow-xs hover:bg-[color-mix(in_srgb,var(--primary)_90%,var(--foreground))] selected:hover:bg-accent dark:selected:hover:bg-accent",
   destructive:
     "bg-destructive shadow-xs hover:bg-destructive/90 selected:hover:bg-accent dark:selected:hover:bg-accent focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
@@ -31,11 +27,9 @@ const VARIANT_BOX: Readonly<Record<Finish, string>> = {
     "border border-border bg-background shadow-xs hover:bg-accent dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
   secondary: "bg-secondary shadow-xs hover:bg-secondary/80",
   ghost: "hover:bg-accent dark:hover:bg-accent/50",
-  // No hover fade: `opacity-80` took the link label under 4.5:1 on a row's hover wash. The underline marks it.
   link: "",
   overlay: "border-2 hover:border-foreground hover:ring-2 hover:ring-card selected:border-primary",
   get floating() { return cn("rounded-full hover:border-ring", floatingSurface()); },
-  // The shader samples through this box. Don't also blur or tint its input.
   lens: "rounded-full hover:border-ring shadow-sm",
 };
 
@@ -70,8 +64,6 @@ function box(variant: Finish, size: ButtonSize) {
     VARIANT_BOX[variant],
     variant === "overlay" ? "" : "selected:bg-accent",
     "disabled:opacity-50",
-    // A host may need extra contrast in dark mode.
-    // A link keeps `accent`, since its `link` text on `input` falls below 4.5:1.
     variant !== "link" && variant !== "overlay" && controlDefaults().darkSelection === "input" && "dark:selected:bg-input",
   );
 }
@@ -124,8 +116,8 @@ export interface ButtonProps {
 }
 
 /**
- * shadcn/ui's Button on `nsh/base`'s `Button`, which owns press, focus, keyboard and accessibility. The default cursor,
- * never `cursor-pointer` (NSH Design Guides: a pointing hand is for links).
+ * Thin TSX adapter over the native Rust `Button` (`nsh-design/native`), preserving
+ * `Foreground`, `renderContent`, and the opt-in `nsh-design/liquid` floating lens slot.
  */
 export function Button(props: ButtonProps) {
   const variant = () => props.variant ?? "default";
@@ -133,7 +125,8 @@ export function Button(props: ButtonProps) {
   const selected = () => Boolean(props.selected);
   const ready = signal(false);
   const lens = () => variant() === "floating" && !selected() ? refraction() : undefined;
-  const finish = () => ready() && lens() ? "lens" : variant();
+  const lensActive = () => Boolean(ready() && lens());
+  const finish = () => lensActive() ? "lens" : variant();
   const foreground = () => variantText(finish(), selected());
   function setActive(next: boolean) {
     if (ready() === next) return;
@@ -141,30 +134,32 @@ export function Button(props: ButtonProps) {
     props.onRefractionChange?.(next);
   }
   return (
-    <BaseButton
+    <NativeButton
       testID={props.testID}
-      disabled={Boolean(props.disabled || props.loading)}
-      busy={Boolean(props.loading)}
+      variant={variant()}
+      size={size()}
+      disabled={Boolean(props.disabled)}
+      loading={Boolean(props.loading)}
       selected={selected()}
       expanded={props.expanded}
       hasPopup={props.hasPopup}
       role={props.role}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityHint={props.accessibilityHint}
-      hitSlop={props.hitSlop ?? (variant() === "overlay" ? undefined : buttonSlop)}
+      hitSlop={props.hitSlop}
+      lensActive={lensActive()}
       onPress={props.onPress}
       ref={props.ref}
-      style={variant() === "floating" && glassMaterial() === "native"
-        ? { glassTintColor: colorToken("glass-native-tint", "") || undefined } : undefined}
-      class={cn(box(finish(), size()), props.class)}
+      class={props.class}
+      backdrop={
+        variant() === "floating"
+          ? <If when={lens()}>{layer => { const { Layer } = layer(); return <Layer onActive={setActive} />; }}</If>
+          : undefined
+      }
     >
-      <If when={lens()}>{layer => { const { Layer } = layer(); return <Layer onActive={setActive} />; }}</If>
       <Foreground.Provider value={foreground}>
-        <If when={props.loading}>
-          <Spinner />
-        </If>
         {() => renderContent(props.children, label(size(), foreground()))}
       </Foreground.Provider>
-    </BaseButton>
+    </NativeButton>
   );
 }

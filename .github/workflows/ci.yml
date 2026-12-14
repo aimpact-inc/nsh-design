@@ -15,7 +15,7 @@ concurrency:
 jobs:
   gallery:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -23,6 +23,17 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: tools/package-lock.json
+      - name: Cache Rust dependencies and hybrid gallery runner
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            examples/gallery/target
+          key: ${{ runner.os }}-gallery-rust-${{ hashFiles('Cargo.toml', 'examples/gallery/nsh.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gallery-rust-
       - name: Verify the offline fonts, icons and licenses
         working-directory: tools
         run: |
@@ -56,7 +67,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: Verify nsh-base feature hygiene
+      - name: Verify nsh-base feature hygiene and wasm32 zero QuickJS
         run: |
           tree="$(cargo tree -e features -i nsh-base)"
           printf '%s\n' "$tree"
@@ -64,7 +75,12 @@ jobs:
             echo "Forbidden optional nsh-base feature detected"
             exit 1
           fi
-      - name: Test and lint the Rust foundation
+          wasm_tree="$(cargo tree --target wasm32-unknown-unknown -e no-dev)"
+          if printf '%s\n' "$wasm_tree" | grep -Eqi '(quickjs|nsh-js|rquickjs|naga|wgpu)'; then
+            echo "Forbidden JS or shader crate detected in pure-Rust wasm32 dependency tree"
+            exit 1
+          fi
+      - name: Test and lint the Rust controls
         run: |
           cargo test
           cargo clippy --all-targets -- -D warnings

@@ -22,12 +22,18 @@ pub use crate::assets::{
 };
 pub use crate::badge::{
     Badge, BadgeElement, BadgeProps, BadgeVariant, StatusIcon, StatusIconElement, StatusIconProps,
-    StatusTone, badge, status_icon,
+    StatusTone, apply_badge_style, badge, badge_style, badge_text_color, status_icon,
+    status_icon_color, status_icon_name,
 };
 pub use crate::button::{
-    Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant, button,
+    Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonStyle, ButtonVariant,
+    apply_base_button_style, apply_button_style, button, button_foreground, button_style,
 };
-pub use crate::card::{Card, CardElement, CardProps, CardSize, CardVariant, card};
+pub use crate::card::{
+    Card, CardElement, CardProps, CardSize, CardVariant, apply_card_style, card, card_action,
+    card_content, card_description, card_footer, card_header, card_header_body, card_size_context,
+    card_style, card_title,
+};
 pub use crate::defaults::{
     CardRadius, ControlDefaults, DarkSelection, FontKind, FontStacks, ProgressColor,
     RadioIndicator, StatusColors, apply_design_theme, apply_tokens, control_defaults,

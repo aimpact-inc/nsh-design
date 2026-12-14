@@ -2,7 +2,7 @@
 
 use nsh_core::{
     FontSmoothing,
-    element::{StyleRefinement, register_font, tokens},
+    element::{Style, StyleRefinement, TextPartStyle, register_font, tokens},
     prelude::*,
 };
 
@@ -48,6 +48,13 @@ pub struct TextProps {
     /// Use the active monospace stack (`font-mono`) instead of prose sans (`font-sans`).
     #[prop(default)]
     pub mono: Prop<bool>,
+    /// Text inline style overriding default font family, spacing, or color.
+    #[prop(default)]
+    pub style: Prop<TextPartStyle>,
+    /// Follow system dynamic font scaling (default true).
+    pub allow_font_scaling: Prop<Option<bool>>,
+    /// Upper bound of the system font scale multiplier (`0` means unbounded).
+    pub max_font_size_multiplier: Prop<Option<f32>>,
     /// Text spans or string children.
     pub children: Prop<Children>,
 }
@@ -57,6 +64,9 @@ pub struct TextProps {
 #[component]
 pub fn Text(props: TextProps) -> impl IntoElement {
     let mono = props.mono;
+    let inline = props.style;
+    let allow_scaling = props.allow_font_scaling;
+    let max_mult = props.max_font_size_multiplier;
     let children = props.children;
 
     nsh_core::element::text("")
@@ -82,5 +92,8 @@ pub fn Text(props: TextProps) -> impl IntoElement {
                 }
             }
         })
+        .inline_style(move || Style::from(inline.get()))
+        .allow_font_scaling(move || allow_scaling.get().unwrap_or(true))
+        .max_font_size_multiplier(move || max_mult.get().unwrap_or(0.0))
         .child(children)
 }

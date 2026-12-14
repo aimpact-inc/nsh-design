@@ -1,5 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { context, signal, Text, type JSX } from "nsh";
+import { DesignRuntime } from "nsh-design/native";
 
 /** Joins the truthy class strings (shadcn/ui's `cn`, without tailwind-merge: a kit component's classes never collide). */
 export function cn(...parts: (string | false | null | undefined)[]): string {
@@ -42,6 +43,12 @@ const strings = signal<{ read: () => UiStrings }>({ read: () => ENGLISH });
 /** The app's words for the kit's own text; a function, so a language change follows reactively. */
 export function setUiStrings(next: () => UiStrings): void {
   strings.set({ read: next });
+  const current = next();
+  DesignRuntime.setUiStrings({
+    close: current.close,
+    loading: current.loading,
+    select: current.select,
+  });
 }
 
 /** The kit's own text in the app's language. */

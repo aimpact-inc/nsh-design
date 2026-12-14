@@ -4,6 +4,7 @@ import { controlDefaults } from "./controls.ts";
 import { readToken } from "./tokens.ts";
 import { registerFont, Text as NativeText, type TextProps } from "nsh";
 import { Input as NativeInput, type InputProps } from "nsh/base";
+import { DesignRuntime, Text as NativeDesignText } from "nsh-design/native";
 import { Inter, JetBrainsMono } from "./generated/fonts.ts";
 
 let loading: Promise<string[]> | undefined;
@@ -14,10 +15,12 @@ function register(data: string) {
 
 /** Optional warm-up for apps that want to wait for both local faces. */
 export function loadFonts() {
+  DesignRuntime.ensureFonts();
   return loading ??= Promise.all([register(Inter), register(JetBrainsMono)]);
 }
 
 export function ensureFonts() {
+  DesignRuntime.ensureFonts();
   if (!loading) loadFonts().catch(e => console.warn("nsh-design uses the system font", e));
 }
 
@@ -53,8 +56,48 @@ function prose() {
   };
 }
 
+/** Strips standalone `font-mono`/`font-sans` so Tailwind's single-family token substitution does not clobber the native CJK fallback stack. */
+function stripFontFamilyUtility(cls: string | undefined): string | undefined {
+  if (!cls) return undefined;
+  const cleaned = cls.replace(/(^|\s)font-(?:mono|sans)(?=\s|$)/g, " ").trim();
+  return cleaned || undefined;
+}
+
 export function Text(p: TextProps) {
-  return <NativeText {...p} style={[/\bfont-mono\b/.test(p.class ?? "") ? face("mono") : prose(), p.style]}>{p.children}</NativeText>;
+  const isMono = () => /\bfont-mono\b/.test(p.class ?? "");
+  if (
+    p.onTextLayout !== undefined
+    || p.adjustsFontSizeToFit !== undefined
+    || p.minimumFontScale !== undefined
+    || p.onPress !== undefined
+    || p.onLongPress !== undefined
+    || p.ref !== undefined
+  ) {
+    return <NativeText {...p} style={[isMono() ? face("mono") : prose(), p.style]}>{p.children}</NativeText>;
+  }
+  return (
+    <NativeDesignText
+      testID={p.testID}
+      class={stripFontFamilyUtility(p.class)}
+      classList={p.classList}
+      style={p.style}
+      mono={isMono()}
+      allowFontScaling={p.allowFontScaling}
+      maxFontSizeMultiplier={p.maxFontSizeMultiplier}
+      accessible={p.accessible}
+      accessibilityLabel={p.accessibilityLabel}
+      accessibilityHint={p.accessibilityHint}
+      accessibilityDescription={p.accessibilityDescription}
+      role={p.role}
+      accessibilityState={p.accessibilityState}
+      accessibilityValue={p.accessibilityValue}
+      accessibilityElementsHidden={p.accessibilityElementsHidden}
+      accessibilityLevel={p.accessibilityLevel}
+      accessibilityLiveRegion={p.accessibilityLiveRegion}
+    >
+      {p.children}
+    </NativeDesignText>
+  );
 }
 
 export function Input(p: InputProps) {
