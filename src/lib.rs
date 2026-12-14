@@ -172,4 +172,25 @@ fn native(registry: &mut Registry) {
     registry.register::<Avatar>();
     registry.register::<Kbd>();
     registry.register::<Skeleton>();
+    // --- d3-select-tabs ---
+    registry.register::<Select>();
+    registry.register::<Tabs>();
+    registry.register::<TabsList>();
+    registry.register::<TabsTrigger>();
+    registry.register::<TabsContent>();
 }
+
+// --- d3-select-tabs ---
+pub use native::{
+    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, Select, SelectElement, SelectEntry,
+    SelectEvent, SelectGroup, SelectItem, SelectOption, SelectProps, SelectSize, SelectStyle,
+    SelectValue, TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabStyle, Tabs, TabsContent,
+    TabsContentElement, TabsContentProps, TabsElement, TabsEvent, TabsList, TabsListElement,
+    TabsListProps, TabsListVariant, TabsListVariantCtx, TabsProps, TabsStyle, TabsTrigger,
+    TabsTriggerElement, TabsTriggerEvent, TabsTriggerProps, TabsValue, format_select_title, select,
+    select_item_classes, select_popup_classes, select_style, select_trigger_classes,
+    select_trigger_text_classes, select_trigger_title, tab_style, tabs, tabs_content,
+    tabs_indicator_classes, tabs_list, tabs_list_classes, tabs_style, tabs_trigger,
+    tabs_trigger_classes, tabs_trigger_foreground, tabs_trigger_text_classes,
+    use_tabs_list_variant,
+};

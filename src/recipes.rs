@@ -1396,6 +1396,34 @@ impl Recipes {
     pub fn skeleton_classes(reduced_motion: bool) -> String {
         skeleton_classes(reduced_motion).to_owned()
     }
+
+    // --- d3-select-tabs ---
+
+    /// Returns the tab-list track Tailwind classes for a [`crate::native::TabsListVariant`].
+    pub fn tabs_list_classes(variant: Option<crate::native::TabsListVariant>) -> String {
+        crate::native::tabs_list_classes(variant.unwrap_or_default()).to_owned()
+    }
+
+    /// Returns the sliding indicator Tailwind classes for a [`crate::native::TabsListVariant`].
+    pub fn tabs_indicator_classes(variant: Option<crate::native::TabsListVariant>) -> String {
+        crate::native::tabs_indicator_classes(variant.unwrap_or_default()).to_owned()
+    }
+
+    /// Computes the tab-trigger box Tailwind classes for a [`crate::native::TabsListVariant`].
+    pub fn tabs_trigger_classes(variant: Option<crate::native::TabsListVariant>) -> String {
+        crate::native::tabs_trigger_classes(variant.unwrap_or_default())
+    }
+
+    /// Returns the reactive foreground ink utility class (`text-foreground` or
+    /// `text-muted-foreground`) for a `TabsTrigger`.
+    pub fn tabs_trigger_foreground(selected: bool) -> String {
+        crate::native::tabs_trigger_foreground(selected).to_owned()
+    }
+
+    /// Computes the single-line label text classes for a `TabsTrigger`.
+    pub fn tabs_trigger_text(selected: bool) -> String {
+        crate::native::tabs_trigger_text_classes(selected)
+    }
 }
 
 // D2 display atoms

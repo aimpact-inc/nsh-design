@@ -1,8 +1,13 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { context, View, type JSX, type ViewRef } from "nsh";
-import { Tab as BaseTab, Tabs as BaseTabs } from "nsh/base";
-import { cn, focusRing, Foreground, renderContent } from "./utils.tsx";
-import { motion } from "./motion.ts";
+import { context, type JSX, type ViewRef } from "nsh";
+import {
+  Recipes,
+  Tabs as NativeTabs,
+  TabsContent as NativeTabsContent,
+  TabsList as NativeTabsList,
+  TabsTrigger as NativeTabsTrigger,
+} from "nsh-design/native";
+import { Foreground, renderContent } from "./utils.tsx";
 
 /**
  * `default`: shadcn/ui's segmented list (a `muted` track, the chosen tab a raised `background` thumb sliding between
@@ -15,38 +20,36 @@ interface TabsState {
   select: (value: string) => void;
 }
 
-const TabsContext = context<TabsState>({ value: () => undefined, select: () => {} });
-const ListVariant = context<() => TabsListVariant>(() => "default");
+const TabsContext = /* @__PURE__ */ context<TabsState>({ value: () => undefined, select: () => {} });
+const ListVariant = /* @__PURE__ */ context<() => TabsListVariant>(() => "default");
 
 export interface TabsProps {
   value: string | undefined;
   onValueChange: (value: string) => void;
+  testID?: string;
   class?: string;
   children?: JSX.Element;
 }
 
 /** shadcn/ui's Tabs: the chosen tab's `value`; holds a `TabsList` and the `TabsContent` of each tab. */
 export function Tabs(props: TabsProps) {
+  const select = (next: string) => {
+    if (props.value === next) return;
+    props.onValueChange(next);
+  };
   return (
-    <TabsContext.Provider
-      value={{ value: () => props.value, select: (value) => props.onValueChange(value) }}
-    >
-      <View class={cn("gap-2", props.class)}>{props.children}</View>
+    <TabsContext.Provider value={{ value: () => props.value, select }}>
+      <NativeTabs
+        testID={props.testID}
+        value={props.value ?? null}
+        onValueChange={(e) => select(e.value)}
+        class={props.class}
+      >
+        {props.children}
+      </NativeTabs>
     </TabsContext.Provider>
   );
 }
-
-const LIST_CLASSES: Readonly<Record<TabsListVariant, string>> = {
-  default: "h-9 flex-row items-center self-start rounded-lg bg-muted p-[3px]",
-  line: "h-9 flex-row items-center gap-1 self-start border-b border-border",
-  chips: "flex-row items-center gap-1 min-w-0",
-};
-
-const INDICATOR_CLASSES: Readonly<Record<TabsListVariant, string>> = {
-  default: "inset-y-[3px] rounded-md bg-background shadow-sm dark:border dark:border-input dark:bg-input/30",
-  line: "bottom-0 h-0.5 bg-foreground",
-  chips: "inset-y-0 rounded-md border border-border bg-background shadow-xs dark:border-input dark:bg-input/30",
-};
 
 export interface TabsListProps {
   variant?: TabsListVariant;
@@ -62,15 +65,14 @@ export function TabsList(props: TabsListProps) {
   const variant = () => props.variant ?? "default";
   return (
     <ListVariant.Provider value={variant}>
-      <BaseTabs
+      <NativeTabsList
         testID={props.testID}
-        orientation="horizontal"
+        variant={variant()}
         accessibilityLabel={props.accessibilityLabel}
-        indicatorClass={INDICATOR_CLASSES[variant()]}
-        class={cn(LIST_CLASSES[variant()], props.class)}
+        class={props.class}
       >
         {props.children}
-      </BaseTabs>
+      </NativeTabsList>
     </ListVariant.Provider>
   );
 }
@@ -91,39 +93,41 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const tabs = TabsContext();
   const variant = ListVariant();
   const selected = () => tabs.value() === props.value;
-  const color = () => (selected() ? "text-foreground" : "text-muted-foreground");
+  const color = () => Recipes.tabsTriggerForeground(selected());
   return (
-    <BaseTab
+    <NativeTabsTrigger
       testID={props.testID}
+      ref={props.ref}
+      value={props.value}
       selected={selected()}
+      variant={variant()}
       disabled={Boolean(props.disabled)}
       accessibilityLabel={props.accessibilityLabel}
-      ref={props.ref}
-      onPress={() => tabs.select(props.value)}
-      class={cn(
-        "flex-row items-center justify-center gap-1.5 rounded-md px-2 disabled:opacity-50",
-        variant() === "chips" ? "h-8 gap-1 px-2 hover:bg-accent" : variant() === "line" ? "h-full px-2" : "h-full flex-auto",
-        motion.color,
-        focusRing,
-        props.class,
-      )}
+      class={props.class}
     >
       <Foreground.Provider value={color}>
         {/* A function, so the label's color follows the selection. */}
-        {() => renderContent(props.children, cn("min-w-0 shrink text-sm font-medium line-clamp-1", color()))}
+        {() => renderContent(props.children, Recipes.tabsTriggerText(selected()))}
       </Foreground.Provider>
-    </BaseTab>
+    </NativeTabsTrigger>
   );
 }
 
+export interface TabsContentProps {
+  value: string;
+  testID?: string;
+  class?: string;
+  children?: JSX.Element;
+}
+
 /** A tab's panel: shown while its tab is chosen. */
-export function TabsContent(props: { value: string; testID?: string; class?: string; children?: JSX.Element }) {
+export function TabsContent(props: TabsContentProps) {
   const tabs = TabsContext();
   return (
     <If when={tabs.value() === props.value}>
-      <View testID={props.testID} class={cn("flex-1", props.class)}>
+      <NativeTabsContent value={props.value} active={true} testID={props.testID} class={props.class}>
         {props.children}
-      </View>
+      </NativeTabsContent>
     </If>
   );
 }

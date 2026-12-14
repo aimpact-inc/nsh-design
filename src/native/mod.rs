@@ -107,3 +107,23 @@ pub use avatar::{
 };
 pub use kbd::{Kbd, KbdElement, KbdProps, kbd};
 pub use skeleton::{Skeleton, SkeletonElement, SkeletonProps, skeleton};
+
+// --- d3-select-tabs ---
+pub mod select;
+pub mod tabs;
+
+pub use select::{
+    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, Select, SelectElement, SelectEntry,
+    SelectEvent, SelectGroup, SelectItem, SelectOption, SelectProps, SelectSize, SelectStyle,
+    SelectValue, format_select_title, select, select_item_classes, select_popup_classes,
+    select_style, select_trigger_classes, select_trigger_text_classes, select_trigger_title,
+};
+pub use tabs::{
+    TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabStyle, Tabs, TabsContent, TabsContentElement,
+    TabsContentProps, TabsElement, TabsEvent, TabsList, TabsListElement, TabsListProps,
+    TabsListVariant, TabsListVariantCtx, TabsProps, TabsStyle, TabsTrigger, TabsTriggerElement,
+    TabsTriggerEvent, TabsTriggerProps, TabsValue, tab_style, tabs, tabs_content,
+    tabs_indicator_classes, tabs_list, tabs_list_classes, tabs_style, tabs_trigger,
+    tabs_trigger_classes, tabs_trigger_foreground, tabs_trigger_text_classes,
+    use_tabs_list_variant,
+};
