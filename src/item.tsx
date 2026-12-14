@@ -1,7 +1,8 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Text, View, type JSX } from "nsh";
-import { cn, focusRing, renderContent } from "./utils.tsx";
-import { motion } from "./motion.ts";
+import { Recipes } from "nsh-design/native";
+import { Separator } from "./separator.tsx";
+import { cn, renderContent } from "./utils.tsx";
 
 /**
  * shadcn/ui's variants, plus `warning` (kit extension, as on `Card`): a row that waits on the user, outlined in
@@ -9,13 +10,6 @@ import { motion } from "./motion.ts";
  */
 export type ItemVariant = "default" | "outline" | "muted" | "warning";
 export type ItemSize = "default" | "sm";
-
-const VARIANT_CLASSES: Readonly<Record<ItemVariant, string>> = {
-  default: "border-transparent bg-transparent",
-  outline: "border-border",
-  muted: "border-transparent bg-muted/50",
-  warning: "border-warning-text",
-};
 
 export interface ItemProps {
   variant?: ItemVariant;
@@ -54,15 +48,13 @@ export function Item(props: ItemProps) {
       }
       onPress={props.disabled ? undefined : props.onPress}
       class={cn(
-        "flex-row items-center rounded-md border",
-        props.size === "sm" ? "gap-2.5 px-4 py-3" : "gap-4 p-4",
-        VARIANT_CLASSES[props.variant ?? "default"],
-        // Light washes stay at `accent/30` and `accent/50`, so a status badge or a link on the row keeps 4.5:1 while it
-        // is hovered or pressed (theme.test.tsx); dark `accent` is deep enough for the full press wash.
-        pressable() && cn("hover:bg-accent/30 active:bg-accent/50 dark:hover:bg-accent/50 dark:active:bg-accent", focusRing),
-        props.selected && "bg-accent",
-        props.disabled && "opacity-50",
-        motion.color,
+        Recipes.itemBox(
+          props.variant ?? "default",
+          props.size ?? "default",
+          pressable(),
+          Boolean(props.selected),
+          Boolean(props.disabled),
+        ),
         props.class,
       )}
     >
@@ -74,12 +66,7 @@ export function Item(props: ItemProps) {
 /** The row's leading media: `icon` puts a Lucide icon in a muted 32 pt tile; `default` places it as given. */
 export function ItemMedia(props: { variant?: "default" | "icon"; children?: JSX.Element }) {
   return (
-    <View
-      class={cn(
-        "shrink-0 items-center justify-center self-start",
-        props.variant === "icon" && "size-8 rounded-sm border border-border bg-muted",
-      )}
-    >
+    <View class={Recipes.itemMediaBox(props.variant === "icon")}>
       {props.children}
     </View>
   );
@@ -132,8 +119,8 @@ export function ItemGroup(props: { testID?: string; class?: string; children?: J
   return <View testID={props.testID} class={cn("gap-0", props.class)}>{props.children}</View>;
 }
 
-export function ItemSeparator() {
-  return <View accessibilityElementsHidden class="h-px w-full shrink-0 bg-border" />;
+export function ItemSeparator(props: { class?: string } = {}) {
+  return <Separator class={props.class} />;
 }
 
 /** A section's heading over a list of items. */
