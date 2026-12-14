@@ -1324,6 +1324,16 @@ impl Recipes {
         crate::native::popup::popup_item_for(desktop, platform_os)
     }
 
+    /// Returns the hover and focus wash classes a destructive menu row adds to `popupItem`.
+    pub fn menu_item_destructive() -> String {
+        crate::native::menu::MENU_ITEM_DESTRUCTIVE_CLASS.to_owned()
+    }
+
+    /// Returns the leading indicator column classes of a checkable menu row.
+    pub fn menu_indicator() -> String {
+        crate::native::menu::MENU_INDICATOR_CLASS.to_owned()
+    }
+
     // D2 display atoms
 
     /// Returns the outer box Tailwind classes for `Alert`.

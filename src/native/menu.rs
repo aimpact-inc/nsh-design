@@ -389,6 +389,80 @@ fn item_content(
         })
 }
 
+/// Check icon or radio dot shown while `checked`.
+fn check_indicator(checked: Prop<bool>, indicator: Prop<MenuCheckIndicator>) -> impl IntoElement {
+    view()
+        .app_class("items-center justify-center")
+        .child(when(checked, move || {
+            dynamic(move || {
+                if indicator.get() == MenuCheckIndicator::Radio {
+                    view()
+                        .app_class("size-2 rounded-full bg-popover-foreground")
+                        .into_element()
+                } else {
+                    icon()
+                        .name("check")
+                        .icon_class("text-popover-foreground")
+                        .into_element()
+                }
+            })
+        }))
+}
+
+/// Props of [`DropdownMenuItemContent`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DropdownMenuItemContentProps {
+    /// Visible row text.
+    pub label: Prop<SharedString>,
+    /// Optional muted second line rendered beneath `label`.
+    pub description: Prop<Option<SharedString>>,
+    /// Optional leading Lucide icon name (muted, or status danger when `destructive`).
+    pub icon: Prop<Option<SharedString>>,
+    /// Optional custom leading element rendered in place of `icon`.
+    pub leading: Prop<Option<Slot>>,
+    /// Optional trailing Lucide icon name.
+    pub trailing_icon: Prop<Option<SharedString>>,
+    /// Optional keyboard shortcut hint rendered at the trailing edge.
+    pub shortcut: Prop<Option<SharedString>>,
+    /// Visual tone (`"default"` or `"destructive"`).
+    #[prop(default)]
+    pub variant: Prop<MenuItemVariant>,
+}
+
+/// What a menu row shows, for a host that mounts `nsh_base`'s menu item itself. The TSX
+/// `DropdownMenuItem` does: its menu is `nsh/base`'s, and an item wrapped in a component of this
+/// crate would queue its select event again, after the menu's own close event.
+#[component]
+pub fn DropdownMenuItemContent(props: DropdownMenuItemContentProps) -> impl IntoElement {
+    let variant = props.variant;
+    item_content(
+        Some(props.leading),
+        Some(props.icon),
+        Some(props.trailing_icon),
+        Some(props.shortcut),
+        move || variant.get() == MenuItemVariant::Destructive,
+        props.label,
+        Some(props.description),
+    )
+}
+
+/// Props of [`DropdownMenuItemIndicator`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DropdownMenuItemIndicatorProps {
+    /// Whether the mark shows.
+    #[prop(default)]
+    pub checked: Prop<bool>,
+    /// The mark: `"check"` (checkbox) or `"radio"` (single-choice dot).
+    #[prop(default)]
+    pub indicator: Prop<MenuCheckIndicator>,
+}
+
+/// The mark of a checkable menu row, for the same hosts as [`DropdownMenuItemContent`].
+#[component]
+pub fn DropdownMenuItemIndicator(props: DropdownMenuItemIndicatorProps) -> impl IntoElement {
+    check_indicator(props.checked, props.indicator)
+}
+
 /// Props of [`DropdownMenuItem`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct DropdownMenuItemProps {
@@ -508,24 +582,7 @@ pub fn DropdownMenuCheckboxItem(
         })
         .app_class(move || Some(SharedString::from(popup_item())))
         .indicator_class(MENU_INDICATOR_CLASS)
-        .indicator(
-            view()
-                .app_class("items-center justify-center")
-                .child(when(checked, move || {
-                    dynamic(move || {
-                        if indicator.get() == MenuCheckIndicator::Radio {
-                            view()
-                                .app_class("size-2 rounded-full bg-popover-foreground")
-                                .into_element()
-                        } else {
-                            icon()
-                                .name("check")
-                                .icon_class("text-popover-foreground")
-                                .into_element()
-                        }
-                    })
-                })),
-        )
+        .indicator(check_indicator(checked, indicator))
         .on_select(move |_: &()| cx.emit(MenuItemEvent::Select))
         .child(item_content(
             None,

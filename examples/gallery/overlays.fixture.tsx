@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuSub,
   RadioGroup,
@@ -34,6 +35,7 @@ const sheetSide = signal<NonNullable<SheetProps["side"]>>("right");
 const toasted = signal(false);
 const choice = signal<string | null>("a");
 const chosen = signal("");
+const menuRow = signal<string | null>(null);
 
 mount(() => {
   trackOverlay(() => transientOpen());
@@ -76,13 +78,25 @@ mount(() => {
         ]}
         defaultValue="r"
       />
+      <Select
+        testID="unset-select"
+        accessibilityLabel="Size"
+        items={[
+          { value: "s", title: "Small" },
+          { value: "l", title: "Large" },
+        ]}
+        value={undefined}
+      />
       <DropdownMenu
         testID="demo-menu"
+        onOpenChange={(open) => menuRow.set(open ? "row" : null)}
         trigger={<Button testID="open-menu" accessibilityLabel="Menu">Menu</Button>}
       >
         <DropdownMenuSub testID="demo-sub-file" label="File">
           <DropdownMenuItem testID="demo-new" onSelect={() => chosen.set("new")}>New</DropdownMenuItem>
         </DropdownMenuSub>
+        <DropdownMenuItem testID="demo-delete" onSelect={() => chosen.set(`delete ${menuRow()}`)}>Delete</DropdownMenuItem>
+        <DropdownMenuCheckboxItem testID="demo-pin" checked={false} onSelect={() => chosen.set(`pin ${menuRow()}`)}>Pin</DropdownMenuCheckboxItem>
         <DropdownMenuItem testID="demo-rename" onSelect={() => dialogOpen.set(true)}>Rename…</DropdownMenuItem>
         <DropdownMenuSub testID="demo-sub-view" label="View">
           <DropdownMenuItem testID="demo-zoom" onSelect={() => chosen.set("zoom")}>Zoom</DropdownMenuItem>
