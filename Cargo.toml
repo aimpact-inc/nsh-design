@@ -22,6 +22,11 @@ include = [
     "/tests/**/*",
 ]
 
+[features]
+default = ["fonts", "icons"]
+fonts = []
+icons = []
+
 [dependencies]
 nsh-core = "0.9"
 nsh-base = { version = "0.9", default-features = false }
