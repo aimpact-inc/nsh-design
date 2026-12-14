@@ -122,6 +122,38 @@ pub use recipes::{
     kbd_text, skeleton_class, skeleton_classes, skeleton_style,
 };
 
+// --- d4-modals ---
+pub use native::{
+    AlertDialog, AlertDialogAction, AlertDialogAnswer, AlertDialogInput, AlertDialogOptions,
+    AlertDialogPresentation, AlertDialogResult, AlertDialogRole, Dialog, DialogApi, DialogBody,
+    DialogBodyElement, DialogBodyProps, DialogCtx, DialogDescription, DialogDescriptionElement,
+    DialogDescriptionProps, DialogElement, DialogEvent, DialogFooter, DialogFooterElement,
+    DialogFooterProps, DialogHeader, DialogHeaderElement, DialogHeaderProps, DialogProps,
+    DialogTitle, DialogTitleElement, DialogTitleProps, InitialFocus, ModalLayer, ModalLayerElement,
+    ModalLayerEvent, ModalLayerProps, ReturnFocus, Sheet, SheetApi, SheetContent,
+    SheetContentElement, SheetContentProps, SheetCtx, SheetDescription, SheetDescriptionElement,
+    SheetDescriptionProps, SheetElement, SheetEvent, SheetFooter, SheetFooterElement,
+    SheetFooterProps, SheetHeader, SheetHeaderElement, SheetHeaderProps, SheetProps, SheetTitle,
+    SheetTitleElement, SheetTitleProps, alert_dialog, dialog, dialog_body, dialog_description,
+    dialog_footer, dialog_header, dialog_title, modal_layer, sheet, sheet_content,
+    sheet_description, sheet_footer, sheet_header, sheet_title, show_alert_dialog, use_dialog_ctx,
+    use_sheet_ctx,
+};
+pub use recipes::{
+    DIALOG_BODY_CLASS, DIALOG_BODY_TEXT_CLASS, DIALOG_CLOSE_ICON_SIZE, DIALOG_CLOSE_WRAPPER_CLASS,
+    DIALOG_DESCRIPTION_CLASS, DIALOG_FOOTER_CLASS, DIALOG_HEADER_CLASS, DIALOG_LAYER_BASE_CLASS,
+    DIALOG_LAYER_MOBILE_SAFE_AREA, DIALOG_PANEL_CLASS, DIALOG_TITLE_BASE_CLASS,
+    MODAL_LAYER_BASE_CLASS, MODAL_SCRIM_BASE_CLASS, MODAL_SCRIM_FALLBACK_CLASS, MODAL_SCRIM_TOKEN,
+    ModalRole, SHEET_CLOSE_ICON_SIZE, SHEET_CLOSE_WRAPPER_BASE_CLASS, SHEET_CONTENT_CLASS,
+    SHEET_DESCRIPTION_CLASS, SHEET_FOOTER_CLASS, SHEET_HEADER_CLASS, SHEET_PANEL_BASE_CLASS,
+    SHEET_TITLE_BASE_CLASS, SheetSide, SheetStyle, DialogStyle, active_modal_scrim_classes,
+    dialog_animation, dialog_animation_for, dialog_layer_classes, dialog_panel_classes,
+    dialog_style, dialog_title_classes, modal_layer_classes, modal_scrim_classes,
+    sheet_close_safe_area_classes, sheet_close_wrapper_classes, sheet_layer_classes,
+    sheet_panel_classes, sheet_safe_area_classes, sheet_side_panel_classes, sheet_style,
+    sheet_title_classes,
+};
+
 #[native_module("nsh-design/native")]
 fn native(registry: &mut Registry) {
     registry.module::<DesignRuntime>();
@@ -172,4 +204,18 @@ fn native(registry: &mut Registry) {
     registry.register::<Avatar>();
     registry.register::<Kbd>();
     registry.register::<Skeleton>();
+    // --- d4-modals ---
+    registry.register::<ModalLayer>();
+    registry.register::<Dialog>();
+    registry.register::<DialogHeader>();
+    registry.register::<DialogTitle>();
+    registry.register::<DialogDescription>();
+    registry.register::<DialogFooter>();
+    registry.register::<DialogBody>();
+    registry.register::<Sheet>();
+    registry.register::<SheetHeader>();
+    registry.register::<SheetTitle>();
+    registry.register::<SheetDescription>();
+    registry.register::<SheetContent>();
+    registry.register::<SheetFooter>();
 }
