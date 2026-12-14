@@ -1,26 +1,75 @@
-//! Offline bundled variable font bytes, Lucide SVG shapes, and license notices.
+//! Shared offline font and Lucide icon asset metadata, bytes, and license notices.
 
-pub use crate::generated::assets::{
-    INTER_VERSION, INTER_WOFF2, JETBRAINS_MONO_VERSION, JETBRAINS_MONO_WOFF2, LICENSE_INTER,
-    LICENSE_JETBRAINS_MONO, LICENSE_LUCIDE, LUCIDE_ICONS, LUCIDE_VERSION, icon_shape,
+use crate::generated::{fonts, icons};
+
+/// Metadata, license notice, and embedded WOFF2 bytes for one bundled font asset.
+pub type FontAsset = fonts::FontAssetData;
+
+/// Bundled font assets generated from `data/assets.json` (Inter and JetBrains Mono).
+pub const FONTS: &[FontAsset] = fonts::FONTS;
+
+/// Metadata and license notice for the bundled Lucide icon selection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IconCatalogInfo {
+    pub package: &'static str,
+    pub version: &'static str,
+    pub license_file: &'static str,
+    pub license_text: &'static str,
+    pub view_box: &'static str,
+    pub stroke_width: &'static str,
+    pub count: usize,
+}
+
+/// Pinned Lucide icon catalog metadata generated from `data/assets.json`.
+pub const ICON_CATALOG: IconCatalogInfo = IconCatalogInfo {
+    package: icons::PACKAGE,
+    version: icons::VERSION,
+    license_file: icons::LICENSE_FILE,
+    license_text: icons::LICENSE_TEXT,
+    view_box: icons::VIEW_BOX,
+    stroke_width: icons::STROKE_WIDTH,
+    count: icons::ICONS.len(),
 };
 
-use crate::generated::controls::ICON_SPEC;
+/// Looks up a bundled font asset by slot id (`"sans"` or `"mono"`).
+pub fn font_by_id(id: &str) -> Option<&'static FontAsset> {
+    FONTS.iter().find(|font| font.id == id)
+}
+
+/// Looks up a bundled font asset by its registered family name (`"Inter"` or `"JetBrains Mono"`).
+pub fn font_by_family(family: &str) -> Option<&'static FontAsset> {
+    FONTS.iter().find(|font| font.family == family)
+}
 
 /// Iterates over all bundled Lucide icon names in sorted order.
 pub fn icon_names() -> impl ExactSizeIterator<Item = &'static str> {
-    LUCIDE_ICONS.iter().map(|&(name, _)| name)
+    icons::ICONS.iter().map(|(name, _)| *name)
 }
 
-/// Wraps a bundled Lucide icon's inner paths in a complete `currentColor` SVG document
-/// using the shared [`ICON_SPEC`] geometry.
+/// Returns the inner SVG element markup for a bundled Lucide icon name.
+pub fn icon_body(name: &str) -> Option<&'static str> {
+    icons::icon_body(name)
+}
+
+/// Builds the full standalone SVG markup for a bundled Lucide icon name, matching `src/icon.tsx`.
 pub fn icon_svg(name: &str) -> Option<String> {
-    let body = icon_shape(name)?;
-    let vb = ICON_SPEC.view_box;
-    let sw = ICON_SPEC.stroke_width;
-    let cap = ICON_SPEC.stroke_linecap;
-    let join = ICON_SPEC.stroke_linejoin;
+    let body = icon_body(name)?;
     Some(format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{vb}" height="{vb}" viewBox="0 0 {vb} {vb}" fill="none" stroke="currentColor" stroke-width="{sw}" stroke-linecap="{cap}" stroke-linejoin="{join}">{body}</svg>"#
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"{}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{}</svg>",
+        icons::VIEW_BOX,
+        icons::STROKE_WIDTH,
+        body
+    ))
+}
+
+/// Builds standalone SVG markup for a bundled Lucide icon using `stroke="currentColor"` so
+/// `nsh_core::prelude::svg` inherits the active `text-*` foreground color natively.
+pub fn icon_svg_current_color(name: &str) -> Option<String> {
+    let body = icon_body(name)?;
+    Some(format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"{}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{}</svg>",
+        icons::VIEW_BOX,
+        icons::STROKE_WIDTH,
+        body
     ))
 }

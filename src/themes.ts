@@ -1,11 +1,17 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
 import type { Theme } from "nsh";
 import { fonts, tracking } from "./families.ts";
-import { BASE_TOKENS, DEFAULT_DARK_TOKENS, DEFAULT_LIGHT_TOKENS, THEME_PRESETS } from "./generated/themes.ts";
+import {
+  baseTokens,
+  darkDefaults,
+  defaultDesignStyle,
+  lightDefaults,
+  stylePresets,
+} from "./generated/design.ts";
 export { colorToken } from "./tokens.ts";
 export { glassTokens, glassMaterial } from "./material.ts";
 
-export type DesignStyle = keyof typeof THEME_PRESETS;
+export type DesignStyle = keyof typeof stylePresets;
 /** The same maps used by nsh.json. Applications may include their own semantic tokens. */
 export type DesignTokens = Theme["cssVars"];
 
@@ -29,14 +35,14 @@ export function mergeTokens(...layers: DesignTokens[]): DesignTokens {
 }
 
 /** Compose a fresh NSH theme. Only the host decides when to call setTheme. */
-export function designTheme(style: DesignStyle = "soft", ...layers: DesignTokens[]): Theme {
-  const preset = THEME_PRESETS[style];
+export function designTheme(style: DesignStyle = defaultDesignStyle, ...layers: DesignTokens[]): Theme {
+  const preset = stylePresets[style];
   return { cssVars: mergeTokens({
     theme: {
       "font-sans": fonts.sans, "font-mono": fonts.mono, "tracking-body": tracking + "px",
       radius: preset.radius + "px",
     },
-    light: { ...BASE_TOKENS, ...DEFAULT_LIGHT_TOKENS, ...preset.light },
-    dark: { ...BASE_TOKENS, ...DEFAULT_DARK_TOKENS, ...preset.dark },
+    light: { ...baseTokens, ...lightDefaults, ...preset.light },
+    dark: { ...baseTokens, ...darkDefaults, ...preset.dark },
   }, ...layers) };
 }

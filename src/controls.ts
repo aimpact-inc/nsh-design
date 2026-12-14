@@ -1,5 +1,6 @@
 import { signal } from "nsh";
-import { STATUS_TEXT_CLASSES } from "./generated/controls.ts";
+import { DesignRuntime } from "nsh-design/native";
+import { defaultControlSettings, statusTextClasses } from "./generated/design.ts";
 
 /** Set in the app's UI entry. Color and spacing values still belong in the app theme. */
 export interface ControlDefaults {
@@ -19,19 +20,30 @@ export interface ControlDefaults {
 
 const defaults = signal<ControlDefaults>({});
 
-/** Replaces the defaults in this JS runtime. It never installs a theme or registers fonts. */
+/** Replaces the defaults in this runtime (both TSX helpers and native Rust controls). It never installs a theme or registers fonts. */
 export function setControlDefaults(value: ControlDefaults): void {
-  defaults.set({ ...value });
+  const next = { ...value };
+  defaults.set(next);
+  DesignRuntime.setControlDefaults(next);
 }
 
 export function controlDefaults(): ControlDefaults {
-  return defaults();
+  const current = defaults();
+  return {
+    ...current,
+    cardRadius: current.cardRadius ?? defaultControlSettings.cardRadius,
+    radioIndicator: current.radioIndicator ?? defaultControlSettings.radioIndicator,
+    statusColors: current.statusColors ?? defaultControlSettings.statusColors,
+    progressColor: current.progressColor ?? defaultControlSettings.progressColor,
+    darkSelection: current.darkSelection ?? defaultControlSettings.darkSelection,
+  };
 }
 
-const shared = STATUS_TEXT_CLASSES.shared;
-const separate = STATUS_TEXT_CLASSES.separateText;
+// Small text on a tint needs more contrast than the fill of the same color.
+const shared = statusTextClasses.shared;
+const separate: typeof shared = statusTextClasses.separateText;
 
 /** Read inside reactive expressions so mounted controls follow the host's text palette. */
 export function statusText() {
-  return defaults().statusColors === "separate-text" ? separate : shared;
+  return controlDefaults().statusColors === "separate-text" ? separate : shared;
 }

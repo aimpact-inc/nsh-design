@@ -15,7 +15,7 @@ concurrency:
 jobs:
   gallery:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -53,18 +53,23 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - name: Verify nsh-base feature hygiene
+      - name: Verify nsh-base feature and normal-dependency hygiene
         run: |
           tree="$(cargo tree -e features -i nsh-base)"
           printf '%s\n' "$tree"
-          if printf '%s\n' "$tree" | grep -Eq 'feature "(editor|rich-editor|plot|term|highlight|math|shader)"'; then
+          if printf '%s\n' "$tree" | grep -Eq 'nsh-base feature "default"|feature "(editor|rich-editor|plot|term|highlight|math|shader)"'; then
             echo "Forbidden optional nsh-base feature detected"
             exit 1
           fi
-      - name: Test and lint the Rust foundation
+          normal="$(cargo tree -e normal)"
+          if printf '%s\n' "$normal" | grep -Eq '\b(nsh-js|rquickjs|quickjs|naga|wgpu|resvg)\b'; then
+            echo "Forbidden QuickJS or shader/catalog dependency detected"
+            exit 1
+          fi
+      - name: Test and lint the Rust crate
         run: |
           cargo test
           cargo clippy --all-targets -- -D warnings
@@ -72,3 +77,13 @@ jobs:
         run: |
           rustup target add wasm32-unknown-unknown
           cargo check --target wasm32-unknown-unknown
+      - name: Verify pure-Rust consumer (examples/gallery-rs)
+        run: |
+          gallery_tree="$(cargo tree --manifest-path examples/gallery-rs/Cargo.toml -e normal)"
+          if printf '%s\n' "$gallery_tree" | grep -Eq '\b(nsh-js|rquickjs|quickjs|naga|wgpu|resvg)\b'; then
+            echo "Forbidden QuickJS or shader/catalog dependency detected in examples/gallery-rs"
+            exit 1
+          fi
+          cargo test --manifest-path examples/gallery-rs/Cargo.toml
+          cargo clippy --manifest-path examples/gallery-rs/Cargo.toml --all-targets -- -D warnings
+          cargo check --manifest-path examples/gallery-rs/Cargo.toml --target wasm32-unknown-unknown

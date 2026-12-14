@@ -1,24 +1,18 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
-import { faces, fonts as bundled, native } from "./families.ts";
-import { controlDefaults } from "./controls.ts";
-import { readToken } from "./tokens.ts";
-import { registerFont, Text as NativeText, type TextProps } from "nsh";
+import { type TextProps } from "nsh";
 import { Input as NativeInput, type InputProps } from "nsh/base";
-import { Inter, JetBrainsMono } from "./generated/fonts.ts";
+import { DesignRuntime, Text as NativeText } from "nsh-design/native";
+import { controlDefaults } from "./controls.ts";
+import { faces, fonts as bundled, native } from "./families.ts";
+import { readToken } from "./tokens.ts";
 
-let loading: Promise<string[]> | undefined;
-function register(data: string) {
-  const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
-  return registerFont(bytes).then(font => font.family);
+/** Optional warm-up for apps that want to wait for both local faces (registered once per runtime in Rust). */
+export function loadFonts(): Promise<string[]> {
+  return DesignRuntime.loadFonts();
 }
 
-/** Optional warm-up for apps that want to wait for both local faces. */
-export function loadFonts() {
-  return loading ??= Promise.all([register(Inter), register(JetBrainsMono)]);
-}
-
-export function ensureFonts() {
-  if (!loading) loadFonts().catch(e => console.warn("nsh-design uses the system font", e));
+export function ensureFonts(): void {
+  DesignRuntime.ensureFonts();
 }
 
 // NSH resolves the first family. A system font can have no explicit name.
@@ -54,9 +48,64 @@ function prose() {
 }
 
 export function Text(p: TextProps) {
-  return <NativeText {...p} style={[/\bfont-mono\b/.test(p.class ?? "") ? face("mono") : prose(), p.style]}>{p.children}</NativeText>;
+  return (
+    <NativeText
+      mono={/\bfont-mono\b/.test(p.class ?? "")}
+      style={p.style}
+      activeStyle={p.activeStyle}
+      hoverStyle={p.hoverStyle}
+      focusStyle={p.focusStyle}
+      focusWithinStyle={p.focusWithinStyle}
+      focusVisibleStyle={p.focusVisibleStyle}
+      disabledStyle={p.disabledStyle}
+      allowFontScaling={p.allowFontScaling}
+      maxFontSizeMultiplier={p.maxFontSizeMultiplier}
+      adjustsFontSizeToFit={p.adjustsFontSizeToFit}
+      minimumFontScale={p.minimumFontScale}
+      class={p.class}
+      classList={p.classList}
+      testID={p.testID}
+      accessible={p.accessible}
+      accessibilityLabel={p.accessibilityLabel}
+      accessibilityHint={p.accessibilityHint}
+      accessibilityDescription={p.accessibilityDescription}
+      role={p.role}
+      accessibilityState={p.accessibilityState}
+      accessibilityValue={p.accessibilityValue}
+      accessibilityElementsHidden={p.accessibilityElementsHidden}
+      importantForAccessibility={p.importantForAccessibility}
+      accessibilityLiveRegion={p.accessibilityLiveRegion}
+      accessibilityActions={p.accessibilityActions}
+      accessibilityLevel={p.accessibilityLevel}
+      accessibilityActiveDescendant={p.accessibilityActiveDescendant}
+      accessibilityControls={p.accessibilityControls}
+      accessibilityDescribedBy={p.accessibilityDescribedBy}
+      tooltip={p.tooltip}
+      focusable={p.focusable}
+      onLayout={p.onLayout}
+      onFileDragEnter={p.onFileDragEnter}
+      onFileDragLeave={p.onFileDragLeave}
+      onFileDrop={p.onFileDrop}
+      onMouseEnter={p.onMouseEnter}
+      onMouseMove={p.onMouseMove}
+      onMouseLeave={p.onMouseLeave}
+      onMouseUp={p.onMouseUp}
+      onContextMenu={p.onContextMenu}
+      onAccessibilityAction={p.onAccessibilityAction}
+      ios={p.ios}
+      android={p.android}
+      macos={p.macos}
+      windows={p.windows}
+      desktop={p.desktop}
+      web={p.web}
+      ref={p.ref}
+    >
+      {p.children}
+    </NativeText>
+  );
 }
 
+/** Unstyled font-aware native input (kept distinct from root styled `Input`). */
 export function Input(p: InputProps) {
   return <NativeInput {...p} style={[prose(), p.style]} />;
 }

@@ -296,8 +296,9 @@ nsh test --target linux
 
 NSH 0.9 expects static image and font imports inside the app. The module embeds the selected
 SVG shapes and WOFF2 bytes in TypeScript for both Git and local path installs.
-Only maintainers updating assets need Node and npm. Edit [the selection](tools/generate.mjs)
-and regenerate the checked-in files from the pinned packages.
+Only maintainers updating shared design data or assets need Node and npm. Edit
+[data/design.json](data/design.json) or [data/assets.json](data/assets.json)
+and regenerate the checked-in TypeScript and Rust files from the pinned packages.
 
 ```sh
 cd tools
