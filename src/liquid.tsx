@@ -1,8 +1,8 @@
 // Importing this entry lets floating buttons draw the lens.
 import { cleanup, platform, Shader, shadersAvailable, signal, token, type Theme } from "nsh";
-import { glassTokens, positive, type Target } from "./material.ts";
-import { installRefraction } from "./refraction.ts";
-import { colorToken, readToken } from "./tokens.ts";
+import { glassTokens, positive, type Target } from "./material";
+import { installRefraction } from "./refraction";
+import { colorToken, readToken } from "./tokens";
 
 /** Same fallback as glassTokens, with an opt-in lens on capable renderers. */
 export const liquidGlassTokens = {

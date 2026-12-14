@@ -1,5 +1,5 @@
 import { expect, open, test } from "nsh/test";
-import { themes } from "./brands.ts";
+import { themes } from "./brands";
 
 // NSH returns resolved sRGB colors in #rrggbbaa. Composite each translucent
 // control on its actual surface before calculating WCAG relative luminance.

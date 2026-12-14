@@ -1,10 +1,10 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { signal, type JSX, type ViewRef } from "nsh";
 import { Popover as BasePopover } from "nsh/base";
-import { motion } from "./motion.ts";
-import { trackOverlay } from "./overlay.ts";
-import { popupSurface } from "./popup.ts";
-import { cn } from "./utils.tsx";
+import { motion } from "./motion";
+import { trackOverlay } from "./overlay";
+import { popupSurface } from "./popup";
+import { cn } from "./utils";
 
 export interface PopoverProps {
   /** What opens it (shadcn/ui's `PopoverTrigger asChild`). */

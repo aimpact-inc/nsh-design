@@ -1,15 +1,15 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
 import type { Theme } from "nsh";
-import { fonts, tracking } from "./families.ts";
+import { fonts, tracking } from "./families";
 import {
   baseTokens,
   darkDefaults,
   defaultDesignStyle,
   lightDefaults,
   stylePresets,
-} from "./generated/design.ts";
-export { colorToken } from "./tokens.ts";
-export { glassTokens, glassMaterial } from "./material.ts";
+} from "./generated/design";
+export { colorToken } from "./tokens";
+export { glassTokens, glassMaterial } from "./material";
 
 export type DesignStyle = keyof typeof stylePresets;
 /** The same maps used by nsh.json. Applications may include their own semantic tokens. */

@@ -5,9 +5,9 @@ import {
   Recipes,
   StatusIcon as NativeStatusIcon,
 } from "nsh-design/native";
-import { controlDefaults } from "./controls.ts";
-import { destructiveText } from "./tokens.ts";
-import { Foreground, renderContent } from "./utils.tsx";
+import { controlDefaults } from "./controls";
+import { destructiveText } from "./tokens";
+import { Foreground, renderContent } from "./utils";
 
 /**
  * shadcn/ui's badge variants (`ghost`: no fill and no inset, muted, for a status that needs nothing from the user), plus

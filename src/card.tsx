@@ -1,5 +1,5 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { controlDefaults } from "./controls.ts";
+import { controlDefaults } from "./controls";
 import { context, type JSX } from "nsh";
 import {
   Card as NativeCard,
@@ -11,7 +11,7 @@ import {
   CardTitle as NativeCardTitle,
   Recipes,
 } from "nsh-design/native";
-import { renderContent } from "./utils.tsx";
+import { renderContent } from "./utils";
 
 /** `default` 24 pt of padding, `sm` 16 pt for dense panels, `xs` 12 pt for list cards and tiles. */
 export type CardSize = "default" | "sm" | "xs";

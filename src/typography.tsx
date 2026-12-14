@@ -2,9 +2,9 @@
 import { Text as HostText, type TextProps } from "nsh";
 import { Input as HostInput, type InputProps } from "nsh/base";
 import { DesignRuntime } from "nsh-design/native";
-import { controlDefaults } from "./controls.ts";
-import { faces, fonts as bundled, native } from "./families.ts";
-import { readToken } from "./tokens.ts";
+import { controlDefaults } from "./controls";
+import { faces, fonts as bundled, native } from "./families";
+import { readToken } from "./tokens";
 
 /** Optional warm-up for apps that want to wait for both local faces (registered once per runtime in Rust). */
 export function loadFonts(): Promise<string[]> {

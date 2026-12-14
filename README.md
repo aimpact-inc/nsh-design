@@ -36,7 +36,7 @@ nsh add github:aimpact-inc/nsh-design --rev "$REV"
 nsh check
 ```
 
-Enable `allowImportingTsExtensions` in your [tsconfig.json](examples/gallery/tsconfig.json).
+Versions up to 0.4.0 also need `"allowImportingTsExtensions": true` in the `compilerOptions` of your `tsconfig.json`.
 A minimal app can use its existing theme and system fonts.
 
 ```tsx

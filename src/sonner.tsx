@@ -6,7 +6,7 @@ import {
   Toaster as NativeToaster,
   ToastStore,
 } from "nsh-design/native";
-import { uiStrings } from "./utils.tsx";
+import { uiStrings } from "./utils";
 
 /** A toast's kind (sonner's `toast.success` / `toast.info` / `toast.warning` / `toast.error`). */
 export type ToastType = "info" | "success" | "warning" | "error";

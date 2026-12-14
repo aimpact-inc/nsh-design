@@ -11,7 +11,7 @@ import {
   FieldSet as NativeFieldSet,
   Recipes,
 } from "nsh-design/native";
-import { renderContent } from "./utils.tsx";
+import { renderContent } from "./utils";
 
 /** shadcn/ui's FieldSet: a group of related fields, under a `FieldLegend`. */
 export function FieldSet(props: { testID?: string; class?: string; children?: JSX.Element }) {

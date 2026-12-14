@@ -1,7 +1,7 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Text, View, type JSX } from "nsh";
 import { Recipes } from "nsh-design/native";
-import { cn, renderContent } from "./utils.tsx";
+import { cn, renderContent } from "./utils";
 
 /** shadcn/ui's Empty: a centered state with media, a title, a description and the next action. */
 export function Empty(props: { testID?: string; class?: string; children?: JSX.Element }) {

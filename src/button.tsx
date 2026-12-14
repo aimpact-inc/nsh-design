@@ -1,11 +1,11 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { signal, type JSX, type ViewRef } from "nsh";
 import { Button as NativeButton, Recipes } from "nsh-design/native";
-import { controlDefaults } from "./controls.ts";
-import { floatingSurface, glassMaterial } from "./material.ts";
-import { refraction } from "./refraction.ts";
-import { colorClass, destructiveText } from "./tokens.ts";
-import { Foreground, renderContent, uiStrings } from "./utils.tsx";
+import { controlDefaults } from "./controls";
+import { floatingSurface, glassMaterial } from "./material";
+import { refraction } from "./refraction";
+import { colorClass, destructiveText } from "./tokens";
+import { Foreground, renderContent, uiStrings } from "./utils";
 
 /**
  * shadcn/ui's variants, plus `overlay` (kit extension): a transparent hit area over a picture (a pixel scene). It draws

@@ -1,5 +1,5 @@
 {
   "extends": "./.nsh/tsconfig.json",
-  "compilerOptions": { "allowImportingTsExtensions": true, "resolveJsonModule": true },
+  "compilerOptions": { "resolveJsonModule": true },
   "include": ["**/*.ts", "**/*.tsx"]
 }

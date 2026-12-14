@@ -5,7 +5,7 @@ import {
   type IconName,
 } from "nsh-design";
 import { Text } from "nsh-design/typography";
-import { Snippet } from "./Snippet.tsx";
+import { Snippet } from "./Snippet";
 
 function Example(props: { title: string; icon: IconName; code: string; children: JSX.Element }) {
   const show = signal(false);

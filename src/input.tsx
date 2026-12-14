@@ -1,5 +1,5 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { controlDefaults } from "./controls.ts";
+import { controlDefaults } from "./controls";
 import { type InputRef, type SubmitBehavior, type ViewRef } from "nsh";
 import { type InputProps as BaseInputProps } from "nsh/base";
 import { Input as NativeInput, Recipes } from "nsh-design/native";

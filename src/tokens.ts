@@ -1,5 +1,5 @@
 import { token } from "nsh";
-import { tokenDefaults } from "./generated/design.ts";
+import { tokenDefaults } from "./generated/design";
 
 // A consuming manifest determines keyof Tokens. A host can also load optional
 // names at runtime with setTheme. An absent token resolves to undefined.

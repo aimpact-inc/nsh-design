@@ -7,7 +7,7 @@ import {
   TabsList as NativeTabsList,
   TabsTrigger as NativeTabsTrigger,
 } from "nsh-design/native";
-import { Foreground, renderContent } from "./utils.tsx";
+import { Foreground, renderContent } from "./utils";
 
 /**
  * `default`: shadcn/ui's segmented list (a `muted` track, the chosen tab a raised `background` thumb sliding between

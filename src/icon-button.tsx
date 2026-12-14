@@ -1,6 +1,6 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
 import { IconButton as NativeIconButton } from "nsh-design/native";
-import type { IconName } from "./icon.tsx";
+import type { IconName } from "./icon";
 
 export interface IconButtonProps {
   icon: IconName;

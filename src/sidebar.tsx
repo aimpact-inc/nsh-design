@@ -1,10 +1,10 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Text, View, type JSX, type ViewRef } from "nsh";
 import { Recipes } from "nsh-design/native";
-import { Icon, type IconName } from "./icon.tsx";
-import { ScrollArea } from "./scroll-area.tsx";
-import { Separator } from "./separator.tsx";
-import { cn, Foreground, renderContent } from "./utils.tsx";
+import { Icon, type IconName } from "./icon";
+import { ScrollArea } from "./scroll-area";
+import { Separator } from "./separator";
+import { cn, Foreground, renderContent } from "./utils";
 
 /** shadcn/ui's Sidebar: the `sidebar` surface with its `sidebar-border` edge. Its width comes from its column. */
 export function Sidebar(props: { testID?: string; class?: string; children?: JSX.Element }) {
