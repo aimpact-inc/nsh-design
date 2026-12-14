@@ -26,4 +26,9 @@ nsh-core = "0.9"
 nsh-base = { version = "0.9", default-features = false }
 serde_json = "1"
 
+[dev-dependencies]
+nsh-core = { version = "0.9", features = ["declarations"] }
+nsh-engine = { version = "0.9", default-features = false }
+nsh-testing = { version = "0.9", default-features = false }
+
 [workspace]
