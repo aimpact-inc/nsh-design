@@ -1358,3 +1358,121 @@ fn font_aware_text_cjk_fallback_host_stacks_and_once_per_runtime_registration() 
         .wait_for("text:Loaded:Inter / JetBrains Mono RegCount:1")
         .unwrap();
 }
+
+#[component]
+fn ReactiveFitTextFixture() -> impl IntoElement {
+    let fit_start_off = signal(false);
+    let fit_start_on = signal(true);
+    let min_scale = signal(Some(0.25f32));
+
+    let _ = apply_design_theme(DesignStyle::Soft, std::iter::empty::<DesignTokens>());
+
+    view()
+        .app_class("flex-1 gap-4 bg-background p-4")
+        .child(
+            design_text()
+                .test_id("fit-start-off")
+                .app_class("w-[90px] h-[24px] text-[20px] leading-[24px] line-clamp-1")
+                .adjusts_font_size_to_fit(fit_start_off)
+                .minimum_font_scale(min_scale)
+                .child("Long overflow heading that shrinks to fit a tight box"),
+        )
+        .child(
+            design_text()
+                .test_id("fit-start-on")
+                .app_class("w-[90px] h-[24px] text-[20px] leading-[24px] line-clamp-1")
+                .adjusts_font_size_to_fit(fit_start_on)
+                .minimum_font_scale(Some(0.35f32))
+                .child("Another long overflow heading mounted with fitting on"),
+        )
+        .child(
+            view()
+                .app_class("flex-row gap-2")
+                .child(
+                    button()
+                        .test_id("toggle-start-off")
+                        .on_press(move |_: &()| fit_start_off.set(!fit_start_off.get_untracked()))
+                        .child("Toggle off"),
+                )
+                .child(
+                    button()
+                        .test_id("toggle-start-on")
+                        .on_press(move |_: &()| fit_start_on.set(!fit_start_on.get_untracked()))
+                        .child("Toggle on"),
+                )
+                .child(
+                    button()
+                        .test_id("raise-min-scale")
+                        .on_press(move |_: &()| min_scale.set(Some(0.75)))
+                        .child("Min 0.75"),
+                ),
+        )
+}
+
+#[test]
+fn typography_text_adjusts_font_size_to_fit_is_reactive_after_mount() {
+    let mut app = Headless::start(desktop_config::<ReactiveFitTextFixture>(false)).unwrap();
+    app.wait_for("id:fit-start-off").unwrap();
+
+    let off_sel = "text:Long overflow heading that shrinks to fit a tight box";
+    let on_sel = "text:Another long overflow heading mounted with fitting on";
+
+    // Mounted with adjusts_font_size_to_fit = false -> stays at full 20pt.
+    let initial_off = app.screen().span_style(off_sel).unwrap().font_size.0;
+    assert!(
+        (initial_off - 20.0).abs() < 0.05,
+        "expected unshrunk 20pt when adjusts_font_size_to_fit=false, got {initial_off}"
+    );
+
+    // Mounted with adjusts_font_size_to_fit = true -> shrunk below 20pt immediately.
+    let initial_on = app.screen().span_style(on_sel).unwrap().font_size.0;
+    assert!(
+        initial_on < 18.0,
+        "expected shrunk font size when adjusts_font_size_to_fit=true, got {initial_on}"
+    );
+
+    // Flip false -> true after mount without remounting -> shrinks below 15pt.
+    app.press("id:toggle-start-off").unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    let enabled_off = app.screen().span_style(off_sel).unwrap().font_size.0;
+    assert!(
+        enabled_off < 15.0,
+        "expected font size to shrink after enabling adjusts_font_size_to_fit, got {enabled_off}"
+    );
+
+    // Updating minimum_font_scale while enabled updates the rendered size reactively (0.75 * 20 = 15pt).
+    app.press("id:raise-min-scale").unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    let clamped_off = app.screen().span_style(off_sel).unwrap().font_size.0;
+    assert!(
+        (clamped_off - 15.0).abs() < 0.25,
+        "expected font size clamped near 15pt at minimum_font_scale=0.75, got {clamped_off}"
+    );
+
+    // Flip true -> false after mount -> restores full 20pt.
+    app.press("id:toggle-start-off").unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    let disabled_again = app.screen().span_style(off_sel).unwrap().font_size.0;
+    assert!(
+        (disabled_again - 20.0).abs() < 0.05,
+        "expected full 20pt after disabling adjusts_font_size_to_fit, got {disabled_again}"
+    );
+
+    // Also verify text mounted initially with true can toggle true -> false -> true.
+    app.press("id:toggle-start-on").unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    let restored_on = app.screen().span_style(on_sel).unwrap().font_size.0;
+    assert!(
+        (restored_on - 20.0).abs() < 0.05,
+        "expected full 20pt after disabling initially-enabled fitting, got {restored_on}"
+    );
+
+    app.press("id:toggle-start-on").unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    let reshrunk_on = app.screen().span_style(on_sel).unwrap().font_size.0;
+    assert!(
+        reshrunk_on < 18.0,
+        "expected shrunk font size after re-enabling fitting, got {reshrunk_on}"
+    );
+}
+

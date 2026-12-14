@@ -60,24 +60,38 @@ pub fn resolve_text_base_style(mono: bool) -> Style {
     Style::from_decls(decls)
 }
 
+fn effective_min_font_scale(adjusts: bool, min_scale: Option<f32>) -> f32 {
+    if !adjusts {
+        return 1.0;
+    }
+    match min_scale {
+        Some(scale) if scale.is_finite() => scale.clamp(0.0, 1.0),
+        _ => 0.0,
+    }
+}
+
 /// Font-aware `Text` component: distinguishes monospace (`mono = true`) from prose (`mono = false`),
 /// preserves CJK fallback stacks across live theme changes, lazily registers bundled WOFF2 faces
 /// once per runtime, and applies `FontSmoothing::Antialiased` + `tracking-body` for prose.
 #[component]
 pub fn Text(props: TextProps) -> impl IntoElement {
-    let el = nsh_core::prelude::text("")
+    nsh_core::prelude::text("")
         .allow_font_scaling(props.allow_font_scaling)
         .max_font_size_multiplier(move || props.max_font_size_multiplier.get().unwrap_or(0.0))
+        // `nsh_core::element::Text::shrink_to_fit` enables `AdjustsFontSizeToFit(true)` once and
+        // binds `MinimumFontScale` reactively. Returning `1.0` while `adjusts_font_size_to_fit` is
+        // `false` keeps text at full scale and toggles shrinking reactively without remounting or
+        // wrapping the `Tag::Text` root in a `Tag::View` region.
+        .shrink_to_fit(move || {
+            effective_min_font_scale(
+                props.adjusts_font_size_to_fit.get(),
+                props.minimum_font_scale.get(),
+            )
+        })
         .inline_style(move || {
             let base = resolve_text_base_style(props.mono.get());
             let user = Style::from(props.style.get());
             base.then(&user)
         })
-        .child(props.children);
-
-    if props.adjusts_font_size_to_fit.get_untracked() {
-        el.shrink_to_fit(move || props.minimum_font_scale.get().unwrap_or(0.0))
-    } else {
-        el
-    }
+        .child(props.children)
 }
