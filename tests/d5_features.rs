@@ -16,12 +16,14 @@ use nsh_core::prelude::*;
 use nsh_design::{
     AlertVariant, BadgeVariant, ButtonSize, ButtonVariant, CardSize, CardVariant, ControlDefaults,
     DesignStyle, DesignTokens, FONTS, ICON_CATALOG, InputSize, ProgressColor, ProgressSize,
-    ProgressTone, SwitchSize, active_color_hex, alert_style, apply_design_theme, badge_style,
-    button_style, cached_icon_count, cached_icon_src, card_style, checkbox_style, clamp_progress,
-    design_theme, ensure_fonts, font_by_family, font_by_id, font_registration_count, glass_tokens,
-    icon, icon_body, icon_names, icon_svg, icon_svg_current_color, input_style, load_fonts,
-    meter_style, progress_style, radio_group_style, radio_item_style, reset_control_defaults,
-    reset_theme, set_control_defaults, switch_style, text as design_text, theme_to_tokens,
+    ProgressTone, SheetSide, SwitchSize, TabsListVariant, active_color_hex, alert_style,
+    apply_design_theme, badge_style, button_style, cached_icon_count, cached_icon_src, card_style,
+    checkbox_style, clamp_progress, design_theme, dialog_style, ensure_fonts, font_by_family,
+    font_by_id, font_registration_count, glass_tokens, icon, icon_body, icon_names, icon_svg,
+    icon_svg_current_color, input_style, load_fonts, menu_style, meter_style, popover_style,
+    progress_style, radio_group_style, radio_item_style, reset_control_defaults, reset_theme,
+    select_style, set_control_defaults, sheet_style, switch_style, tab_style, tabs_style,
+    text as design_text, theme_to_tokens, toast_style,
 };
 use nsh_engine::EngineConfig;
 use nsh_testing::{Headless, windowed_root};
@@ -31,7 +33,7 @@ where
     C::Props: Default,
 {
     let mut config = EngineConfig::new(windowed_root::<C>());
-    config.viewport = size(px(960.0), px(900.0));
+    config.viewport = size(px(960.0), px(1600.0));
     config.environment.os = Os::MacOs;
     config
 }
@@ -368,6 +370,62 @@ fn GenUiContractFixture() -> impl IntoElement {
                             alert_style()
                                 .variant(AlertVariant::Warning)
                                 .apply(view().test_id("host-alert").child(text("Host callout"))),
+                        )
+                        .child(
+                            tabs_style().variant(TabsListVariant::Line).apply(
+                                nsh_base::tabs()
+                                    .test_id("host-d3-tabs")
+                                    .accessibility_label("Host tabs")
+                                    .child(
+                                        tab_style()
+                                            .variant(TabsListVariant::Line)
+                                            .selected(true)
+                                            .apply(
+                                                nsh_base::tab()
+                                                    .test_id("host-d3-tab-a")
+                                                    .child(text("Tab A")),
+                                            ),
+                                    ),
+                            ),
+                        )
+                        .child(
+                            select_style().apply(
+                                nsh_base::select()
+                                    .test_id("host-d3-select")
+                                    .accessibility_label("Host select")
+                                    .trigger(
+                                        select_style()
+                                            .apply_trigger(view().child(text("Host select"))),
+                                    ),
+                            ),
+                        )
+                        .child(
+                            dialog_style().apply(
+                                view().test_id("host-d4-dialog-panel").child(text("Dialog recipe")),
+                            ),
+                        )
+                        .child(
+                            sheet_style().side(SheetSide::Bottom).apply(
+                                view().test_id("host-d4-sheet-panel").child(text("Sheet recipe")),
+                            ),
+                        )
+                        .child(
+                            popover_style().apply(
+                                nsh_base::popover()
+                                    .test_id("host-d4-popover")
+                                    .trigger(view().child(text("Popover recipe")))
+                                    .child(text("Popover content")),
+                            ),
+                        )
+                        .child(
+                            view()
+                                .test_id("host-d4-menu-toast-recipes")
+                                .app_class(menu_style().popup_class())
+                                .child(
+                                    view()
+                                        .app_class(toast_style().box_class())
+                                        .child(text("Menu+Toast recipe")),
+                                ),
                         ),
                 ),
         )
@@ -375,7 +433,7 @@ fn GenUiContractFixture() -> impl IntoElement {
 
 #[test]
 fn pure_rust_theme_and_recipe_builders_work_under_every_feature_combo() {
-    // 1. Pure data theme composition works identically without fonts or icons.
+    // 1. Pure data theme composition and D3/D4 recipe builders work identically without fonts or icons.
     for style in DesignStyle::ALL {
         let narrative = DesignTokens::new()
             .with_light("ai-narrative", "#f3effa")
@@ -389,14 +447,27 @@ fn pure_rust_theme_and_recipe_builders_work_under_every_feature_combo() {
         // Default glass tokens never leak liquid/shader parameters.
         assert!(!glass_tokens().theme.contains_key("glass-depth"));
     }
+    assert!(menu_style().popup_class().contains("bg-popover"));
+    assert!(menu_style().item_class(true).contains("destructive"));
+    assert!(toast_style().box_class().contains("bg-popover"));
+    assert!(!dialog_style().panel_class().is_empty());
+    assert!(sheet_style().side(SheetSide::Bottom).panel_class().contains("border-t"));
+    assert!(popover_style().popup_class().contains("bg-popover"));
+    assert!(select_style().popup_class().contains("bg-popover"));
+    assert!(!tabs_style().list_class().is_empty());
+    assert!(!tab_style().box_class().is_empty());
 
-    // 2. Full host-owned `gen-ui` typed `.apply(...)` surface renders and interacts cleanly.
+    // 2. Full host-owned `gen-ui` typed `.apply(...)` surface (D1–D4) renders and interacts cleanly.
     let mut app = Headless::start(desktop_config::<GenUiContractFixture>()).unwrap();
     app.wait_for("id:gen-ui-contract-root").unwrap();
     app.wait_for("text:n=#f3effaff|fg=#3b2f63ff|r=#8c7ac2ff")
         .unwrap();
     assert!(app.shows("Verified"));
     assert!(app.shows("Host callout"));
+    assert!(app.shows("Tab A"));
+    assert!(app.shows("Dialog recipe"));
+    assert!(app.shows("Sheet recipe"));
+    assert!(app.shows("Menu+Toast recipe"));
     assert!(app.shows("state:cb=false|sw=true|r=a"));
 
     app.press("id:host-checkbox").unwrap();

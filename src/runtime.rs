@@ -522,4 +522,14 @@ impl DesignRuntime {
     pub fn icon_names() -> Vec<String> {
         icon_names().map(str::to_owned).collect()
     }
+
+    /// Returns how many times bundled WOFF2 font registration ran in the current runtime (`0` or `1`).
+    pub fn font_registration_count(_cx: &mut ModuleCx) -> u32 {
+        u32::try_from(font_registration_count()).unwrap_or(u32::MAX)
+    }
+
+    /// Returns the number of distinct Lucide SVG icons currently cached in the current runtime.
+    pub fn cached_icon_count(_cx: &mut ModuleCx) -> u32 {
+        u32::try_from(cached_icon_count()).unwrap_or(u32::MAX)
+    }
 }
