@@ -1,24 +1,17 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
-import { type InputRef, type ViewRef } from "nsh";
-import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
-import { cn, focusRing } from "./utils.tsx";
-import { motion } from "./motion.ts";
+import { type InputRef, type SubmitBehavior, type ViewRef } from "nsh";
+import { type InputProps as BaseInputProps } from "nsh/base";
+import { Input as NativeInput, Recipes } from "nsh-design/native";
 
 /** shadcn/ui's field frame: `border-input`, transparent (a white wash in dark), a light shadow, the focus ring. */
 export function fieldFrame(invalid: boolean | undefined): string {
-  return cn(
-    "rounded-md border bg-transparent shadow-xs dark:bg-input/30",
-    invalid ? "border-destructive ring-[3px] ring-destructive/20 dark:ring-destructive/40" : "border-input",
-    motion.color,
-    focusRing,
-    "disabled:opacity-50",
-  );
+  return Recipes.fieldFrame(Boolean(invalid));
 }
 
 /** The text of a field: its colors and the optional host field font. */
-export function fieldText(): string {
-  return cn("text-sm text-foreground placeholder:text-muted-foreground", controlDefaults().fieldFont);
+export function fieldText(mono?: boolean): string {
+  return Recipes.fieldText(Boolean(mono), controlDefaults().fieldFont ?? null);
 }
 
 /** What a phone's software keyboard shows and corrects, and what autofill offers (`autoCapitalize="none"` for an id). */
@@ -39,45 +32,59 @@ export interface InputProps extends KeyboardProps {
   disabled?: boolean;
   readonly?: boolean;
   autoFocus?: boolean;
+  selectTextOnFocus?: boolean;
   maxLength?: number;
+  submitBehavior?: SubmitBehavior;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   accessibilityDescribedBy?: ViewRef | null;
   testID?: string;
   /** Layout only. */
   class?: string;
   onChange?: (e: { value: string }) => void;
   onSubmit?: (e: { text: string }) => void;
+  onKeyPress?: (e: { key: string }) => void;
   onFocus?: () => void;
   onBlur?: () => void;
+  onSelectionChange?: (e: { start: number; end: number }) => void;
+  onCompositionChange?: (e: { composing: boolean; text: string }) => void;
 }
 
 /** shadcn/ui's Input on `nsh/base`'s `Input`. */
 export function Input(props: InputProps) {
   return (
-    <BaseInput
-      ref={props.ref}
+    <NativeInput
+      ref={props.ref as ((ref: ViewRef) => void) | ViewRef | undefined}
+      type={props.type}
+      size={props.size}
+      mono={props.mono}
       value={props.value}
       defaultValue={props.defaultValue}
       placeholder={props.placeholder}
-      masked={props.type === "password"}
-      readonly={Boolean(props.readonly || props.disabled)}
-      disabled={Boolean(props.disabled)}
+      invalid={props.invalid}
+      disabled={props.disabled}
+      readonly={props.readonly}
       autoFocus={props.autoFocus}
+      selectTextOnFocus={props.selectTextOnFocus}
       maxLength={props.maxLength}
       keyboardType={props.keyboardType}
       returnKeyType={props.returnKeyType}
       autoCapitalize={props.autoCapitalize}
       autoCorrect={props.autoCorrect}
       autoComplete={props.autoComplete}
+      submitBehavior={props.submitBehavior}
       accessibilityLabel={props.accessibilityLabel}
+      accessibilityHint={props.accessibilityHint}
       accessibilityDescribedBy={props.accessibilityDescribedBy}
-      accessibilityState={{ disabled: Boolean(props.disabled), invalid: Boolean(props.invalid) }}
       testID={props.testID}
+      class={props.class}
       onChange={props.onChange}
       onSubmit={props.onSubmit}
+      onKeyPress={props.onKeyPress}
       onFocus={props.onFocus}
       onBlur={props.onBlur}
-      class={cn(props.size === "sm" ? "h-8" : "h-9", "min-w-0 px-3", fieldFrame(props.invalid), fieldText(), props.mono && "font-mono", props.class)}
+      onSelectionChange={props.onSelectionChange}
+      onCompositionChange={props.onCompositionChange}
     />
   );
 }

@@ -80,6 +80,25 @@ describe("overlay accessibility and focus", () => {
     await app.press("role:menuitem[Zoom]");
     await app.waitFor("text:Chosen: zoom");
   });
+
+  test("rapid TSX overlay open/close cancellation never drops overlayOpen() while another overlay is open", async () => {
+    const app = await open("./overlays.fixture.tsx", OPEN);
+    expect(app.shows("text:OverlayOpen: false")).toBe(true);
+    await app.press("id:blip-overlay");
+    await app.wait(50);
+    expect(app.shows("text:OverlayOpen: false")).toBe(true);
+
+    await app.press("id:open-dialog");
+    await app.waitFor("id:demo-dialog");
+    expect(app.shows("text:OverlayOpen: true")).toBe(true);
+    await app.press("id:blip-in-dialog");
+    await app.wait(50);
+    expect(app.shows("text:OverlayOpen: true")).toBe(true);
+
+    await app.keyboard.press("escape");
+    await app.waitFor("id:demo-dialog", { state: "gone" });
+    await app.waitFor("text:OverlayOpen: false");
+  });
 });
 
 const PHONE = { width: 375, height: 812, safeArea: { top: 47, bottom: 34 } } as const;

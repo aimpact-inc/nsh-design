@@ -1,11 +1,19 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { Text, View } from "nsh";
+import { type ViewRef } from "nsh";
+import { Kbd as NativeKbd } from "nsh-design/native";
+
+export interface KbdProps {
+  children: string;
+  class?: string;
+  testID?: string;
+  ref?: ViewRef | ((node: ViewRef) => void);
+}
 
 /** shadcn/ui's Kbd: a key or shortcut (`⌘K`, `Ctrl+Shift+K`), in a muted keycap. */
-export function Kbd(props: { children: string; testID?: string }) {
+export function Kbd(props: KbdProps) {
   return (
-    <View testID={props.testID} class="h-5 min-w-5 shrink-0 flex-row items-center justify-center self-start rounded-sm bg-muted px-1">
-      <Text class="text-xs font-medium text-muted-foreground">{props.children}</Text>
-    </View>
+    <NativeKbd testID={props.testID} class={props.class} ref={props.ref}>
+      {props.children}
+    </NativeKbd>
   );
 }

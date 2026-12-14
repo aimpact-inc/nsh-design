@@ -1,11 +1,14 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { View, type JSX } from "nsh";
+import { type JSX, type ViewRef } from "nsh";
+import {
+  InputGroup as NativeInputGroup,
+  InputGroupAddon as NativeInputGroupAddon,
+  InputGroupInput as NativeInputGroupInput,
+  InputGroupTextarea as NativeInputGroupTextarea,
+} from "nsh-design/native";
 import { Button, type ButtonProps } from "./button.tsx";
-import { Input as BaseInput } from "nsh/base";
-import { fieldText, type InputProps } from "./input.tsx";
-import { TextareaBase, type TextareaProps } from "./textarea.tsx";
-import { cn, focusWithinRing } from "./utils.tsx";
-import { motion } from "./motion.ts";
+import { type InputProps } from "./input.tsx";
+import { type TextareaProps } from "./textarea.tsx";
 
 export interface InputGroupProps {
   invalid?: boolean;
@@ -22,25 +25,52 @@ export interface InputGroupProps {
  */
 export function InputGroup(props: InputGroupProps) {
   return (
-    <View
+    <NativeInputGroup
+      invalid={props.invalid}
+      disabled={props.disabled}
       testID={props.testID}
-      class={cn(
-        "min-w-0 rounded-md border bg-transparent shadow-xs dark:bg-input/30",
-        props.invalid ? "border-destructive ring-[3px] ring-destructive/20" : "border-input",
-        motion.color,
-        focusWithinRing,
-        props.disabled ? "opacity-50" : "",
-        props.class,
-      )}
+      class={props.class}
     >
       {props.children}
-    </View>
+    </NativeInputGroup>
   );
 }
 
 /** The group's borderless multi-line input (`InputGroupTextarea`), growing with its text up to a limit. */
 export function InputGroupTextarea(props: TextareaProps) {
-  return <TextareaBase {...props} frame="min-h-12 max-h-60 self-stretch bg-transparent px-3 pt-3 pb-1" />;
+  return (
+    <NativeInputGroupTextarea
+      ref={props.ref as ((ref: ViewRef) => void) | ViewRef | undefined}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      placeholder={props.placeholder}
+      invalid={props.invalid}
+      mono={props.mono}
+      disabled={props.disabled}
+      readonly={props.readonly}
+      autoFocus={props.autoFocus}
+      selectTextOnFocus={props.selectTextOnFocus}
+      maxLength={props.maxLength}
+      keyboardType={props.keyboardType}
+      returnKeyType={props.returnKeyType}
+      autoCapitalize={props.autoCapitalize}
+      autoCorrect={props.autoCorrect}
+      autoComplete={props.autoComplete}
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityHint={props.accessibilityHint}
+      accessibilityDescribedBy={props.accessibilityDescribedBy}
+      testID={props.testID}
+      submitBehavior={props.submitBehavior}
+      class={props.class}
+      onChange={props.onChange}
+      onSubmit={props.onSubmit}
+      onKeyPress={props.onKeyPress}
+      onFocus={props.onFocus}
+      onBlur={props.onBlur}
+      onSelectionChange={props.onSelectionChange}
+      onCompositionChange={props.onCompositionChange}
+    />
+  );
 }
 
 /**
@@ -49,29 +79,35 @@ export function InputGroupTextarea(props: TextareaProps) {
  */
 export function InputGroupInput(props: Omit<InputProps, "size" | "invalid" | "type">) {
   return (
-    <BaseInput
-      ref={props.ref}
+    <NativeInputGroupInput
+      ref={props.ref as ((ref: ViewRef) => void) | ViewRef | undefined}
+      mono={props.mono}
       value={props.value}
       defaultValue={props.defaultValue}
       placeholder={props.placeholder}
-      readonly={Boolean(props.readonly || props.disabled)}
-      disabled={Boolean(props.disabled)}
+      disabled={props.disabled}
+      readonly={props.readonly}
       autoFocus={props.autoFocus}
+      selectTextOnFocus={props.selectTextOnFocus}
       maxLength={props.maxLength}
       keyboardType={props.keyboardType}
       returnKeyType={props.returnKeyType}
       autoCapitalize={props.autoCapitalize}
       autoCorrect={props.autoCorrect}
       autoComplete={props.autoComplete}
+      submitBehavior={props.submitBehavior}
       accessibilityLabel={props.accessibilityLabel}
+      accessibilityHint={props.accessibilityHint}
       accessibilityDescribedBy={props.accessibilityDescribedBy}
-      accessibilityState={{ disabled: Boolean(props.disabled) }}
       testID={props.testID}
+      class={props.class}
       onChange={props.onChange}
       onSubmit={props.onSubmit}
+      onKeyPress={props.onKeyPress}
       onFocus={props.onFocus}
       onBlur={props.onBlur}
-      class={cn("flex-1 self-stretch min-w-0 bg-transparent px-2", fieldText(), props.class)}
+      onSelectionChange={props.onSelectionChange}
+      onCompositionChange={props.onCompositionChange}
     />
   );
 }
@@ -88,15 +124,9 @@ export interface InputGroupAddonProps {
 
 export function InputGroupAddon(props: InputGroupAddonProps) {
   return (
-    <View
-      class={cn(
-        "flex-row items-center gap-2",
-        props.align === "inline-end" ? "pr-2" : props.align === "inline-start" ? "pl-2.5" : "min-h-11 px-3 pb-2",
-        props.class,
-      )}
-    >
+    <NativeInputGroupAddon align={props.align} class={props.class}>
       {props.children}
-    </View>
+    </NativeInputGroupAddon>
   );
 }
 

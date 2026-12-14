@@ -1,23 +1,17 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { controlDefaults } from "./controls.ts";
-import { context, Text, View, type JSX } from "nsh";
-import { Radio as BaseRadio, RadioGroup as BaseRadioGroup } from "nsh/base";
-import { cn, focusRing } from "./utils.tsx";
-import { motion } from "./motion.ts";
-import { touchRow } from "./touch.ts";
-
-interface RadioGroupState {
-  value: () => string | null | undefined;
-  select: (value: string) => void;
-}
-
-const RadioGroupContext = context<RadioGroupState>({ value: () => undefined, select: () => {} });
+import { type JSX, type ViewRef } from "nsh";
+import {
+  RadioGroup as NativeRadioGroup,
+  RadioGroupItem as NativeRadioGroupItem,
+} from "nsh-design/native";
 
 export interface RadioGroupProps {
   value?: string | null;
+  defaultValue?: string | null;
   onValueChange?: (value: string) => void;
   /** What screen readers call the set, said as they enter it. */
   accessibilityLabel: string;
+  accessibilityDescribedBy?: ViewRef | null;
   /**
    * How the items run: `horizontal` lays them out in a wrapping row, and the arrow keys follow the axis (Left and Right
    * in a row, Up and Down in a column; screen readers hear it). Without one the items stack and both arrow pairs move.
@@ -25,6 +19,7 @@ export interface RadioGroupProps {
   axis?: "horizontal" | "vertical";
   testID?: string;
   class?: string;
+  ref?: ViewRef | ((node: ViewRef) => void);
   children?: JSX.Element;
 }
 
@@ -33,19 +28,36 @@ export interface RadioGroupProps {
  * keys moving between the enabled items.
  */
 export function RadioGroup(props: RadioGroupProps) {
-  return (
-    <RadioGroupContext.Provider
-      value={{ value: () => props.value, select: (value) => props.onValueChange?.(value) }}
-    >
-      <BaseRadioGroup
+  if ("value" in props) {
+    return (
+      <NativeRadioGroup
         testID={props.testID}
+        ref={props.ref}
+        value={props.value ?? null}
+        defaultValue={props.defaultValue ?? undefined}
         accessibilityLabel={props.accessibilityLabel}
+        accessibilityDescribedBy={props.accessibilityDescribedBy}
         axis={props.axis}
-        class={cn("gap-1", props.axis === "horizontal" && "flex-row flex-wrap", props.class)}
+        class={props.class}
+        onValueChange={(e) => props.onValueChange?.(e.value)}
       >
         {props.children}
-      </BaseRadioGroup>
-    </RadioGroupContext.Provider>
+      </NativeRadioGroup>
+    );
+  }
+  return (
+    <NativeRadioGroup
+      testID={props.testID}
+      ref={props.ref}
+      defaultValue={props.defaultValue ?? undefined}
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityDescribedBy={props.accessibilityDescribedBy}
+      axis={props.axis}
+      class={props.class}
+      onValueChange={(e) => props.onValueChange?.(e.value)}
+    >
+      {props.children}
+    </NativeRadioGroup>
   );
 }
 
@@ -56,6 +68,8 @@ export interface RadioGroupItemProps {
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  class?: string;
+  ref?: ViewRef | ((node: ViewRef) => void);
   /** A picture between the ring and the label (a service's mark). */
   leading?: JSX.Element;
   /** Trailing content read with the item (a status badge). */
@@ -64,38 +78,35 @@ export interface RadioGroupItemProps {
 
 /** One option: a 16 pt ring that fills with `primary` and a `primary-foreground` dot when checked, its label and an optional description, pressable whole. */
 export function RadioGroupItem(props: RadioGroupItemProps) {
-  const group = RadioGroupContext();
-  const solid = () => controlDefaults().radioIndicator !== "ring";
-  const checked = () => group.value() === props.value;
-  return (
-    <BaseRadio
-      testID={props.testID}
-      checked={checked()}
-      disabled={Boolean(props.disabled)}
-      accessibilityLabel={props.accessibilityLabel ?? props.label}
-      onChange={() => group.select(props.value)}
-      class={cn("flex-row items-center gap-3 rounded-md px-3 py-2 hover:bg-accent disabled:opacity-50", touchRow, motion.color, focusRing)}
-    >
-      <View
-        testID={props.testID ? `${props.testID}-disc` : undefined}
-        accessibilityElementsHidden
-        class={cn(
-          "size-4 shrink-0 items-center justify-center rounded-full border shadow-xs",
-          checked() ? (solid() ? "border-primary bg-primary dark:bg-primary" : "border-primary dark:bg-input/30") : "border-input dark:bg-input/30",
-        )}
+  if (!("leading" in props)) {
+    return (
+      <NativeRadioGroupItem
+        itemTestId={props.testID}
+        ref={props.ref}
+        class={props.class}
+        value={props.value}
+        label={props.label}
+        description={props.description}
+        disabled={Boolean(props.disabled)}
+        accessibilityLabel={props.accessibilityLabel}
       >
-        <If when={checked()}>
-          <View testID={props.testID ? `${props.testID}-dot` : undefined} class={solid() ? "size-1.5 rounded-full bg-primary-foreground" : "size-2 rounded-full bg-primary"} />
-        </If>
-      </View>
-      {props.leading}
-      <View class="min-w-0 flex-1 gap-1">
-        <Text class="text-sm font-medium leading-snug text-foreground">{props.label}</Text>
-        <If when={Boolean(props.description)}>
-          <Text class="text-sm text-muted-foreground">{props.description}</Text>
-        </If>
-      </View>
+        {props.children}
+      </NativeRadioGroupItem>
+    );
+  }
+  return (
+    <NativeRadioGroupItem
+      itemTestId={props.testID}
+      ref={props.ref}
+      class={props.class}
+      value={props.value}
+      label={props.label}
+      description={props.description}
+      disabled={Boolean(props.disabled)}
+      accessibilityLabel={props.accessibilityLabel}
+      leading={props.leading}
+    >
       {props.children}
-    </BaseRadio>
+    </NativeRadioGroupItem>
   );
 }

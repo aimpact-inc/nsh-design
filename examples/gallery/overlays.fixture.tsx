@@ -17,6 +17,8 @@ import {
   SheetHeader,
   SheetTitle,
   Toaster,
+  overlayOpen,
+  trackOverlay,
   type SheetProps,
 } from "nsh-design";
 
@@ -27,70 +29,93 @@ import {
  */
 const dialogOpen = signal(false);
 const sheetOpen = signal(false);
+const transientOpen = signal(false);
 const sheetSide = signal<NonNullable<SheetProps["side"]>>("right");
 const toasted = signal(false);
 const choice = signal<string | null>("a");
 const chosen = signal("");
 
-mount(() => (
-  <View testID="overlays-root" class="flex-1 gap-3 bg-background p-6">
-    <Button testID="open-dialog" onPress={() => dialogOpen.set(true)}>Open dialog</Button>
-    <Button testID="open-sheet" onPress={() => sheetOpen.set(true)}>Open sheet</Button>
-    <Button testID="open-bottom-sheet" onPress={() => { sheetSide.set("bottom"); sheetOpen.set(true); }}>Open bottom sheet</Button>
-    <Button testID="open-toast" onPress={() => toasted.set(true)}>Show toast</Button>
-    <Checkbox testID="demo-check" label="Remember" />
-    <RadioGroup accessibilityLabel="Plan" value="free">
-      <RadioGroupItem testID="demo-radio" value="free" label="Free" />
-    </RadioGroup>
-    <Select
-      testID="demo-select"
-      accessibilityLabel="Fruit"
-      items={[
-        { value: "a", title: "Apple" },
-        { value: "b", title: "Banana" },
-      ]}
-      value={choice()}
-      onValueChange={(next) => choice.set(next)}
-    />
-    <Select
-      testID="free-select"
-      accessibilityLabel="Color"
-      items={[
-        { value: "r", title: "Red" },
-        { value: "g", title: "Green" },
-      ]}
-      defaultValue="r"
-    />
-    <DropdownMenu
-      testID="demo-menu"
-      trigger={<Button testID="open-menu" accessibilityLabel="Menu">Menu</Button>}
-    >
-      <DropdownMenuSub testID="demo-sub-file" label="File">
-        <DropdownMenuItem testID="demo-new" onSelect={() => chosen.set("new")}>New</DropdownMenuItem>
-      </DropdownMenuSub>
-      <DropdownMenuItem testID="demo-rename" onSelect={() => dialogOpen.set(true)}>Rename…</DropdownMenuItem>
-      <DropdownMenuSub testID="demo-sub-view" label="View">
-        <DropdownMenuItem testID="demo-zoom" onSelect={() => chosen.set("zoom")}>Zoom</DropdownMenuItem>
-      </DropdownMenuSub>
-    </DropdownMenu>
-    <Text testID="chosen" class="text-sm text-foreground">{`Chosen: ${chosen()}`}</Text>
+mount(() => {
+  trackOverlay(() => transientOpen());
+  return (
+    <View testID="overlays-root" class="flex-1 gap-3 bg-background p-6">
+      <Button testID="open-dialog" onPress={() => dialogOpen.set(true)}>Open dialog</Button>
+      <Button testID="open-sheet" onPress={() => sheetOpen.set(true)}>Open sheet</Button>
+      <Button testID="open-bottom-sheet" onPress={() => { sheetSide.set("bottom"); sheetOpen.set(true); }}>Open bottom sheet</Button>
+      <Button testID="open-toast" onPress={() => toasted.set(true)}>Show toast</Button>
+      <Button
+        testID="blip-overlay"
+        onPress={() => {
+          transientOpen.set(true);
+          transientOpen.set(false);
+        }}
+      >
+        Blip overlay
+      </Button>
+      <Text testID="overlay-status" class="text-sm text-foreground">{`OverlayOpen: ${overlayOpen()}`}</Text>
+      <Checkbox testID="demo-check" label="Remember" />
+      <RadioGroup accessibilityLabel="Plan" value="free">
+        <RadioGroupItem testID="demo-radio" value="free" label="Free" />
+      </RadioGroup>
+      <Select
+        testID="demo-select"
+        accessibilityLabel="Fruit"
+        items={[
+          { value: "a", title: "Apple" },
+          { value: "b", title: "Banana" },
+        ]}
+        value={choice()}
+        onValueChange={(next) => choice.set(next)}
+      />
+      <Select
+        testID="free-select"
+        accessibilityLabel="Color"
+        items={[
+          { value: "r", title: "Red" },
+          { value: "g", title: "Green" },
+        ]}
+        defaultValue="r"
+      />
+      <DropdownMenu
+        testID="demo-menu"
+        trigger={<Button testID="open-menu" accessibilityLabel="Menu">Menu</Button>}
+      >
+        <DropdownMenuSub testID="demo-sub-file" label="File">
+          <DropdownMenuItem testID="demo-new" onSelect={() => chosen.set("new")}>New</DropdownMenuItem>
+        </DropdownMenuSub>
+        <DropdownMenuItem testID="demo-rename" onSelect={() => dialogOpen.set(true)}>Rename…</DropdownMenuItem>
+        <DropdownMenuSub testID="demo-sub-view" label="View">
+          <DropdownMenuItem testID="demo-zoom" onSelect={() => chosen.set("zoom")}>Zoom</DropdownMenuItem>
+        </DropdownMenuSub>
+      </DropdownMenu>
+      <Text testID="chosen" class="text-sm text-foreground">{`Chosen: ${chosen()}`}</Text>
 
-    <Dialog testID="demo-dialog" open={dialogOpen()} onOpenChange={(open) => dialogOpen.set(open)}>
-      <DialogHeader>
-        <DialogTitle>Rename</DialogTitle>
-        <DialogDescription>Give it a new name.</DialogDescription>
-      </DialogHeader>
-    </Dialog>
-    <Sheet testID="demo-sheet" side={sheetSide()} open={sheetOpen()} accessibilityLabel="Details" onOpenChange={(open) => sheetOpen.set(open)}>
-      <SheetHeader>
-        <SheetTitle>Details</SheetTitle>
-      </SheetHeader>
-      <Text testID="sheet-body">Body</Text>
-    </Sheet>
-    <Toaster
-      toasts={toasted() ? [{ id: "t", type: "success", title: "Saved" }] : []}
-      onDismiss={() => toasted.set(false)}
-      onClearAll={() => toasted.set(false)}
-    />
-  </View>
-));
+      <Dialog testID="demo-dialog" open={dialogOpen()} onOpenChange={(open) => dialogOpen.set(open)}>
+        <DialogHeader>
+          <DialogTitle>Rename</DialogTitle>
+          <DialogDescription>Give it a new name.</DialogDescription>
+        </DialogHeader>
+        <Button
+          testID="blip-in-dialog"
+          onPress={() => {
+            transientOpen.set(true);
+            transientOpen.set(false);
+          }}
+        >
+          Blip inside dialog
+        </Button>
+      </Dialog>
+      <Sheet testID="demo-sheet" side={sheetSide()} open={sheetOpen()} accessibilityLabel="Details" onOpenChange={(open) => sheetOpen.set(open)}>
+        <SheetHeader>
+          <SheetTitle>Details</SheetTitle>
+        </SheetHeader>
+        <Text testID="sheet-body">Body</Text>
+      </Sheet>
+      <Toaster
+        toasts={toasted() ? [{ id: "t", type: "success", title: "Saved" }] : []}
+        onDismiss={() => toasted.set(false)}
+        onClearAll={() => toasted.set(false)}
+      />
+    </View>
+  );
+});

@@ -1,35 +1,19 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { statusText } from "./controls.ts";
-import { context, Text, View, type JSX } from "nsh";
-import { Icon, type IconName } from "./icon.tsx";
-import { cn, renderContent } from "./utils.tsx";
+import { context, type JSX, type ViewRef } from "nsh";
+import {
+  Alert as NativeAlert,
+  AlertDescription as NativeAlertDescription,
+  AlertTitle as NativeAlertTitle,
+  Recipes,
+} from "nsh-design/native";
+import { controlDefaults } from "./controls.ts";
+import { type IconName } from "./icon.tsx";
+import { renderContent } from "./utils.tsx";
 
 /** shadcn/ui's `default` and `destructive`, plus the kit's `success` and `warning` status tones. */
 export type AlertVariant = "default" | "destructive" | "success" | "warning";
 
-const VARIANT_ICON: Readonly<Record<AlertVariant, IconName>> = {
-  default: "info",
-  destructive: "circle-alert",
-  success: "circle-check",
-  warning: "triangle-alert",
-};
-
-const VARIANT_COLOR: Readonly<Record<AlertVariant, string>> = {
-  default: "text-card-foreground",
-  get destructive() { return statusText().danger; },
-  get success() { return statusText().success; },
-  get warning() { return statusText().warning; },
-};
-
-/** Destructive descriptions follow the alert ink. Other descriptions stay muted. */
-const DESCRIPTION_COLOR: Readonly<Record<AlertVariant, string>> = {
-  default: "text-muted-foreground",
-  get destructive() { return statusText().dangerMuted; },
-  success: "text-muted-foreground",
-  warning: "text-muted-foreground",
-};
-
-const AlertVariantContext = context<() => AlertVariant>(() => "default");
+const AlertVariantContext = /* @__PURE__ */ context<() => AlertVariant>(() => "default");
 
 export interface AlertProps {
   variant?: AlertVariant;
@@ -39,6 +23,7 @@ export interface AlertProps {
   live?: boolean;
   testID?: string;
   class?: string;
+  ref?: ViewRef | ((node: ViewRef) => void);
   /** An `AlertTitle` and an `AlertDescription`. */
   children?: JSX.Element;
 }
@@ -47,26 +32,34 @@ export interface AlertProps {
 export function Alert(props: AlertProps) {
   const variant = () => props.variant ?? "default";
   return (
-    <View
-      testID={props.testID}
-      role={props.live ? "alert" : undefined}
-      class={cn("flex-row items-start gap-3 rounded-lg border border-border bg-card px-4 py-3", props.class)}
-    >
-      <Icon name={props.icon ?? VARIANT_ICON[variant()]} class={cn("mt-0.5", VARIANT_COLOR[variant()])} />
-      <AlertVariantContext.Provider value={variant}>
-        <View class="min-w-0 flex-1 gap-0.5">{props.children}</View>
-      </AlertVariantContext.Provider>
-    </View>
+    <AlertVariantContext.Provider value={variant}>
+      <NativeAlert
+        variant={variant()}
+        icon={props.icon}
+        live={props.live}
+        testID={props.testID}
+        class={props.class}
+        ref={props.ref}
+      >
+        {props.children}
+      </NativeAlert>
+    </AlertVariantContext.Provider>
   );
 }
 
 /** The title, in the alert's tone (`text-card-foreground` for `default`). */
 export function AlertTitle(props: { children: string }) {
   const variant = AlertVariantContext();
-  return <Text class={cn("text-sm font-medium", VARIANT_COLOR[variant()])}>{props.children}</Text>;
+  return <NativeAlertTitle variant={variant()}>{props.children}</NativeAlertTitle>;
 }
 
 export function AlertDescription(props: { children?: JSX.Element }) {
   const variant = AlertVariantContext();
-  return <View class="gap-1">{() => renderContent(props.children, cn("text-sm", DESCRIPTION_COLOR[variant()]))}</View>;
+  const descriptionClass = () =>
+    Recipes.alertDescriptionClasses(variant(), controlDefaults().statusColors ?? null);
+  return (
+    <NativeAlertDescription variant={variant()}>
+      {() => renderContent(props.children, descriptionClass())}
+    </NativeAlertDescription>
+  );
 }

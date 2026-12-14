@@ -1,7 +1,5 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { statusText } from "./controls.ts";
-import { Text, View } from "nsh";
-import { cn } from "./utils.tsx";
+import { Label as NativeLabel } from "nsh-design/native";
 
 export interface LabelProps {
   /** Marks a required field with a `*` after the text. */
@@ -14,11 +12,8 @@ export interface LabelProps {
 /** shadcn/ui's Label: `text-sm font-medium`, beside or above its control. */
 export function Label(props: LabelProps) {
   return (
-    <View class={cn("flex-row items-center gap-1", props.disabled ? "opacity-50" : "", props.class)}>
-      <Text class="text-sm font-medium leading-snug text-foreground">{props.children}</Text>
-      <If when={props.required}>
-        <Text accessibilityElementsHidden class={cn("text-sm font-medium leading-snug", statusText().danger)}>*</Text>
-      </If>
-    </View>
+    <NativeLabel required={props.required} disabled={props.disabled} class={props.class}>
+      {props.children}
+    </NativeLabel>
   );
 }

@@ -1,8 +1,7 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { type InputRef, type SubmitBehavior, type ViewRef } from "nsh";
-import { Input as BaseInput } from "nsh/base";
-import { fieldFrame, fieldText, type KeyboardProps } from "./input.tsx";
-import { cn } from "./utils.tsx";
+import { Textarea as NativeTextarea, TextareaBase as NativeTextareaBase } from "nsh-design/native";
+import { type KeyboardProps } from "./input.tsx";
 
 export interface TextareaProps extends KeyboardProps {
   ref?: InputRef | ((ref: InputRef) => void);
@@ -15,6 +14,7 @@ export interface TextareaProps extends KeyboardProps {
   disabled?: boolean;
   readonly?: boolean;
   autoFocus?: boolean;
+  selectTextOnFocus?: boolean;
   maxLength?: number;
   accessibilityLabel?: string;
   /** What a screen reader adds after the label (the keys a completion list under way takes). */
@@ -31,20 +31,25 @@ export interface TextareaProps extends KeyboardProps {
   onKeyPress?: (e: { key: string }) => void;
   onFocus?: () => void;
   onBlur?: () => void;
+  onSelectionChange?: (e: { start: number; end: number }) => void;
+  onCompositionChange?: (e: { composing: boolean; text: string }) => void;
 }
 
 /** The native multi-line input with the props every textarea shares; `frame` is its look. */
 export function TextareaBase(props: TextareaProps & { frame: string }) {
   return (
-    <BaseInput
-      ref={props.ref}
-      multiline
+    <NativeTextareaBase
+      ref={props.ref as ((ref: ViewRef) => void) | ViewRef | undefined}
+      frame={props.frame}
       value={props.value}
       defaultValue={props.defaultValue}
       placeholder={props.placeholder}
-      readonly={Boolean(props.readonly || props.disabled)}
-      disabled={Boolean(props.disabled)}
+      invalid={props.invalid}
+      mono={props.mono}
+      disabled={props.disabled}
+      readonly={props.readonly}
       autoFocus={props.autoFocus}
+      selectTextOnFocus={props.selectTextOnFocus}
       maxLength={props.maxLength}
       keyboardType={props.keyboardType}
       returnKeyType={props.returnKeyType}
@@ -54,20 +59,53 @@ export function TextareaBase(props: TextareaProps & { frame: string }) {
       accessibilityLabel={props.accessibilityLabel}
       accessibilityHint={props.accessibilityHint}
       accessibilityDescribedBy={props.accessibilityDescribedBy}
-      accessibilityState={{ disabled: Boolean(props.disabled), invalid: Boolean(props.invalid) }}
       testID={props.testID}
       submitBehavior={props.submitBehavior}
+      class={props.class}
       onChange={props.onChange}
       onSubmit={props.onSubmit}
       onKeyPress={props.onKeyPress}
       onFocus={props.onFocus}
       onBlur={props.onBlur}
-      class={cn(props.frame, fieldText(), props.mono && "font-mono", props.class)}
+      onSelectionChange={props.onSelectionChange}
+      onCompositionChange={props.onCompositionChange}
     />
   );
 }
 
 /** shadcn/ui's Textarea on `nsh/base`'s multi-line `Input`. */
 export function Textarea(props: TextareaProps) {
-  return <TextareaBase {...props} frame={cn("min-h-16 px-3 py-2", fieldFrame(props.invalid))} />;
+  return (
+    <NativeTextarea
+      ref={props.ref as ((ref: ViewRef) => void) | ViewRef | undefined}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      placeholder={props.placeholder}
+      invalid={props.invalid}
+      mono={props.mono}
+      disabled={props.disabled}
+      readonly={props.readonly}
+      autoFocus={props.autoFocus}
+      selectTextOnFocus={props.selectTextOnFocus}
+      maxLength={props.maxLength}
+      keyboardType={props.keyboardType}
+      returnKeyType={props.returnKeyType}
+      autoCapitalize={props.autoCapitalize}
+      autoCorrect={props.autoCorrect}
+      autoComplete={props.autoComplete}
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityHint={props.accessibilityHint}
+      accessibilityDescribedBy={props.accessibilityDescribedBy}
+      testID={props.testID}
+      submitBehavior={props.submitBehavior}
+      class={props.class}
+      onChange={props.onChange}
+      onSubmit={props.onSubmit}
+      onKeyPress={props.onKeyPress}
+      onFocus={props.onFocus}
+      onBlur={props.onBlur}
+      onSelectionChange={props.onSelectionChange}
+      onCompositionChange={props.onCompositionChange}
+    />
+  );
 }
