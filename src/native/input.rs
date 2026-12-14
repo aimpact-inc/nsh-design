@@ -188,6 +188,47 @@ pub(crate) fn bind_reactive_selected_range(
     })
 }
 
+/// Binds the text of a field whose `value` and `default_value` can each arrive after mount.
+///
+/// `nsh_base::Input::value` takes a `String`, not an `Option`, and NSH sends it only when it
+/// differs from the last one bound. The field therefore keeps its own text while `value` is
+/// `None`, so a later `Some("")` still differs from what the user typed and clears it.
+pub(crate) fn bind_text(
+    el: nsh_base::Input,
+    value: Prop<Option<SharedString>>,
+    default_value: Prop<Option<SharedString>>,
+) -> nsh_base::Input {
+    let initial = value
+        .get_untracked()
+        .is_none()
+        .then(|| default_value.get_untracked());
+    // As in NSH, the first default applies until a value or a default has been set.
+    let unset = Cell::new(initial == Some(None));
+    let own_text = signal(initial.flatten().unwrap_or_default());
+    effect(move || {
+        if value.get().is_some() {
+            unset.set(false);
+            own_text.set(SharedString::default());
+        } else if let Some(text) = default_value.get()
+            && unset.replace(false)
+        {
+            own_text.set(text);
+        }
+    });
+    el.value(move || {
+        value
+            .get()
+            .unwrap_or_else(|| own_text.get())
+            .as_str()
+            .to_owned()
+    })
+    .on_change(move |text: &str| {
+        if value.get_untracked().is_none() {
+            own_text.set(SharedString::from(text.to_owned()));
+        }
+    })
+}
+
 /// Attaches the standard single-delivery event forwarders to an `nsh_base::Input`.
 pub(crate) fn wire_input_events(
     el: nsh_base::Input,
@@ -281,23 +322,7 @@ pub struct InputProps {
 /// `accessibilityDescribedBy` wiring.
 #[component]
 pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
-    let controlled = props.value.get_untracked().is_some();
-
     let el = nsh_base::input()
-        .when(controlled, |el| {
-            el.value(move || {
-                props
-                    .value
-                    .get()
-                    .map(|s| s.as_str().to_owned())
-                    .unwrap_or_default()
-            })
-        })
-        .when(!controlled, |el| {
-            el.when_some(props.default_value.get_untracked(), |el, v| {
-                el.default_value(v.as_str().to_owned())
-            })
-        })
         .placeholder(move || {
             props
                 .placeholder
@@ -337,6 +362,7 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
             ])))
         });
 
+    let el = bind_text(el, props.value, props.default_value);
     let el = bind_reactive_selected_range(el, props.selected_range);
     wire_input_events(el, cx)
 }
@@ -393,23 +419,7 @@ pub struct InputGroupInputProps {
 /// inline addons (such as a search icon or shortcut keycap).
 #[component]
 pub fn InputGroupInput(props: InputGroupInputProps, cx: Scope<InputEvent>) -> impl IntoElement {
-    let controlled = props.value.get_untracked().is_some();
-
     let el = nsh_base::input()
-        .when(controlled, |el| {
-            el.value(move || {
-                props
-                    .value
-                    .get()
-                    .map(|s| s.as_str().to_owned())
-                    .unwrap_or_default()
-            })
-        })
-        .when(!controlled, |el| {
-            el.when_some(props.default_value.get_untracked(), |el, v| {
-                el.default_value(v.as_str().to_owned())
-            })
-        })
         .placeholder(move || {
             props
                 .placeholder
@@ -447,6 +457,7 @@ pub fn InputGroupInput(props: InputGroupInputProps, cx: Scope<InputEvent>) -> im
             ])))
         });
 
+    let el = bind_text(el, props.value, props.default_value);
     let el = bind_reactive_selected_range(el, props.selected_range);
     wire_input_events(el, cx)
 }
@@ -530,23 +541,7 @@ pub struct TypographyInputProps {
 /// frame or padding classes so callers own all visual styling.
 #[component]
 pub fn TypographyInput(props: TypographyInputProps, cx: Scope<InputEvent>) -> impl IntoElement {
-    let controlled = props.value.get_untracked().is_some();
-
     let el = nsh_base::input()
-        .when(controlled, |el| {
-            el.value(move || {
-                props
-                    .value
-                    .get()
-                    .map(|s| s.as_str().to_owned())
-                    .unwrap_or_default()
-            })
-        })
-        .when(!controlled, |el| {
-            el.when_some(props.default_value.get_untracked(), |el, v| {
-                el.default_value(v.as_str().to_owned())
-            })
-        })
         .placeholder(move || {
             props
                 .placeholder
@@ -592,6 +587,7 @@ pub fn TypographyInput(props: TypographyInputProps, cx: Scope<InputEvent>) -> im
             merge_text_base_with_user(props.mono.get(), Style::from(props.style.get()))
         });
 
+    let el = bind_text(el, props.value, props.default_value);
     let el = bind_reactive_selected_range(el, props.selected_range);
     wire_input_events(el, cx)
 }
