@@ -329,4 +329,4 @@ Because D3 and D4 share `overlay.rs` and `popup.rs` (already landed in Wave 3B) 
 ### File-Conflict & Branching Guardrails
 - Keep `workspace: "share"` (or separate branches merged cleanly by the integrator) for parallel authors so Cargo builds never race on a single `target/` or working tree.
 - Every worker keeps `#[native_module("nsh-design/native")]` registrations flat in the integrator step (preserving Web per-component splitting) and deletes superseded TS implementations in the same cutover PR.
-- Keep `nsh-base = { version = "0.9", default-features = false }` strictly enforced across every wave (`cargo tree -e features` verified by `@verifier`).
+- Keep `nsh-base = { version = "0.9", default-features = false }` strictly enforced across every wave (verified with `cargo tree -e features`).

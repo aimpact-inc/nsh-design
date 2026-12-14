@@ -1475,3 +1475,170 @@ fn typography_text_adjusts_font_size_to_fit_is_reactive_after_mount() {
         "expected shrunk font size after re-enabling fitting, got {reshrunk_on}"
     );
 }
+
+// ---------------------------------------------------------------------------
+// 8. gen-ui custom token preservation (ai-narrative*), reset_theme no-op, & strict validation
+// ---------------------------------------------------------------------------
+
+#[component]
+fn NarrativeTokensFixture() -> impl IntoElement {
+    // Simulate host manifest tokens installed before any apply_theme() call (like gen-ui's nsh.json).
+    let host_manifest = design_theme(
+        DesignStyle::Soft,
+        [DesignTokens::new()
+            .with_light("ai-narrative", "#f3effa")
+            .with_light("ai-narrative-foreground", "#3b2f63")
+            .with_light("ai-narrative-rule", "#8c7ac2")
+            .with_dark("ai-narrative", "#26213a")
+            .with_dark("ai-narrative-foreground", "#d9d0f5")
+            .with_dark("ai-narrative-rule", "#7a68b8")],
+    );
+    set_tokens(theme_to_tokens(&host_manifest).unwrap());
+
+    let effect_runs = signal(0u32);
+    let trigger_effect = signal(false);
+    let invalid_err = signal(String::new());
+
+    // Calling apply_theme() inside an effect must NOT self-trigger via tracked tokens() capture.
+    effect(move || {
+        if trigger_effect.get() {
+            let override_theme = design_theme(
+                DesignStyle::Blueprint,
+                [DesignTokens::new()
+                    .with_light("ai-narrative", "#eef4ff")
+                    .with_light("ai-narrative-foreground", "#1d3557")
+                    .with_light("ai-narrative-rule", "#457b9d")
+                    .with_dark("ai-narrative", "#14213d")
+                    .with_dark("ai-narrative-foreground", "#dbeafe")
+                    .with_dark("ai-narrative-rule", "#60a5fa")],
+            );
+            apply_theme(&override_theme).unwrap();
+            effect_runs.update(|n| *n += 1);
+        }
+    });
+
+    let color_summary = move || {
+        let t = nsh_base::theme();
+        let fmt = |name: &str| {
+            t.color(name)
+                .map(|c| {
+                    format!(
+                        "{}/{}",
+                        hex_u32(nsh_core::Color::from(c.light).0),
+                        hex_u32(nsh_core::Color::from(c.dark).0)
+                    )
+                })
+                .unwrap_or_else(|| "missing".to_owned())
+        };
+        format!(
+            "bg={} fg={} rule={} runs={}",
+            fmt("ai-narrative"),
+            fmt("ai-narrative-foreground"),
+            fmt("ai-narrative-rule"),
+            effect_runs.get(),
+        )
+    };
+
+    view()
+        .app_class("flex-1 gap-3 bg-background p-4")
+        .child(
+            view()
+                .app_class("flex-row gap-2")
+                .child(
+                    button()
+                        .test_id("reset-before-apply")
+                        .on_press(|_: &()| reset_theme())
+                        .child("Reset early"),
+                )
+                .child(
+                    button()
+                        .test_id("apply-via-effect")
+                        .on_press(move |_: &()| trigger_effect.set(true))
+                        .child("Apply override"),
+                )
+                .child(
+                    button()
+                        .test_id("apply-invalid")
+                        .on_press(move |_: &()| {
+                            let bad = design_theme(
+                                DesignStyle::Soft,
+                                [DesignTokens::new().with_light("primary", "#nothex")],
+                            );
+                            let res = apply_theme(&bad);
+                            invalid_err.set(res.err().unwrap_or_else(|| "ok".to_owned()));
+                        })
+                        .child("Apply invalid"),
+                )
+                .child(
+                    button()
+                        .test_id("reset-after-apply")
+                        .on_press(|_: &()| reset_theme())
+                        .child("Reset late"),
+                ),
+        )
+        .child(text(color_summary))
+        .child(text(move || format!("err={}", invalid_err.get())))
+}
+
+#[test]
+fn ai_narrative_tokens_survive_apply_and_reset_and_invalid_tokens_are_rejected() {
+    // Pure theme_to_tokens unit check: unreadable color/var values must return Err (from_json_lenient parity).
+    let bad_theme = design_theme(
+        DesignStyle::Soft,
+        [DesignTokens::new().with_light("ai-narrative", "#zzzzzz")],
+    );
+    let err = theme_to_tokens(&bad_theme).expect_err("unreadable token value must fail strictly");
+    assert!(
+        err.contains("ai-narrative"),
+        "expected error to mention ignored token key, got: {err}"
+    );
+
+    let mut app = Headless::start(desktop_config::<NarrativeTokensFixture>(false)).unwrap();
+    let manifest_line = "bg=#f3effaff/#26213aff fg=#3b2f63ff/#d9d0f5ff rule=#8c7ac2ff/#7a68b8ff";
+    let override_line = "bg=#eef4ffff/#14213dff fg=#1d3557ff/#dbeafeff rule=#457b9dff/#60a5faff";
+
+    app.wait_for(&format!("text:{manifest_line} runs=0"))
+        .unwrap();
+
+    // 1. reset_theme() BEFORE any apply_theme() must be a no-op and preserve host manifest tokens.
+    app.press("id:reset-before-apply").unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    assert!(
+        app.shows(&format!("{manifest_line} runs=0")),
+        "reset_theme() before apply_theme() must not clobber host ai-narrative* tokens"
+    );
+
+    // 2. apply_theme() inside an effect updates ai-narrative* end-to-end and runs exactly once.
+    app.press("id:apply-via-effect").unwrap();
+    app.wait_for(&format!("text:{override_line} runs=1"))
+        .unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    assert!(
+        app.shows(&format!("{override_line} runs=1")),
+        "apply_theme() inside effect must not loop on manifest token capture"
+    );
+
+    // 3. Invalid token values fail apply_theme() and leave active tokens untouched.
+    app.press("id:apply-invalid").unwrap();
+    app.wait(Duration::from_millis(50)).unwrap();
+    assert!(
+        app.shows(&format!("{override_line} runs=1")),
+        "failed apply_theme() must leave active tokens intact"
+    );
+    assert!(
+        !app.shows("err=ok"),
+        "invalid token value must be rejected by apply_theme()"
+    );
+    let err_texts = app.screen().texts();
+    assert!(
+        err_texts
+            .iter()
+            .any(|t| t.starts_with("err=") && t.contains("primary")),
+        "expected invalid token error referencing `primary`, got texts: {err_texts:?}"
+    );
+
+    // 4. reset_theme() AFTER apply_theme() restores the original host manifest ai-narrative* tokens.
+    app.press("id:reset-after-apply").unwrap();
+    app.wait_for(&format!("text:{manifest_line} runs=1"))
+        .unwrap();
+}

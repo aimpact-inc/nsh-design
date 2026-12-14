@@ -1,7 +1,8 @@
 import { mount, signal, Text, View } from "nsh";
+import { Spinner as NativeSpinner } from "nsh-design/native";
 import {
-  Badge, Button, Card, Foreground, Icon, Meter, ProgressSegments, Switch,
-  buttonVariants, cardVariants, setControlDefaults,
+  Badge, Button, Card, Foreground, Icon, Meter, ProgressSegments, Spinner, Switch,
+  buttonVariants, cardVariants, setControlDefaults, setUiStrings,
 } from "nsh-design";
 import { loadFonts } from "nsh-design/typography";
 
@@ -14,6 +15,22 @@ function Fixture() {
   const selected = signal(false);
   const empty = signal(false);
   const names = signal("");
+  const locale = signal<"en" | "zh">("en");
+  setUiStrings(() => (
+    locale() === "zh"
+      ? {
+          close: "关闭",
+          loading: "加载中",
+          select: "请选择",
+          dismiss: (title) => `关闭 ${title}`,
+        }
+      : {
+          close: "Close",
+          loading: "Loading",
+          select: "Select an option",
+          dismiss: (title) => `Dismiss ${title}`,
+        }
+  ));
   loadFonts().then(families => names.set(families.join(" / ")));
   const surface = () => cardVariants({ size: "xs", variant: "muted" });
   return (
@@ -24,6 +41,14 @@ function Fixture() {
           statusColors: "separate-text", cardRadius: "xl", darkSelection: "input",
         })}>Use host defaults</Button>
         <Button testID="reset" onPress={() => setControlDefaults({})}>Reset</Button>
+        <Button testID="toggle-locale" onPress={() => locale.set(locale() === "en" ? "zh" : "en")}>
+          {locale() === "en" ? "Switch to zh" : "Switch to en"}
+        </Button>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <NativeSpinner testID="native-spinner" />
+        <Spinner testID="tsx-spinner" />
+        <Button testID="loading-button" loading>Saving</Button>
       </View>
       <Button testID="select" selected={selected()} onPress={() => selected.set(!selected())}>
         <Icon testID="check" name="check" />

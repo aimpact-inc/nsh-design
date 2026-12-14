@@ -31,12 +31,12 @@ Measured on `2026-12-14 UTC`:
 
 | Component | Version / Details |
 | --- | --- |
-| OS / Kernel | Ubuntu 24.04.5 LTS · `Linux devbox 6.18.65 #1-DevBox SMP PREEMPT_DYNAMIC x86_64 GNU/Linux` |
+| OS / Kernel | Ubuntu 24.04.5 LTS · `Linux x86_64` |
 | CPU / RAM | 2 vCPU (`Intel(R) Xeon(R) CPU @ 2.30GHz`), `7.8 GiB` RAM |
 | `nsh` | `nsh 0.9.0 (24aaed6)` |
 | `nsh` archive URL & SHA256 | `https://github.com/longbridge/nsh/releases/download/v0.9.0/nsh-linux-x86_64.tar.gz` · SHA256 `d6fd87bed647299bafbe81da9b1f5d65a035e4c8af420a237c285cbd632cd200` (verified OK; matches `.github/workflows/ci.yml`) |
-| `nsh` install layout | Full release bundle unpacked at `/home/antigravity/.local/nsh/` (preserving sibling `runtime/linux/{nsh-linux-app,nsh-linux-host,nsh-linux-app.link}`), symlinked at `/home/antigravity/.local/bin/nsh -> /home/antigravity/.local/nsh/bin/nsh` |
-| `nsh-web` (scratch only) | `https://github.com/longbridge/nsh/releases/download/v0.9.0/nsh-web.tar.gz` (SHA256 verified against `nsh-web.tar.gz.sha256`), unpacked into private scratch copy `$SCRATCH/nsh` for `nsh package --target web` measurements |
+| `nsh` install layout | Full release bundle unpacked at `~/.local/nsh/` (preserving sibling `runtime/linux/{nsh-linux-app,nsh-linux-host,nsh-linux-app.link}`), symlinked at `~/.local/bin/nsh -> ~/.local/nsh/bin/nsh` |
+| `nsh-web` (scratch only) | `https://github.com/longbridge/nsh/releases/download/v0.9.0/nsh-web.tar.gz` (SHA256 verified against `nsh-web.tar.gz.sha256`), unpacked into an isolated scratch copy `$SCRATCH/nsh` for `nsh package --target web` measurements |
 | `nsh check` TypeScript compiler | TypeScript 7.0.2 native binary cached by NSH at `~/.cache/nsh/typescript-7.0.2-linux-x64` |
 | `rustc` | `rustc 1.100.0 (0ef1bc386 2026-11-09)` · host `x86_64-unknown-linux-gnu` · LLVM `23.1.5` |
 | `cargo` | `cargo 1.100.0 (3acc79c0c 2026-11-05)` |
@@ -45,17 +45,17 @@ Measured on `2026-12-14 UTC`:
 | `node` / `npm` | Node `v22.23.5` / npm `12.2.2` |
 | `jq` / `git` | `jq-1.7` / `git version 2.56.1` |
 
-> **Note on `nsh` TLS in this sandbox:** `nsh component add web` fails with `invalid peer certificate: UnknownIssuer` because NSH's bundled `rustls` does not trust the sandbox TLS proxy CA; `curl` trusts the system store and verified both `nsh-linux-x86_64.tar.gz` and `nsh-web.tar.gz` by SHA256.
+> **Note on `nsh` TLS in proxy environments:** `nsh component add web` can fail with `invalid peer certificate: UnknownIssuer` behind a custom TLS proxy CA; `curl` trusts the system store and verified both `nsh-linux-x86_64.tar.gz` and `nsh-web.tar.gz` by SHA256.
 
 ---
 
 ## 3. Baseline Package & Asset Provenance (`d764f8d`)
 
-Snapshot export command (zero mutation to `/home/antigravity/aimpact-inc/nsh-design`):
+Snapshot export command (zero mutation to the checkout):
 
 ```sh
-SCRATCH="/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/06d85ba6-becf-4add-87f6-c82e4e2d6915/scratch/baseline-0.3.2"
-git -C /home/antigravity/aimpact-inc/nsh-design archive d764f8d | tar -x -C "$SCRATCH/repo-d764f8d"
+SCRATCH="$(mktemp -d)"
+git archive d764f8d | tar -x -C "$SCRATCH/repo-d764f8d"
 ```
 
 - **Manifests:**
@@ -76,7 +76,7 @@ git -C /home/antigravity/aimpact-inc/nsh-design archive d764f8d | tar -x -C "$SC
 
 ## 4. All 6 Current `nsh.json` Exports — Public API Surface, Types & Defaults
 
-Full machine-extracted inventory is saved at [`exports-inventory.json`](./exports-inventory.json).
+Machine-extracted export summary across all six `nsh.json` entrypoints:
 
 | Export Specifier | Entry File | Runtime Exports | Type Exports | Pulls Icons? | Pulls WOFF2 Fonts? | Pulls WGSL `Shader`? |
 | --- | --- | ---: | ---: | :---: | :---: | :---: |
@@ -253,7 +253,7 @@ cargo check --target wasm32-unknown-unknown && cargo build --target wasm32-unkno
 
 ## 7. Minimal TSX Consumers Benchmark (`d764f8d`)
 
-Four minimal fresh TSX apps were created in `$SCRATCH/consumers/` by [`bench_consumers.py`](./bench_consumers.py) (raw JSON output in [`consumers-baseline.json`](./consumers-baseline.json)):
+Four minimal fresh TSX apps were created in `$SCRATCH/consumers/` by a staged benchmark script that captured timings, byte sizes, emitted imports, and native feature trees:
 
 1. **`minimal-root`** — imports `Badge, Button, Card, Icon, Switch` from `"nsh-design"` (matches README minimal app + D1 controls).
 2. **`text-only`** — imports `fonts, Text` from `"nsh-design/typography"`.
@@ -332,14 +332,10 @@ All 14 other optional NSH runner features (`editor`, `rich-editor`, `plot`, `ter
 
 ---
 
-## 8. Saved Scratch Artifacts for Reproducibility
+## 8. Reproducibility Summary
 
-All baseline artifacts live in `/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/06d85ba6-becf-4add-87f6-c82e4e2d6915/scratch/baseline-0.3.2/`:
+To reproduce this `0.3.2` baseline from any clean checkout:
 
-- `report.md` — this report
-- `repo-d764f8d/` — clean archived snapshot of `aimpact-inc/nsh-design@d764f8d`
-- `bench_consumers.py` — reproducible benchmark harness for the 4 minimal TSX consumers
-- `consumers/{minimal-root,text-only,liquid-glass,helper-only}/` — generated minimal TSX consumer apps
-- `consumers-baseline.json` — structured JSON timing, byte-size, and bundle-marker output
-- `exports-inventory.json` — machine-extracted export inventory for all 6 `nsh.json` entries
-- `pkg-linux/` and `pkg-web/` — packaged Linux and pruned Web/wasm32 artifacts
+1. Export `d764f8d` via `git archive d764f8d` into a temporary directory.
+2. Run `tools/npm ci --ignore-scripts && npm run check`, `cargo package`, and host / `wasm32-unknown-unknown` builds in that snapshot.
+3. Run `nsh check`, `nsh test`, `nsh build`, `nsh build --release`, and `nsh package` for `examples/gallery` and the four minimal consumer apps (`minimal-root`, `text-only`, `liquid-glass`, `helper-only`) with and without `cargo`/`rustc` on `PATH`.

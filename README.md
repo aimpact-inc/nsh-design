@@ -66,8 +66,9 @@ the six `nsh.json` entrypoints.
 
 - **Rust toolchain required for TSX consumers:** Every direct or transitive TSX consumer of
   `nsh-design >=0.4.0` needs `cargo` and `rustc` (edition 2024) on `PATH` for `nsh check`,
-  `nsh test`, `nsh build`, and `nsh package` (plus `wasm32-unknown-unknown` for `--target web`,
-  and GTK4/glib/WebKitGTK dev headers for `--target linux`).
+  `nsh test`, `nsh build`, and `nsh package` (plus `wasm32-unknown-unknown`, `clang`, and
+  `llvm-ar` (`llvm`) on Linux for `--target web` (`zstd-sys`), and GTK4/glib/WebKitGTK dev
+  headers for `--target linux`).
 - **Cache `~/.nsh/builds` in CI:** First-time builds compile the shared native workspace in
   `~/.nsh/builds`; caching `~/.nsh/builds` (alongside Cargo's cache) in CI amortizes the cold
   compile and keeps subsequent warm builds fast.

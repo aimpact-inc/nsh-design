@@ -2,7 +2,7 @@
 
 Apples-to-apples comparison of the D1 hybrid Rust+TSX candidate ([Issue #13](https://github.com/aimpact-inc/nsh-design/issues/13), `feat/d1-controls` snapshot `d16f6a2`) against the verified `0.3.2` (`d764f8d`) pure-TSX baseline ([`d0-baseline-0.3.2.md`](./d0-baseline-0.3.2.md)), conducted on the same machine, OS, NSH CLI binary, and Rust/Node toolchains for the [D1 packaging decision (`docs/rust-first-controls.md`, PR #18)](https://github.com/aimpact-inc/nsh-design/pull/18).
 
-> **Revision note:** All measurements were run against a clean `git archive d16f6a2` snapshot in this scratch directory without modifying `/home/antigravity/aimpact-inc/nsh-design`. The follow-up parity fix commit `d16f6a2..47b3234` touched only 5 files (`src/button.tsx`, `src/native/button.rs`, `src/runtime.rs`, `src/typography.tsx`, `tests/d1_controls.rs`) with zero changes to `Cargo.toml`, `nsh.json`, `src/lib.rs`, `src/generated/*`, `data/*`, or `examples/gallery/nsh.lock`.
+> **Revision note:** All measurements were run against a clean `git archive d16f6a2` snapshot in an isolated scratch directory without modifying the working tree. The follow-up parity fix commit `d16f6a2..47b3234` touched only 5 files (`src/button.tsx`, `src/native/button.rs`, `src/runtime.rs`, `src/typography.tsx`, `tests/d1_controls.rs`) with zero changes to `Cargo.toml`, `nsh.json`, `src/lib.rs`, `src/generated/*`, `data/*`, or `examples/gallery/nsh.lock`.
 
 ---
 
@@ -16,7 +16,7 @@ Apples-to-apples comparison of the D1 hybrid Rust+TSX candidate ([Issue #13](htt
 | `Cargo.toml` normal deps | `0` deps, `0` features | `nsh-core = "0.9"`, `nsh-base = { version = "0.9", default-features = false }` | Zero QuickJS (`nsh-js`/`quickjs*`), zero `naga`/`shader`, zero `resvg`, zero heavy `nsh-base` features (`editor`/`highlight`/`plot`/`rich-editor`/`term`) |
 | TSX consumer Rust toolchain required? | **No** (all 4 consumers pass `check`/`build`/`package` with `cargo`/`rustc` removed from `PATH`) | **Yes — mandatory for ALL consumers**, including `text-only` and `helper-only` (`cardVariants` + `designTheme`), on both cold and warm caches | **Breaking prerequisite change** for prebuilt-host TSX consumers (`nsh-dev-ui`, `gen-ui` tests, etc.) |
 | `nsh package --target linux` fallback | Falls back cleanly to prebuilt `nsh-linux-app` (`~4.5 s`, no Rust/GTK4 needed) | **Hard error** if Rust or GTK4/glib/WebKitGTK dev headers are missing | Prebuilt runner cannot serve third-party `nsh-design/native` |
-| `nsh package --target web` | Prunes prebuilt `nsh-browser.wasm` (`14.7–22.4 s`, no Rust needed) | Compiles custom `nsh-app-nsh-design-web` via `cargo --target wasm32-unknown-unknown --profile web` (`--features browser,linkable`); verified **per-component Web splitting** (`14` `ui_set_part!` gates + `__set`) | Requires `cargo`/`rustc` + `wasm32-unknown-unknown` target |
+| `nsh package --target web` | Prunes prebuilt `nsh-browser.wasm` (`14.7–22.4 s`, no Rust needed) | Compiles custom `nsh-app-nsh-design-web` via `cargo --target wasm32-unknown-unknown --profile web` (`--features browser,linkable`); verified **per-component Web splitting** (`14` `ui_set_part!` gates + `__set`) | Requires `cargo`/`rustc` + `wasm32-unknown-unknown` target (plus `clang` + `llvm-ar` (`llvm`) on Linux for `zstd-sys`) |
 | Shared `~/.nsh` disk footprint (consumer) | `~0 B` (no native builds) | **`1.9 GiB`** (`~/.nsh/nshms` + `~/.nsh/builds/<hash>` shared Cargo workspace) | Amortized across all TSX apps pinning the same `nsh-design` |
 | Cold first-install TSX `nsh check` (`minimal-root`, Git install) | `0.222 s` | **`424.524 s`** (`7m 05s`, populates `~/.nsh/builds/<hash>`) | One-time per-machine cold Rust compile cost on 2 vCPU |
 | Second-app TSX `nsh check` (warm `~/.nsh/builds/<hash>`) | `0.238–0.248 s` | **`1.541–1.562 s`** clean `.nsh` / **`1.332–1.481 s`** warm | Shared build cache eliminates cold compile for subsequent apps |
@@ -27,18 +27,18 @@ Apples-to-apples comparison of the D1 hybrid Rust+TSX candidate ([Issue #13](htt
 | TSX release `bundle.js` / `bundle.nshc` (`helper-only`) | `5,277 B` / `6,142 B` | **`5,919 B` (+12.2%)** / **`6,671 B` (+8.6%)** | Calls `Recipes.cardVariants` from `nsh-design/native` |
 | TSX release `bundle.js` / `bundle.nshc` (`examples/gallery`) | `200,063 B` / `217,883 B` | **`45,646 B` (-77.2%)** / **`59,679 B` (-72.6%)** | Dev bundle: `82,624 B` JS (-65.7%) / `266,171 B` `.nshc` (-39.5%) |
 | Default / text-only / helper-only `shader` feature | **Excluded** (`js,svg,net,webp`) | **Excluded** (`js,svg,net,webp`) | Strict opt-in shader isolation preserved 100% |
-| `cargo package` (`.crate` / files) | `154,757 B` (`67` files) · `0.324 s` clean | **`328,656 B`** (`96` files, `+112.4%`) · `320.331 s` clean / `2.350 s` warm | Note: legacy unused `src/generated/fonts.ts` (`116 KiB`) & SVG bodies in `lucide.ts` (`33 KiB`) still packaged (cleanup candidate for D5) |
+| `cargo package` (`.crate` / files) | `154,757 B` (`67` files) · `0.324 s` clean | **`328,656 B`** (`96` files, `+112.4%`) · `320.331 s` clean / `2.350 s` warm | Note: legacy unused `src/generated/fonts.ts` (`116 KiB`) & SVG bodies in `lucide.ts` (`33 KiB`) still packaged (cleanup tracked in D5 / `#17`) |
 | Pure-Rust consumer (`examples/gallery-rs`) | *(not possible in 0.3.2)* | Compiles cleanly for host (`889,460 B` `.rlib`) & `wasm32-unknown-unknown` (`328,824 B` `.rlib`), **zero QuickJS**, **zero `shader`** | Unlocks Rust-only desktop & WASM apps |
 
 ---
 
 ## 2. Environment & Tool Versions (Identical to 0.3.2 Baseline)
 
-- **Host:** Ubuntu 24.04.5 LTS (`Linux devbox 6.18.65 x86_64`), 2 vCPU (`Intel(R) Xeon(R) CPU @ 2.30GHz`), `7.8 GiB` RAM
-- **CLI / Compilers:** `nsh 0.9.0 (24aaed6)` at `/home/antigravity/.local/bin/nsh` (private scratch copy with `nsh-web.tar.gz` for Web tests), `rustc 1.100.0 (0ef1bc386 2026-11-09)` / `cargo 1.100.0` (targets: `x86_64-unknown-linux-gnu`, `wasm32-unknown-unknown`), Node `v22.23.5`, npm `12.2.2`, TypeScript `7.0.2` (cached in `~/.cache/nsh`)
-- **Isolation:** TSX consumer Git-install tests ran with `HOME="$BENCH/bench-home"` (keeping `CARGO_HOME=/opt/cargo`, `RUSTUP_HOME=/opt/rustup`, `XDG_CACHE_HOME=/home/antigravity/.cache`) so `~/.nsh/nshms` and `~/.nsh/builds` started 100% empty.
+- **Host:** Ubuntu 24.04.5 LTS (`Linux x86_64`), 2 vCPU (`Intel(R) Xeon(R) CPU @ 2.30GHz`), `7.8 GiB` RAM
+- **CLI / Compilers:** `nsh 0.9.0 (24aaed6)` (with `nsh-web.tar.gz` installed in an isolated scratch copy for Web tests), `rustc 1.100.0 (0ef1bc386 2026-11-09)` / `cargo 1.100.0` (targets: `x86_64-unknown-linux-gnu`, `wasm32-unknown-unknown`), Node `v22.23.5`, npm `12.2.2`, TypeScript `7.0.2` (cached in `~/.cache/nsh`)
+- **Isolation:** TSX consumer Git-install tests ran with `HOME="$BENCH/bench-home"` (keeping `CARGO_HOME`, `RUSTUP_HOME`, and `XDG_CACHE_HOME` pointing at the shared toolchain/cache directories) so `~/.nsh/nshms` and `~/.nsh/builds` started 100% empty.
 
-> **Concurrency caveat:** `cargo package` clean (`320.3 s`) and host `--release` (`~12 min` split across resume) overlapped partially with `@verifier`'s parallel verification on this 2-vCPU VM; `wasm32-unknown-unknown --release` (`346.2 s`) and `examples/gallery` (`560.9 s`) ran on an otherwise idle VM.
+> **Concurrency caveat:** `cargo package` clean (`320.3 s`) and host `--release` (`~12 min` split across resume) overlapped partially with parallel verification on this 2-vCPU VM; `wasm32-unknown-unknown --release` (`346.2 s`) and `examples/gallery` (`560.9 s`) ran on an otherwise idle VM.
 
 ---
 
@@ -48,7 +48,7 @@ Apples-to-apples comparison of the D1 hybrid Rust+TSX candidate ([Issue #13](htt
 
 | Check | `0.3.2` (`d764f8d`) | D1 (`d16f6a2`) | Notes |
 | --- | ---: | ---: | --- |
-| `nsh.json` == `Cargo.toml` version | `0.3.2` == `0.3.2` | `0.3.2` == `0.3.2` | Aligned (bump to `0.4.0` before publishing — see §5 & §7) |
+| `nsh.json` == `Cargo.toml` version | `0.3.2` == `0.3.2` | `0.3.2` == `0.3.2` *(snapshot)* → **`0.4.0` == `0.4.0`** | Bumped to `0.4.0` under approved Option A (see §5 & §6) |
 | `tools/` `npm ci --ignore-scripts` | `7.965 s` | `6.704 s` | Same 3 pinned devPackages (`lucide-static@1.91.0`, `inter@5.3.2`, `jetbrains-mono@5.3.1`) |
 | `tools/` `npm run check` (clean / warm) | `0.278 s` / `0.275 s` | `0.325 s` / `0.300 s` | Verifies all TS, Rust, `.woff2`, and `LICENSE-*.txt` projections |
 | `cargo package` (clean / warm) | `0.324 s` / `0.170 s` | `320.331 s` / `2.350 s` | Compiles `nsh-core` + `nsh-base` + `nsh-design` during Cargo verify step |
@@ -56,7 +56,7 @@ Apples-to-apples comparison of the D1 hybrid Rust+TSX candidate ([Issue #13](htt
 | Unpacked `.crate` offline Rust checks (`tools/` absent) | — | Host `cargo check --offline`: `216.902 s` · `wasm32-unknown-unknown` `cargo check --offline`: `173.320 s` (warm `1.112 s`) | Zero `tools/generate.mjs` needed; all `data/`, `fixtures/`, `src/generated/fonts/*.woff2`, and `LICENSE-*.txt` present |
 | Unpacked `.crate` offline TSX install (`CARGO_NET_OFFLINE=true`, `tools/` absent) | — | `nsh add --path`: `rc=0` · `nsh check`: `128.047 s` (warm deps) · `nsh build --release`: `1.139 s` (`6.6 KB js`, `8.9 KB bytecode`) | Offline TSX install succeeds cleanly with `cargo`/`rustc` + cached crates |
 
-> **D5 `.crate` size note:** In `d16f6a2`, `src/generated/fonts.ts` (`116 KiB` base64 WOFF2) is no longer imported anywhere in `src/` or `examples/`, and `src/generated/lucide.ts` (`33 KiB`) is imported solely via `import type { shapes }` in `src/icon.tsx` for `IconName`. Removing unused `fonts.ts` and emitting a type-only `IconName` union in D5 would shrink the unpacked crate by `~145 KiB` (and `.crate` by `~100 KiB`) once the hybrid packaging path is finalized.
+> **D5 `.crate` size note (`#17`):** In `d16f6a2`, `src/generated/fonts.ts` (`116 KiB` base64 WOFF2) is no longer imported anywhere in `src/` or `examples/`, and `src/generated/lucide.ts` (`33 KiB`) is imported solely via `import type { shapes }` in `src/icon.tsx` for `IconName`. Removing unused `src/generated/fonts.ts`, emitting a type-only `IconName` union, and evaluating optional `fonts` / `icons` Cargo features are tracked for D5 ([Issue #17](https://github.com/aimpact-inc/nsh-design/issues/17)).
 
 ### 3.2 Pure-Rust Desktop & `wasm32-unknown-unknown` Builds (Zero QuickJS, Zero Shader)
 
@@ -86,7 +86,7 @@ CARGO_TARGET_DIR="$SNAP/target" cargo build --offline --manifest-path examples/g
 
 ## 4. Minimal TSX Consumers & `examples/gallery` Comparison (`d16f6a2` vs `d764f8d`)
 
-The exact same 4 minimal `App.tsx` fixtures from `0.3.2` (`minimal-root`, `text-only`, `liquid-glass`, `helper-only`) plus a 5th `all-6-subpaths` consumer were installed via local Git (`nsh add "file://$SNAP" --rev "$REV"`) into clean `BENCH_HOME/.nsh` using [`bench_d1_consumers.py`](./bench_d1_consumers.py) (raw JSON in [`d1-consumers-results.json`](./d1-consumers-results.json)).
+The exact same 4 minimal `App.tsx` fixtures from `0.3.2` (`minimal-root`, `text-only`, `liquid-glass`, `helper-only`) plus a 5th `all-6-subpaths` consumer were installed via local Git (`nsh add "file://$SNAP" --rev "$REV"`) into clean `BENCH_HOME/.nsh` using a staged benchmark script that captured timings, byte sizes, emitted external imports, and resolved native features.
 
 ### 4.1 Toolchain Prerequisite Test (`cargo` / `rustc` Stripped from `PATH`)
 
@@ -149,13 +149,13 @@ Note nsh-design has Rust, so this app now builds with the Rust toolchain (https:
 - **Verified Per-Component Web Splitting (`~/.nsh/builds/<hash>/web/lib.rs`):** NSH 0.9.0 generated 15 independent `nsh_platform_web::ui_set_part!` gates (`__set` + all 14 individual components: `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `Badge`, `StatusIcon`, `Button`, `IconButton`, `Icon`, `Spinner`, `Text`), confirming flat `#[native_module]` registration enables per-component WASM pruning when packaging for Web (`cargo build -p nsh-app-nsh-design-web --features browser,linkable --target wasm32-unknown-unknown --profile web`).
 - **Native Runner Packaging Caveat:**
   - `nsh package --target linux` now compiles `-p nsh-app-nsh-design-linux-app --no-default-features --features js,svg,net,webp --profile runner` (or `+shader` for `liquid-glass`) and **hard-fails** without GTK4/glib/WebKitGTK dev headers (cannot fall back to the prebuilt `54.7 MB` `nsh-linux-app`).
-  - `nsh package --target web` now compiles `-p nsh-app-nsh-design-web --features browser,linkable --target wasm32-unknown-unknown --profile web` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`) instead of pruning the prebuilt `nsh-browser.wasm`.
+  - `nsh package --target web` now compiles `-p nsh-app-nsh-design-web --features browser,linkable --target wasm32-unknown-unknown --profile web` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`) instead of pruning the prebuilt `nsh-browser.wasm`, and on Linux also requires `clang` and `llvm-ar` (`llvm`) for `zstd-sys`.
 
 ---
 
 ## 5. Cached Previous-Version Upgrade Test (`0.3.2` → D1)
 
-Tested in isolated `HOME="$BENCH/upgrade-home"` against a simulated local Git repo (`repo-upgrade-sim`) with three sequential commits:
+Tested in an isolated `HOME="$BENCH/upgrade-home"` against a simulated local Git repo (`repo-upgrade-sim`) with three sequential commits:
 1. Commit `4aab08f3c52f`: `0.3.2` baseline (`d764f8d`, pure TSX, no `module`)
 2. Commit `d2c4069d1223`: D1 (`d16f6a2`, kept at `version = "0.3.2"`, adds `"module": "nsh-design/native"`)
 3. Commit `f4938f4d28d4`: D1 (`d16f6a2` bumped to `version = "0.4.0"` in both `Cargo.toml` and `nsh.json`)
@@ -166,7 +166,7 @@ Tested in isolated `HOME="$BENCH/upgrade-home"` against a simulated local Git re
 
 ---
 
-## 6. D1 Packaging Decision & Recommendation (PR #18)
+## 6. Finalized D1 Packaging Decision & `gen-ui` Convergence (PR #18 / Issue #11)
 
 Evaluating against every gate in `docs/rust-first-controls.md` ("D1 packaging decision"):
 
@@ -175,28 +175,28 @@ Evaluating against every gate in `docs/rust-first-controls.md` ("D1 packaging de
 | Package resolution preserves all 6 existing imports (`nsh-design`, `/icons`, `/typography`, `/themes`, `/motion`, `/liquid`) | Verified in `all-6-subpaths`, `examples/gallery`, and unpacked `.crate` | **PASS** |
 | Native Rust build has ZERO QuickJS (`nsh-js`/`quickjs*`) | Verified in `cargo tree -e features -e no-dev` for `nsh-design` and `examples/gallery-rs` (host & `wasm32`) | **PASS** |
 | Opt-in `shader` / liquid lens stays unreachable from default, text-only, and helper-only builds | Verified in `bundle.js`, `bundle.nshc`, and NSH `native_features` (`leave out shader`) | **PASS** |
-| Native compilation necessity for existing TSX consumers | **Required for ALL TSX consumers** (including `helper-only` and `text-only`), adding `~7 min` cold shared-cache build on 2 vCPUs (`~1.5 s` warm across apps), `1.9 GiB` `~/.nsh` cache, `wasm32-unknown-unknown` for Web packaging, and OS desktop dev headers for Linux packaging | **DOCUMENTED BREAKING COST** |
+| Native compilation necessity for existing TSX consumers | **Required for ALL TSX consumers** (including `helper-only` and `text-only`), adding `~7 min` cold shared-cache build on 2 vCPUs (`~1.5 s` warm across apps), `1.9 GiB` `~/.nsh` cache, `wasm32-unknown-unknown` + `clang`/`llvm-ar` (`llvm`) on Linux for Web packaging, and OS desktop dev headers for Linux packaging | **APPROVED (`0.4.0`)** |
 
-### Recommendation
+### Approved Decision: Option A (`0.4.0`)
 
-1. **Adopt Candidate A (single versioned hybrid `nsh-design` crate) on a breaking minor version bump (`0.4.0`) — do NOT ship under `0.3.x`:**
-   - All technical gates pass cleanly: zero QuickJS in Rust builds, zero shader/heavy-feature leakage, `77%–97%` smaller TSX JS/bytecode payloads, verified per-component Web splitting (`14` components + `__set`), and `~1.5 s` warm cross-app builds via `~/.nsh/builds/<hash>`.
-   - Because `nsh-dev-ui` currently pins `"nsh-design": "^0.3.0"`, keeping `0.3.2` on the pure-TSX line and publishing the Rust-first hybrid package as **`0.4.0`** guarantees zero surprise breakage for prebuilt-host TSX consumers without Rust installed.
-2. **Document explicit `0.3.2 → 0.4.0` migration prerequisites before cutting defaults:**
-   - TSX consumers upgrading to `0.4.0` need Rust (`rustup.rs`, edition 2024), `wasm32-unknown-unknown` for `nsh package --target web`, and platform native build headers for desktop packaging (`nsh package --target linux` no longer falls back to the prebuilt runner).
-   - CI jobs building TSX consumers of `0.4.0` should cache `~/.nsh/builds` (and `$CARGO_HOME`) to turn the `~7 min` cold compile on 2 vCPUs into `~1.5–4.5 s` warm runs.
-3. **Contingency (Fallback B) only if downstream review rejects Rust on helper-only TSX consumers:**
-   - If `gen-ui` test hosts or `nsh-dev-ui` require zero-Rust TSX installs permanently (since NSH's `specifier_of` ignores `#[cfg]` and cannot feature-gate `#[native_module]` inside one crate), extract pure-TSX tokens/recipes (`designTheme`, `mergeTokens`, `cardVariants`, `buttonVariants`) into a tiny pure-TSX/data package (`nsh-design-tokens`) while keeping `nsh-design` as the hybrid Rust+TSX control kit. For D2–D4 development, proceeding on Candidate A on feature branches (keeping `0.3.2` untouched on `main` until `0.4.0` release review) is clean and reversible.
+Option A (single versioned hybrid Rust+TSX `nsh-design` crate on a breaking minor bump to **`0.4.0`**) is **approved and finalized**, aligned with `gen-ui` convergence ([`#11#issuecomment-7694982107`](https://github.com/aimpact-inc/nsh-design/issues/11#issuecomment-7694982107)):
+
+1. **Single versioned hybrid package (`0.4.0`), preserving `0.3.2` for `^0.3` TSX consumers:**
+   - All technical gates pass cleanly: zero QuickJS and zero runtime `serde_json` in Rust builds, zero shader/heavy-feature leakage, `77%–97%` smaller TSX JS/bytecode payloads, verified per-component Web splitting (`14` components + `__set`), and `~1.5 s` warm cross-app builds via `~/.nsh/builds/<hash>`.
+   - Keeping `0.3.2` untouched on the pure-TSX line and publishing the Rust-first hybrid package as **`0.4.0`** guarantees zero surprise breakage for prebuilt-host `^0.3` TSX consumers (such as `nsh-dev-ui`).
+2. **Documented `0.3.2 → 0.4.0` consumer toolchain prerequisites (see `README.md`):**
+   - TSX consumers upgrading to `0.4.0` require Rust (`rustup.rs`, edition 2024), `wasm32-unknown-unknown` plus `clang` and `llvm-ar` (`llvm`) on Linux for `nsh package --target web` (`zstd-sys`), and platform native build headers (`gtk4`, `glib`, `webkitgtk`) for `nsh package --target linux`.
+   - CI jobs building TSX consumers of `0.4.0` should cache `~/.nsh/builds` (and `$CARGO_HOME`) to amortize the cold compile into `~1.5–4.5 s` warm runs.
+3. **`gen-ui` convergence & D5 (`#17`) follow-up:**
+   - Per-engine state isolation (zero process-global mutable statics), host custom-token preservation (`ai-narrative`, `ai-narrative-foreground`, `ai-narrative-rule` across `design_theme`, `apply_theme`, and `reset_theme`), strict `from_json_lenient` parity, and uniform typed `.apply(...)` style recipes on host-owned views are locked in.
+   - Optional `fonts` and `icons` Cargo feature gates and removing unused legacy `src/generated/fonts.ts` / trimming `src/generated/lucide.ts` are tracked for D5 ([Issue #17](https://github.com/aimpact-inc/nsh-design/issues/17)).
 
 ---
 
-## 7. Saved Reproducibility Artifacts
+## 7. Reproducibility Summary
 
-All raw benchmark data lives in `/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/06d85ba6-becf-4add-87f6-c82e4e2d6915/scratch/d1-packaging-benchmark/`:
+To reproduce these measurements from any clean checkout:
 
-- `report.md` — this comparison report
-- `bench_d1_consumers.py` — reproducible staged benchmark harness (identical `App.tsx` fixtures to `0.3.2`)
-- `d1-consumers-results.json` — raw structured JSON timings, byte sizes, bundle imports, elements, and native feature trees
-- `generated-native.d.ts` — captured `.nsh/types/nsh-design/native.d.ts` (`318` lines, `17,506 B`)
-- `d1-crate-files.txt` — complete 96-file `cargo package --list` manifest
-- `repo-d16f6a2/`, `unpacked-crate/`, `consumers/`, `bench-home/`, `upgrade-home/`, `unpacked-tsx-app/`
+1. Export clean snapshots of `0.3.2` (`d764f8d`) and the D1 commit via `git archive <rev>` into a temporary directory.
+2. Run `cargo tree -e features -e no-dev`, `cargo build --release` (host and `wasm32-unknown-unknown`), and `cargo package --offline` on the root crate and `examples/gallery-rs`.
+3. Create the five minimal TSX consumer fixtures (`minimal-root`, `text-only`, `liquid-glass`, `helper-only`, `all-6-subpaths`) in an isolated `HOME` with `nsh add "file://$SNAP" --rev "$REV"`, and compare `nsh check`, `nsh build`, `nsh build --release`, and `nsh package` timings, emitted bundle sizes, and resolved native features with and without `cargo`/`rustc` on `PATH`.

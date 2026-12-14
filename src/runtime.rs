@@ -17,7 +17,7 @@ use nsh_core::Color;
 use nsh_core::element::ImageSrc;
 use nsh_core::prelude::{
     ModuleCx, Owner, SharedString, Tokens, dark, global, module, register_font, set_tokens, spawn,
-    tokens, try_global, try_os,
+    tokens, try_global, try_os, untracked,
 };
 
 use crate::assets::{font_by_id, icon_names, icon_svg_current_color};
@@ -298,16 +298,21 @@ fn capture_manifest_tokens_once() {
     };
     let should_capture = sig.with_untracked(|state| state.0.borrow().is_none());
     if should_capture {
-        let current = tokens();
+        let current = untracked(tokens);
         sig.with_untracked(|state| {
             *state.0.borrow_mut() = Some(current);
         });
     }
 }
 
-/// Converts a composed [`Theme`] into NSH [`Tokens`] using `nsh_base::Theme::from_json`.
+/// Converts a composed [`Theme`] into NSH [`Tokens`] using `nsh_base::Theme::from_json_lenient`,
+/// rejecting any unreadable token values for strict parity with TSX `setTheme(...)`.
 pub fn theme_to_tokens(theme: &Theme) -> Result<Tokens, String> {
-    let parsed = nsh_base::Theme::from_json(&theme.to_json()).map_err(|err| err.to_string())?;
+    let (parsed, ignored) =
+        nsh_base::Theme::from_json_lenient(&theme.to_json()).map_err(|err| err.to_string())?;
+    if !ignored.is_empty() {
+        return Err(ignored.join("; "));
+    }
     Ok(parsed.into_tokens())
 }
 
@@ -315,8 +320,10 @@ pub fn theme_to_tokens(theme: &Theme) -> Result<Tokens, String> {
 /// first switch so [`reset_theme`] can restore them without remounting controls.
 pub fn apply_theme(theme: &Theme) -> Result<(), String> {
     let next = theme_to_tokens(theme)?;
-    capture_manifest_tokens_once();
-    set_tokens(next);
+    if try_os().is_some() {
+        capture_manifest_tokens_once();
+        set_tokens(next);
+    }
     Ok(())
 }
 
@@ -331,13 +338,16 @@ where
 }
 
 /// Restores the host's original manifest tokens captured before the first [`apply_theme`] /
-/// [`apply_design_theme`] call, or falls back to `nsh_base::Theme::default()` tokens.
+/// [`apply_design_theme`] call. No-op when no theme override has been applied yet or outside an
+/// engine, preserving host manifest tokens.
 pub fn reset_theme() {
+    if try_os().is_none() {
+        return;
+    }
     let saved = try_global::<ManifestTokensState>()
         .and_then(|sig| sig.with_untracked(|state| state.0.borrow().clone()));
-    match saved {
-        Some(manifest) => set_tokens((*manifest).clone()),
-        None => set_tokens(nsh_base::Theme::default().into_tokens()),
+    if let Some(manifest) = saved {
+        set_tokens((*manifest).clone());
     }
 }
 
