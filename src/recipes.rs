@@ -1396,6 +1396,105 @@ impl Recipes {
     pub fn skeleton_classes(reduced_motion: bool) -> String {
         skeleton_classes(reduced_motion).to_owned()
     }
+
+    // --- d3-layout-controls ---
+
+    /// Returns the bubble Tailwind classes for `Tooltip`.
+    pub fn tooltip_box() -> String {
+        tooltip_box()
+    }
+
+    /// Returns the text Tailwind classes for `Tooltip` content.
+    pub fn tooltip_text() -> String {
+        tooltip_text().to_owned()
+    }
+
+    /// Returns the monospace shortcut Tailwind classes for `Tooltip`.
+    pub fn tooltip_shortcut() -> String {
+        tooltip_shortcut().to_owned()
+    }
+
+    /// Returns the Tailwind classes for `Separator` along `orientation`.
+    pub fn separator_classes(orientation: Option<SeparatorOrientation>) -> String {
+        separator_classes(orientation.unwrap_or_default()).to_owned()
+    }
+
+    /// Returns the box Tailwind classes for `Toggle`.
+    pub fn toggle_box(
+        variant: Option<ToggleVariant>,
+        size: Option<ToggleSize>,
+        pressed: bool,
+    ) -> String {
+        toggle_box_classes(variant.unwrap_or_default(), size.unwrap_or_default(), pressed)
+    }
+
+    /// Returns the foreground utility class (`text-accent-foreground` or `text-foreground`) for `Toggle`.
+    pub fn toggle_foreground(pressed: bool) -> String {
+        toggle_foreground(pressed).to_owned()
+    }
+
+    /// Returns the text classes (`text-sm font-medium <fg>`) for `Toggle`.
+    pub fn toggle_text(pressed: bool) -> String {
+        toggle_text_classes(pressed)
+    }
+
+    /// Returns the container Tailwind classes for `ToggleGroup`.
+    pub fn toggle_group_box(axis: Option<nsh_core::geometry::Axis>) -> String {
+        toggle_group_classes(axis)
+    }
+
+    /// Returns the box classes for `Item`.
+    pub fn item_box(
+        variant: Option<ItemVariant>,
+        size: Option<ItemSize>,
+        pressable: Option<bool>,
+        selected: Option<bool>,
+        disabled: Option<bool>,
+    ) -> String {
+        item_box(
+            variant.unwrap_or_default(),
+            size.unwrap_or_default(),
+            pressable.unwrap_or(false),
+            selected.unwrap_or(false),
+            disabled.unwrap_or(false),
+        )
+    }
+
+    /// Returns the media wrapper classes for `ItemMedia`.
+    pub fn item_media_box(icon: Option<bool>) -> String {
+        item_media_box(icon.unwrap_or(false))
+    }
+
+    /// Returns the container classes for `Empty`.
+    pub fn empty_box() -> String {
+        empty_box().to_owned()
+    }
+
+    /// Returns the media wrapper classes for `EmptyMedia`.
+    pub fn empty_media_box(icon: Option<bool>) -> String {
+        empty_media_box(icon.unwrap_or(false))
+    }
+
+    /// Returns the box classes for `SidebarMenuButton`.
+    pub fn sidebar_menu_button_box(
+        size: Option<SidebarMenuButtonSize>,
+        is_active: Option<bool>,
+        disabled: Option<bool>,
+    ) -> String {
+        sidebar_menu_button_box(
+            size.unwrap_or_default(),
+            is_active.unwrap_or(false),
+            disabled.unwrap_or(false),
+        )
+    }
+
+    /// Returns the label text classes for `SidebarMenuButton`.
+    pub fn sidebar_menu_button_text(
+        size: Option<SidebarMenuButtonSize>,
+        is_active: Option<bool>,
+    ) -> String {
+        sidebar_menu_button_text(size.unwrap_or_default(), is_active.unwrap_or(false))
+    }
 }
 
 // D2 display atoms
@@ -1745,4 +1844,720 @@ impl SkeletonStyle {
     pub fn apply<E: Element>(self, element: E) -> E {
         element.app_class(move || Some(SharedString::from(skeleton_class())))
     }
+}
+
+// --- d3-layout-controls ---
+
+// ---------------------------------------------------------------------------
+// Tooltip recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Base box classes for [`crate::native::Tooltip`] bubbles (inverted `bg-foreground`).
+pub const TOOLTIP_BOX_BASE: &str = "flex-row items-center gap-3 rounded-md bg-foreground px-3 py-1.5";
+/// Text classes for tooltip content (`text-xs text-background`).
+pub const TOOLTIP_TEXT_CLASS: &str = "text-xs text-background";
+/// Monospace shortcut text classes inside a tooltip (`font-mono text-xs text-background`).
+pub const TOOLTIP_SHORTCUT_CLASS: &str = "font-mono text-xs text-background";
+
+/// Computes the bubble Tailwind classes for [`crate::native::Tooltip`].
+pub fn tooltip_box() -> String {
+    cn(&[TOOLTIP_BOX_BASE, MOTION_POPUP])
+}
+
+/// Returns the text classes for [`crate::native::Tooltip`] content.
+pub const fn tooltip_text() -> &'static str {
+    TOOLTIP_TEXT_CLASS
+}
+
+/// Returns the monospace shortcut classes for [`crate::native::Tooltip`].
+pub const fn tooltip_shortcut() -> &'static str {
+    TOOLTIP_SHORTCUT_CLASS
+}
+
+/// Composable typed Rust tooltip recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct TooltipStyle;
+
+/// Starts a typed [`TooltipStyle`] recipe builder.
+pub const fn tooltip_style() -> TooltipStyle {
+    TooltipStyle
+}
+
+impl TooltipStyle {
+    /// Returns the bubble container classes (including popup transition).
+    pub fn box_class(self) -> String {
+        tooltip_box()
+    }
+
+    /// Alias for [`Self::box_class`].
+    pub fn class(self) -> String {
+        self.box_class()
+    }
+
+    /// Returns the tooltip copy classes.
+    pub const fn text_class(self) -> &'static str {
+        tooltip_text()
+    }
+
+    /// Returns the tooltip keyboard shortcut classes.
+    pub const fn shortcut_class(self) -> &'static str {
+        tooltip_shortcut()
+    }
+
+    /// Returns the entrance/exit hidden state classes (`opacity-0 scale-95`).
+    pub const fn hidden_class(self) -> &'static str {
+        MOTION_POPUP_HIDDEN
+    }
+
+    /// Applies reactive `.app_class(...)` directly to any host-owned tooltip element.
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(tooltip_box())))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Separator recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Orientation of a [`crate::native::Separator`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum SeparatorOrientation {
+    /// Full-width 1 pt horizontal hairline (`h-px w-full`).
+    #[default]
+    Horizontal,
+    /// Full-height 1 pt vertical hairline (`h-full w-px`).
+    Vertical,
+}
+
+impl SeparatorOrientation {
+    pub const ALL: [Self; 2] = [Self::Horizontal, Self::Vertical];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Horizontal => "horizontal",
+            Self::Vertical => "vertical",
+        }
+    }
+
+    pub const fn to_axis(self) -> nsh_core::geometry::Axis {
+        match self {
+            Self::Horizontal => nsh_core::geometry::Axis::Horizontal,
+            Self::Vertical => nsh_core::geometry::Axis::Vertical,
+        }
+    }
+}
+
+/// Horizontal hairline classes for [`crate::native::Separator`].
+pub const SEPARATOR_HORIZONTAL_CLASS: &str = "shrink-0 bg-border h-px w-full";
+/// Vertical hairline classes for [`crate::native::Separator`].
+pub const SEPARATOR_VERTICAL_CLASS: &str = "shrink-0 bg-border h-full w-px";
+
+/// Computes the Tailwind classes for [`crate::native::Separator`] along `orientation`.
+pub const fn separator_classes(orientation: SeparatorOrientation) -> &'static str {
+    match orientation {
+        SeparatorOrientation::Horizontal => SEPARATOR_HORIZONTAL_CLASS,
+        SeparatorOrientation::Vertical => SEPARATOR_VERTICAL_CLASS,
+    }
+}
+
+/// Composable typed Rust separator recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SeparatorStyle {
+    pub orientation: SeparatorOrientation,
+}
+
+/// Starts a typed [`SeparatorStyle`] recipe builder.
+pub const fn separator_style() -> SeparatorStyle {
+    SeparatorStyle {
+        orientation: SeparatorOrientation::Horizontal,
+    }
+}
+
+impl SeparatorStyle {
+    pub const fn orientation(mut self, orientation: SeparatorOrientation) -> Self {
+        self.orientation = orientation;
+        self
+    }
+
+    pub const fn horizontal(mut self) -> Self {
+        self.orientation = SeparatorOrientation::Horizontal;
+        self
+    }
+
+    pub const fn vertical(mut self) -> Self {
+        self.orientation = SeparatorOrientation::Vertical;
+        self
+    }
+
+    pub fn class(self) -> String {
+        separator_classes(self.orientation).to_owned()
+    }
+
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(separator_classes(self.orientation))))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Toggle & ToggleGroup recipes & typed builders
+// ---------------------------------------------------------------------------
+
+/// Visual surface of a [`crate::native::Toggle`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum ToggleVariant {
+    #[default]
+    Default,
+    Outline,
+}
+
+impl ToggleVariant {
+    pub const ALL: [Self; 2] = [Self::Default, Self::Outline];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Outline => "outline",
+        }
+    }
+}
+
+/// Size scale of a [`crate::native::Toggle`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum ToggleSize {
+    #[default]
+    Default,
+    Sm,
+    Lg,
+}
+
+impl ToggleSize {
+    pub const ALL: [Self; 3] = [Self::Default, Self::Sm, Self::Lg];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Sm => "sm",
+            Self::Lg => "lg",
+        }
+    }
+}
+
+/// Selection cardinality of a [`crate::native::ToggleGroup`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum ToggleGroupMode {
+    /// At most one toggle in the group is pressed at a time (pressing it again clears selection).
+    #[default]
+    Single,
+    /// Any number of toggles in the group may be pressed independently.
+    Multiple,
+}
+
+impl ToggleGroupMode {
+    pub const ALL: [Self; 2] = [Self::Single, Self::Multiple];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Single => "single",
+            Self::Multiple => "multiple",
+        }
+    }
+}
+
+/// Computes the box Tailwind classes for [`crate::native::Toggle`].
+pub fn toggle_box_classes(variant: ToggleVariant, size: ToggleSize, pressed: bool) -> String {
+    let variant_cls = match variant {
+        ToggleVariant::Default => "",
+        ToggleVariant::Outline => "border border-input shadow-xs hover:bg-accent",
+    };
+    let size_cls = match size {
+        ToggleSize::Default => "h-9 min-w-9 px-2",
+        ToggleSize::Sm => "h-8 min-w-8 px-1.5",
+        ToggleSize::Lg => "h-10 min-w-10 px-2.5",
+    };
+    cn(&[
+        "flex-row items-center justify-center gap-2 rounded-md hover:bg-muted disabled:opacity-50",
+        variant_cls,
+        if pressed { "bg-accent" } else { "" },
+        size_cls,
+        MOTION_COLOR,
+        FOCUS_RING,
+    ])
+}
+
+/// Returns the foreground color utility class for a [`crate::native::Toggle`] given `pressed`.
+pub const fn toggle_foreground(pressed: bool) -> &'static str {
+    if pressed {
+        "text-accent-foreground"
+    } else {
+        "text-foreground"
+    }
+}
+
+/// Computes the label text Tailwind classes for a [`crate::native::Toggle`] given `pressed`.
+pub fn toggle_text_classes(pressed: bool) -> String {
+    cn(&["text-sm font-medium", toggle_foreground(pressed)])
+}
+
+/// Computes the container Tailwind classes for [`crate::native::ToggleGroup`].
+pub fn toggle_group_classes(axis: Option<nsh_core::geometry::Axis>) -> String {
+    match axis {
+        Some(nsh_core::geometry::Axis::Vertical) => "flex-col items-center gap-1".to_owned(),
+        None | Some(nsh_core::geometry::Axis::Horizontal) => {
+            "flex-row items-center gap-1".to_owned()
+        }
+    }
+}
+
+/// Composable typed Rust toggle recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ToggleStyle {
+    pub variant: ToggleVariant,
+    pub size: ToggleSize,
+    pub pressed: bool,
+}
+
+/// Starts a typed [`ToggleStyle`] recipe builder.
+pub const fn toggle_style() -> ToggleStyle {
+    ToggleStyle {
+        variant: ToggleVariant::Default,
+        size: ToggleSize::Default,
+        pressed: false,
+    }
+}
+
+impl ToggleStyle {
+    pub const fn variant(mut self, variant: ToggleVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    pub const fn size(mut self, size: ToggleSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    pub const fn pressed(mut self, pressed: bool) -> Self {
+        self.pressed = pressed;
+        self
+    }
+
+    pub fn box_class(self) -> String {
+        toggle_box_classes(self.variant, self.size, self.pressed)
+    }
+
+    pub fn class(self) -> String {
+        self.box_class()
+    }
+
+    pub const fn foreground_class(self) -> &'static str {
+        toggle_foreground(self.pressed)
+    }
+
+    pub fn text_class(self) -> String {
+        toggle_text_classes(self.pressed)
+    }
+
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(self.box_class())))
+    }
+}
+
+/// Composable typed Rust toggle-group recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ToggleGroupStyle {
+    pub axis: Option<nsh_core::geometry::Axis>,
+}
+
+/// Starts a typed [`ToggleGroupStyle`] recipe builder.
+pub const fn toggle_group_style() -> ToggleGroupStyle {
+    ToggleGroupStyle { axis: None }
+}
+
+impl ToggleGroupStyle {
+    pub const fn axis(mut self, axis: Option<nsh_core::geometry::Axis>) -> Self {
+        self.axis = axis;
+        self
+    }
+
+    pub fn class(self) -> String {
+        toggle_group_classes(self.axis)
+    }
+
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(self.class())))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// CollapsibleTrigger recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Visual presentation of [`crate::native::CollapsibleTrigger`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum CollapsibleTriggerLook {
+    /// Ghost `sm` button with a leading right-pointing chevron rotating 90° when open.
+    #[default]
+    Button,
+    /// Compact muted sidebar section heading (`h-6`) with a trailing chevron.
+    Heading,
+}
+
+impl CollapsibleTriggerLook {
+    pub const ALL: [Self; 2] = [Self::Button, Self::Heading];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Button => "button",
+            Self::Heading => "heading",
+        }
+    }
+}
+
+/// Extra layout classes applied to the `button` look of [`crate::native::CollapsibleTrigger`].
+pub const COLLAPSIBLE_BUTTON_TRIGGER_CLASS: &str = "self-start -ml-2";
+/// Heading text classes for the `heading` look of [`crate::native::CollapsibleTrigger`].
+pub const COLLAPSIBLE_HEADING_TEXT_CLASS: &str = "text-xs font-medium text-muted-foreground";
+
+/// Computes the box classes for the `heading` look of [`crate::native::CollapsibleTrigger`].
+pub fn collapsible_heading_trigger_classes() -> String {
+    cn(&[
+        "h-6 flex-row items-center gap-1 self-start rounded-sm px-1 hover:bg-accent disabled:opacity-50",
+        MOTION_COLOR,
+        FOCUS_RING,
+    ])
+}
+
+/// Computes the chevron icon classes for [`crate::native::CollapsibleTrigger`] given `look` and `open`.
+pub fn collapsible_chevron_classes(look: CollapsibleTriggerLook, open: bool) -> String {
+    match look {
+        CollapsibleTriggerLook::Button => cn(&[
+            "text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
+            if open { "rotate-90" } else { "" },
+        ]),
+        CollapsibleTriggerLook::Heading => cn(&[
+            "size-3.5 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
+            if !open { "-rotate-90" } else { "" },
+        ]),
+    }
+}
+
+/// Composable typed Rust collapsible-trigger recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct CollapsibleTriggerStyle {
+    pub look: CollapsibleTriggerLook,
+    pub open: bool,
+}
+
+/// Starts a typed [`CollapsibleTriggerStyle`] recipe builder.
+pub const fn collapsible_trigger_style() -> CollapsibleTriggerStyle {
+    CollapsibleTriggerStyle {
+        look: CollapsibleTriggerLook::Button,
+        open: false,
+    }
+}
+
+impl CollapsibleTriggerStyle {
+    pub const fn look(mut self, look: CollapsibleTriggerLook) -> Self {
+        self.look = look;
+        self
+    }
+
+    pub const fn open(mut self, open: bool) -> Self {
+        self.open = open;
+        self
+    }
+
+    pub fn box_class(self) -> String {
+        match self.look {
+            CollapsibleTriggerLook::Button => COLLAPSIBLE_BUTTON_TRIGGER_CLASS.to_owned(),
+            CollapsibleTriggerLook::Heading => collapsible_heading_trigger_classes(),
+        }
+    }
+
+    pub fn chevron_class(self) -> String {
+        collapsible_chevron_classes(self.look, self.open)
+    }
+
+    pub const fn chevron_icon_name(self) -> &'static str {
+        match self.look {
+            CollapsibleTriggerLook::Button => "chevron-right",
+            CollapsibleTriggerLook::Heading => "chevron-down",
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Resizable recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Layout and resize direction of [`crate::native::ResizablePanelGroup`] and
+/// [`crate::native::ResizableHandle`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum ResizableDirection {
+    /// Panels placed side by side, separated by vertical handles dragged left/right.
+    #[default]
+    Horizontal,
+    /// Panels stacked vertically, separated by horizontal handles dragged up/down.
+    Vertical,
+}
+
+impl ResizableDirection {
+    pub const ALL: [Self; 2] = [Self::Horizontal, Self::Vertical];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Horizontal => "horizontal",
+            Self::Vertical => "vertical",
+        }
+    }
+
+    pub const fn to_axis(self) -> nsh_core::geometry::Axis {
+        match self {
+            Self::Horizontal => nsh_core::geometry::Axis::Horizontal,
+            Self::Vertical => nsh_core::geometry::Axis::Vertical,
+        }
+    }
+}
+
+/// Default viewport layout class for [`crate::native::ResizablePanelGroup`].
+pub const RESIZABLE_GROUP_CLASS: &str = "flex-1";
+
+/// Computes the 1 pt divider line classes for a resize handle along `direction`.
+pub fn resizable_handle_classes(direction: ResizableDirection) -> String {
+    cn(&[
+        match direction {
+            ResizableDirection::Horizontal => "w-px h-full",
+            ResizableDirection::Vertical => "h-px w-full",
+        },
+        "bg-border group-hover:bg-ring group-active:bg-ring group-focus-visible:bg-ring",
+    ])
+}
+
+/// Computes the optional centered grip pill classes when `with_handle` is enabled.
+pub fn resizable_handle_grip_classes(direction: ResizableDirection) -> String {
+    cn(&[
+        "items-center justify-center rounded-xs border border-border bg-border",
+        match direction {
+            ResizableDirection::Horizontal => "h-4 w-3",
+            ResizableDirection::Vertical => "h-3 w-4",
+        },
+    ])
+}
+
+/// Composable typed Rust resizable recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ResizableStyle {
+    pub direction: ResizableDirection,
+}
+
+/// Starts a typed [`ResizableStyle`] recipe builder.
+pub const fn resizable_style() -> ResizableStyle {
+    ResizableStyle {
+        direction: ResizableDirection::Horizontal,
+    }
+}
+
+impl ResizableStyle {
+    pub const fn direction(mut self, direction: ResizableDirection) -> Self {
+        self.direction = direction;
+        self
+    }
+
+    pub const fn group_class(self) -> &'static str {
+        RESIZABLE_GROUP_CLASS
+    }
+
+    pub fn handle_class(self) -> String {
+        resizable_handle_classes(self.direction)
+    }
+
+    pub fn grip_class(self) -> String {
+        resizable_handle_grip_classes(self.direction)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// ScrollArea recipes & typed builder
+// ---------------------------------------------------------------------------
+
+/// Base viewport layout class for [`crate::native::ScrollArea`].
+pub const SCROLL_AREA_CLASS: &str = "min-h-0";
+/// Track classes for the vertical scrollbar in `scrollbarTheme`.
+pub const SCROLLBAR_VERTICAL_CLASS: &str = "w-2.5 p-px";
+/// Track classes for the horizontal scrollbar in `scrollbarTheme`.
+pub const SCROLLBAR_HORIZONTAL_CLASS: &str = "h-2.5 p-px";
+/// Shared thumb classes for vertical and horizontal scrollbars in `scrollbarTheme`.
+pub const SCROLLBAR_THUMB_CLASS: &str = "rounded-full bg-border";
+
+/// Composable typed Rust scroll-area recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ScrollAreaStyle;
+
+/// Starts a typed [`ScrollAreaStyle`] recipe builder.
+pub const fn scroll_area_style() -> ScrollAreaStyle {
+    ScrollAreaStyle
+}
+
+impl ScrollAreaStyle {
+    pub const fn class(self) -> &'static str {
+        SCROLL_AREA_CLASS
+    }
+
+    pub const fn vertical_track_class(self) -> &'static str {
+        SCROLLBAR_VERTICAL_CLASS
+    }
+
+    pub const fn horizontal_track_class(self) -> &'static str {
+        SCROLLBAR_HORIZONTAL_CLASS
+    }
+
+    pub const fn thumb_class(self) -> &'static str {
+        SCROLLBAR_THUMB_CLASS
+    }
+
+    /// Applies `min-h-0` (as typed `min_h(px(0.0))` so any host `.app_class(...)` stays intact)
+    /// and the kit's [`crate::native::scrollbar_theme`] directly to a host-owned
+    /// `nsh_core::prelude::Scroll` with zero wrapper.
+    pub fn apply(self, element: nsh_core::prelude::Scroll) -> nsh_core::prelude::Scroll {
+        use nsh_core::prelude::{Styled, px};
+        element
+            .scrollbar(crate::native::scroll_area::scrollbar_theme())
+            .min_h(px(0.0))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Pure-layout composite recipes shared with thin TSX boundary components
+// (`Item*`, `Empty*`, `Sidebar*`)
+// ---------------------------------------------------------------------------
+
+/// Visual surface of an `Item` list row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum ItemVariant {
+    #[default]
+    Default,
+    Outline,
+    Muted,
+    Warning,
+}
+
+/// Padding density of an `Item` list row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum ItemSize {
+    #[default]
+    Default,
+    Sm,
+}
+
+/// Computes the outer box classes for `Item`.
+pub fn item_box(
+    variant: ItemVariant,
+    size: ItemSize,
+    pressable: bool,
+    selected: bool,
+    disabled: bool,
+) -> String {
+    let variant_cls = match variant {
+        ItemVariant::Default => "border-transparent bg-transparent",
+        ItemVariant::Outline => "border-border",
+        ItemVariant::Muted => "border-transparent bg-muted/50",
+        ItemVariant::Warning => "border-warning-text",
+    };
+    let size_cls = match size {
+        ItemSize::Default => "gap-4 p-4",
+        ItemSize::Sm => "gap-2.5 px-4 py-3",
+    };
+    let pressable_cls = if pressable {
+        cn(&[
+            "hover:bg-accent/30 active:bg-accent/50 dark:hover:bg-accent/50 dark:active:bg-accent",
+            FOCUS_RING,
+        ])
+    } else {
+        String::new()
+    };
+    cn(&[
+        "flex-row items-center rounded-md border",
+        size_cls,
+        variant_cls,
+        &pressable_cls,
+        if selected { "bg-accent" } else { "" },
+        if disabled { "opacity-50" } else { "" },
+        MOTION_COLOR,
+    ])
+}
+
+/// Computes the leading media wrapper classes for `ItemMedia`.
+pub fn item_media_box(icon: bool) -> String {
+    cn(&[
+        "shrink-0 items-center justify-center self-start",
+        if icon {
+            "size-8 rounded-sm border border-border bg-muted"
+        } else {
+            ""
+        },
+    ])
+}
+
+/// Container classes for `Empty`.
+pub const EMPTY_BOX_CLASS: &str =
+    "min-w-0 items-center justify-center gap-6 rounded-lg border border-dashed border-border p-6";
+
+/// Returns the container classes for `Empty`.
+pub const fn empty_box() -> &'static str {
+    EMPTY_BOX_CLASS
+}
+
+/// Computes the media wrapper classes for `EmptyMedia`.
+pub fn empty_media_box(icon: bool) -> String {
+    cn(&[
+        "mb-2 items-center justify-center",
+        if icon { "size-10 rounded-lg bg-muted" } else { "" },
+    ])
+}
+
+/// Height preset of a `SidebarMenuButton`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum SidebarMenuButtonSize {
+    #[default]
+    Default,
+    Sm,
+    Lg,
+}
+
+/// Computes the outer box classes for `SidebarMenuButton`.
+pub fn sidebar_menu_button_box(
+    size: SidebarMenuButtonSize,
+    is_active: bool,
+    disabled: bool,
+) -> String {
+    let size_cls = match size {
+        SidebarMenuButtonSize::Default => "h-8",
+        SidebarMenuButtonSize::Sm => "h-7",
+        SidebarMenuButtonSize::Lg => "h-12",
+    };
+    cn(&[
+        "min-w-0 flex-row items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent active:bg-sidebar-accent",
+        size_cls,
+        if is_active { "bg-sidebar-accent" } else { "" },
+        if disabled { "opacity-50" } else { "" },
+        MOTION_COLOR,
+        FOCUS_RING,
+    ])
+}
+
+/// Computes the label text classes for `SidebarMenuButton`.
+pub fn sidebar_menu_button_text(size: SidebarMenuButtonSize, is_active: bool) -> String {
+    cn(&[
+        "min-w-0 flex-1 line-clamp-1",
+        if size == SidebarMenuButtonSize::Sm {
+            "text-xs"
+        } else {
+            "text-sm"
+        },
+        if is_active {
+            "font-medium text-sidebar-accent-foreground"
+        } else {
+            "text-sidebar-foreground"
+        },
+    ])
 }

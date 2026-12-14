@@ -1,9 +1,10 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { Text, View, type JSX, type ViewRef } from "nsh";
+import { Recipes } from "nsh-design/native";
 import { Icon, type IconName } from "./icon.tsx";
 import { ScrollArea } from "./scroll-area.tsx";
-import { cn, focusRing, Foreground, renderContent } from "./utils.tsx";
-import { motion } from "./motion.ts";
+import { Separator } from "./separator.tsx";
+import { cn, Foreground, renderContent } from "./utils.tsx";
 
 /** shadcn/ui's Sidebar: the `sidebar` surface with its `sidebar-border` edge. Its width comes from its column. */
 export function Sidebar(props: { testID?: string; class?: string; children?: JSX.Element }) {
@@ -31,8 +32,8 @@ export function SidebarFooter(props: { class?: string; children?: JSX.Element })
   return <View class={cn("gap-2 p-2", props.class)}>{props.children}</View>;
 }
 
-export function SidebarSeparator() {
-  return <View accessibilityElementsHidden class="mx-2 h-px shrink-0 bg-sidebar-border" />;
+export function SidebarSeparator(props: { class?: string } = {}) {
+  return <Separator class={cn("mx-2 w-auto bg-sidebar-border", props.class)} />;
 }
 
 export function SidebarGroup(props: { testID?: string; children?: JSX.Element }) {
@@ -72,16 +73,10 @@ export interface SidebarMenuButtonProps {
   children?: JSX.Element;
 }
 
-const BUTTON_SIZES = { default: "h-8", sm: "h-7", lg: "h-12" } as const;
-
 /** shadcn/ui's SidebarMenuButton: a row lit in `sidebar-accent` under the pointer and while active. */
 export function SidebarMenuButton(props: SidebarMenuButtonProps) {
-  const text = () =>
-    cn(
-      "min-w-0 flex-1 line-clamp-1",
-      props.size === "sm" ? "text-xs" : "text-sm",
-      props.isActive ? "font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground",
-    );
+  const size = () => props.size ?? "default";
+  const text = () => Recipes.sidebarMenuButtonText(size(), Boolean(props.isActive));
   return (
     <View
       testID={props.testID}
@@ -94,12 +89,7 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
       accessibilityState={{ selected: Boolean(props.isActive), disabled: Boolean(props.disabled) }}
       onPress={props.disabled ? undefined : props.onPress}
       class={cn(
-        "min-w-0 flex-row items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent active:bg-sidebar-accent",
-        BUTTON_SIZES[props.size ?? "default"],
-        props.isActive && "bg-sidebar-accent",
-        props.disabled && "opacity-50",
-        motion.color,
-        focusRing,
+        Recipes.sidebarMenuButtonBox(size(), Boolean(props.isActive), Boolean(props.disabled)),
         props.class,
       )}
     >
