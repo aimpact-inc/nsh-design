@@ -35,10 +35,13 @@ pub use native::{
     CardFooter, CardFooterElement, CardFooterProps, CardHeader, CardHeaderElement,
     CardHeaderProps, CardProps, CardSizeCtx, CardTitle, CardTitleElement, CardTitleProps,
     ForegroundCtx, Icon, IconButton, IconButtonElement, IconButtonEvent, IconButtonProps,
-    IconElement, IconProps, Spinner, SpinnerElement, SpinnerProps, StatusIcon, StatusIconElement,
-    StatusIconProps, Text, TextElement, TextProps, badge, button, card, card_action, card_content,
-    card_description, card_footer, card_header, card_title, icon, icon_button, provide_foreground,
-    resolve_text_base_style, spinner, status_icon, text, use_card_size, use_foreground,
+    IconElement, IconProps, OverlayGuard, OverlayTracker, POPUP_ITEM_BASE,
+    POPUP_ITEM_DESKTOP_MIN_HEIGHT, POPUP_SURFACE_BASE, Spinner, SpinnerElement, SpinnerProps,
+    StatusIcon, StatusIconElement, StatusIconProps, Text, TextElement, TextProps, acquire_overlay,
+    badge, button, card, card_action, card_content, card_description, card_footer, card_header,
+    card_title, icon, icon_button, overlay_count, overlay_open, popup_item, popup_item_for,
+    popup_item_with_touch_row, popup_surface, provide_foreground, resolve_text_base_style,
+    spinner, status_icon, text, track_overlay, use_card_size, use_foreground,
 };
 pub use recipes::{
     BadgeStyle, BadgeVariant, ButtonFinish, ButtonSize, ButtonStyle, ButtonVariant, CardSize,
@@ -74,6 +77,7 @@ pub use touch::{
 fn native(registry: &mut Registry) {
     registry.module::<DesignRuntime>();
     registry.module::<Recipes>();
+    registry.module::<OverlayTracker>();
     registry.register::<Card>();
     registry.register::<CardHeader>();
     registry.register::<CardTitle>();

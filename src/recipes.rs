@@ -932,4 +932,27 @@ impl Recipes {
             has_explicit_size.unwrap_or(false),
         )
     }
+
+    /// Computes the shared popup surface classes (`bg-popover`, hairline border, `rounded-md`,
+    /// `shadow-md`, popup transition) from the single Rust recipe authority.
+    pub fn popup_surface() -> String {
+        crate::native::popup::popup_surface()
+    }
+
+    /// Computes the shared popup item row classes honoring phone touch targets (`min-h-11` on iOS,
+    /// `min-h-12` on Android, `min-h-8` on desktop) from the single Rust recipe authority.
+    pub fn popup_item(desktop: Option<bool>, os: Option<String>) -> String {
+        let desktop = desktop.unwrap_or(true);
+        let platform_os = match os.as_deref().map(str::to_ascii_lowercase).as_deref() {
+            Some("android") => nsh_core::platform::Os::Android,
+            Some("ios") => nsh_core::platform::Os::Ios,
+            Some("macos") => nsh_core::platform::Os::MacOs,
+            Some("windows") => nsh_core::platform::Os::Windows,
+            Some("linux") => nsh_core::platform::Os::Linux,
+            Some("web") => nsh_core::platform::Os::Web,
+            _ if desktop => nsh_core::platform::Os::MacOs,
+            _ => nsh_core::platform::Os::Ios,
+        };
+        crate::native::popup::popup_item_for(desktop, platform_os)
+    }
 }

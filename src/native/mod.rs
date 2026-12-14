@@ -5,6 +5,8 @@ pub mod button;
 pub mod card;
 pub mod foreground;
 pub mod icon;
+pub mod overlay;
+pub mod popup;
 pub mod spinner;
 pub mod typography;
 
@@ -26,5 +28,12 @@ pub use card::{
 };
 pub use foreground::{ForegroundCtx, provide_foreground, use_foreground};
 pub use icon::{Icon, IconElement, IconProps, icon};
+pub use overlay::{
+    OverlayGuard, OverlayTracker, acquire_overlay, overlay_count, overlay_open, track_overlay,
+};
+pub use popup::{
+    POPUP_ITEM_BASE, POPUP_ITEM_DESKTOP_MIN_HEIGHT, POPUP_SURFACE_BASE, popup_item, popup_item_for,
+    popup_item_with_touch_row, popup_surface,
+};
 pub use spinner::{Spinner, SpinnerElement, SpinnerProps, spinner};
 pub use typography::{Text, TextElement, TextProps, resolve_text_base_style, text};
