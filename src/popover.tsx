@@ -1,10 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { signal, type JSX } from "nsh";
-import { Popover as BasePopover } from "nsh/base";
-import { trackOverlay } from "./overlay.ts";
-import { popupSurface } from "./popup.ts";
-import { cn } from "./utils.tsx";
-import { motion } from "./motion.ts";
+import { type JSX, type ViewRef } from "nsh";
+import { Popover as NativePopover } from "nsh-design/native";
 
 export interface PopoverProps {
   /** What opens it (shadcn/ui's `PopoverTrigger asChild`). */
@@ -12,8 +8,17 @@ export interface PopoverProps {
   open?: boolean | null;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  onOpen?: () => void;
+  onClose?: () => void;
+  onCancel?: () => void;
   placement?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
+  offset?: number;
+  margin?: number;
+  closeOnEscape?: boolean;
+  closeOnPressOutside?: boolean;
+  /** External anchor element to position the popup against instead of the trigger. */
+  anchor?: ViewRef | null;
   testID?: string;
   /** Width and layout of the content (`w-72` by default, as shadcn/ui's). */
   class?: string;
@@ -23,26 +28,26 @@ export interface PopoverProps {
 
 /** shadcn/ui's Popover on `nsh/base`'s: the kit's popup surface, `p-4`, anchored to its trigger. */
 export function Popover(props: PopoverProps) {
-  const shown = signal(Boolean(props.defaultOpen));
-  trackOverlay(() => props.open ?? shown());
   return (
-    <BasePopover
+    <NativePopover
       testID={props.testID}
       open={props.open}
-      defaultOpen={props.defaultOpen}
+      defaultOpen={Boolean(props.defaultOpen)}
       placement={props.placement ?? "bottom"}
       align={props.align ?? "center"}
-      offset={4}
+      offset={props.offset ?? 4}
+      margin={props.margin ?? 0}
+      closeOnEscape={props.closeOnEscape ?? true}
+      closeOnPressOutside={props.closeOnPressOutside ?? true}
+      anchor={props.anchor}
       trigger={props.trigger}
-      popupClass={cn(popupSurface, "w-72 gap-2 p-4", props.class)}
-      popupStartingClass={motion.popupHidden}
-      popupEndingClass={motion.popupHidden}
-      onOpenChange={(e) => {
-        shown.set(e.open);
-        props.onOpenChange?.(e.open);
-      }}
+      popupClass={props.class}
+      onOpenChange={(e) => props.onOpenChange?.(e.open)}
+      onOpen={props.onOpen}
+      onClose={props.onClose}
+      onCancel={props.onCancel}
     >
       {props.children}
-    </BasePopover>
+    </NativePopover>
   );
 }
