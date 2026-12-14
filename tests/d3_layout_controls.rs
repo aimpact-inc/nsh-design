@@ -1765,3 +1765,198 @@ fn icon_button_preserves_full_dev_ui_parity() {
         Some(true)
     );
 }
+
+#[component]
+fn ResizableEdgeCasesFixture() -> impl IntoElement {
+    let show_a = signal(true);
+    let show_b = signal(true);
+    let zero_sizes = signal(Vec::<f32>::new());
+    let explicit_sizes = signal(Vec::<f32>::new());
+
+    view()
+        .app_class("flex-1 gap-4 bg-background p-4")
+        .child(
+            view()
+                .app_class("flex-row gap-2")
+                .child(
+                    button()
+                        .test_id("toggle-a")
+                        .on_press(move |_: &()| show_a.set(!show_a.get_untracked()))
+                        .child("Toggle A"),
+                )
+                .child(
+                    button()
+                        .test_id("toggle-b")
+                        .on_press(move |_: &()| show_b.set(!show_b.get_untracked()))
+                        .child("Toggle B"),
+                ),
+        )
+        // Group 1: zero-sized visible panel (minSize=0, size=0) with auto handle
+        .child(
+            resizable_panel_group()
+                .test_id("zero-group")
+                .app_class("h-24 w-[401px]")
+                .handle_accessibility_label("Resize zero group")
+                .handle_test_id("zero-handle")
+                .keyboard_step(px(25.0))
+                .on_resize(move |sizes: &Vec<Points>| {
+                    zero_sizes.set(sizes.iter().map(|p| p.0).collect());
+                })
+                .child(
+                    resizable_panel()
+                        .test_id("zero-left")
+                        .size(px(0.0))
+                        .min_size(px(0.0))
+                        .child(text("Zero left")),
+                )
+                .child(
+                    resizable_panel()
+                        .test_id("zero-right")
+                        .min_size(px(100.0))
+                        .child(text("Zero right")),
+                ),
+        )
+        // Group 2: A, H1, B, H2, C explicit handles with dynamic panel visibility
+        .child(
+            resizable_panel_group()
+                .test_id("explicit-vis-group")
+                .app_class("h-24 w-[602px]")
+                .handle_accessibility_label("Resize explicit group")
+                .keyboard_step(px(20.0))
+                .on_resize(move |sizes: &Vec<Points>| {
+                    explicit_sizes.set(sizes.iter().map(|p| p.0).collect());
+                })
+                .child(
+                    resizable_panel()
+                        .test_id("panel-a")
+                        .visible(show_a)
+                        .size(px(200.0))
+                        .min_size(px(100.0))
+                        .child(text("Panel A")),
+                )
+                .child(resizable_handle().test_id("handle-1"))
+                .child(
+                    resizable_panel()
+                        .test_id("panel-b")
+                        .visible(show_b)
+                        .size(px(200.0))
+                        .min_size(px(100.0))
+                        .child(text("Panel B")),
+                )
+                .child(resizable_handle().test_id("handle-2"))
+                .child(
+                    resizable_panel()
+                        .test_id("panel-c")
+                        .min_size(px(100.0))
+                        .child(text("Panel C")),
+                ),
+        )
+        .child(text(move || {
+            format!(
+                "Zero:{:?}|Explicit:{:?}",
+                zero_sizes.get(),
+                explicit_sizes.get()
+            )
+        }))
+}
+
+#[test]
+fn resizable_supports_zero_sized_visible_panels_and_remaps_explicit_handles_when_panels_hide() {
+    let mut app = Headless::start(desktop_config::<ResizableEdgeCasesFixture>(
+        Os::Linux,
+        false,
+        false,
+    ))
+    .expect("start resizable edge cases fixture");
+    app.first_render().expect("first render");
+
+    // 1. Zero-sized visible panel still mounts its auto handle and can be expanded from 0 -> 50 and back to 0 -> 40.
+    let zero_w = |a: &Headless| {
+        a.screen()
+            .layout("id:zero-left")
+            .unwrap()
+            .map_or(0.0, |l| l.bounds.size.width.0.round())
+    };
+    assert_eq!(zero_w(&app), 0.0);
+    assert!(
+        app.screen().layout("id:zero-handle-0").unwrap().is_some(),
+        "auto handle must appear even when a visible panel starts at size 0"
+    );
+    app.drag(
+        "id:zero-handle-0",
+        point(px(50.0), px(0.0)),
+        nsh_testing::DragOptions::default(),
+    )
+    .expect("drag zero-left open");
+    assert!((zero_w(&app) - 50.0).abs() <= 2.0);
+    // Collapse back to 0 and expand again to prove post-layout 0 remains interactive.
+    app.drag(
+        "id:zero-handle-0",
+        point(px(-50.0), px(0.0)),
+        nsh_testing::DragOptions::default(),
+    )
+    .expect("drag zero-left back to 0");
+    assert_eq!(zero_w(&app), 0.0);
+    app.drag(
+        "id:zero-handle-0",
+        point(px(40.0), px(0.0)),
+        nsh_testing::DragOptions::default(),
+    )
+    .expect("re-expand zero-left from 0");
+    assert!((zero_w(&app) - 40.0).abs() <= 2.0);
+
+    // 2. Hiding A suppresses H1 and remaps H2 to separate B and C cleanly.
+    assert!(app.screen().layout("id:handle-1").unwrap().is_some());
+    assert!(app.screen().layout("id:handle-2").unwrap().is_some());
+
+    app.press("id:toggle-a").unwrap();
+    assert!(
+        app.screen().layout("id:handle-1").unwrap().is_none(),
+        "H1 must be suppressed when leading panel A is hidden"
+    );
+    assert!(
+        app.screen().layout("id:handle-2").unwrap().is_some(),
+        "H2 must remain active between visible panels B and C"
+    );
+    let b_before = layout_size(&app, "id:panel-b").0;
+    app.drag(
+        "id:handle-2",
+        point(px(40.0), px(0.0)),
+        nsh_testing::DragOptions::default(),
+    )
+    .expect("drag remapped H2 between B and C");
+    let b_after = layout_size(&app, "id:panel-b").0;
+    assert!(
+        (b_after - b_before - 40.0).abs() <= 2.0,
+        "H2 should resize B|C after A hides: before={b_before}, after={b_after}"
+    );
+
+    // 3. Restore A and hide B: H1 owns the collapsed A|C boundary while duplicate H2 is suppressed.
+    app.press("id:toggle-a").unwrap();
+    app.press("id:toggle-b").unwrap();
+    assert!(
+        app.screen().layout("id:handle-1").unwrap().is_some(),
+        "H1 must remain active for collapsed A|C boundary: a={:?}, b={:?}, c={:?}, h1={:?}, h2={:?}",
+        app.screen().layout("id:panel-a").unwrap(),
+        app.screen().layout("id:panel-b").unwrap(),
+        app.screen().layout("id:panel-c").unwrap(),
+        app.screen().layout("id:handle-1").unwrap(),
+        app.screen().layout("id:handle-2").unwrap(),
+    );
+    assert!(
+        app.screen().layout("id:handle-2").unwrap().is_none(),
+        "duplicate H2 must be suppressed when middle panel B is hidden"
+    );
+    let a_before = layout_size(&app, "id:panel-a").0;
+    app.drag(
+        "id:handle-1",
+        point(px(30.0), px(0.0)),
+        nsh_testing::DragOptions::default(),
+    )
+    .expect("drag H1 across A|C when B is hidden");
+    let a_after = layout_size(&app, "id:panel-a").0;
+    assert!(
+        (a_after - a_before - 30.0).abs() <= 2.0,
+        "H1 should resize A|C when B is hidden: before={a_before}, after={a_after}"
+    );
+}

@@ -289,10 +289,33 @@ impl GroupModel {
         self.explicit_handles.retain(|&existing| existing != id);
     }
 
+    /// Maps an explicit handle `handle_id` to the visible panel boundary index `ix` (separating
+    /// `self.ids[ix]` and `self.ids[ix + 1]`). Returns `None` when the handle does not separate
+    /// two adjacent visible panels (for example, an adjacent panel was hidden via `visible = false`,
+    /// or another explicit handle already owns the same collapsed boundary).
     fn handle_index_of(&self, handle_id: u64) -> Option<usize> {
-        self.explicit_handles
-            .iter()
-            .position(|&existing| existing == handle_id)
+        if self.ids.len() < 2 {
+            return None;
+        }
+        for (ix, pair) in self.ids.windows(2).enumerate() {
+            let owner = if pair[0] < pair[1] {
+                self.explicit_handles
+                    .iter()
+                    .copied()
+                    .filter(|&h| h > pair[0] && h < pair[1])
+                    .min()
+            } else {
+                self.explicit_handles
+                    .iter()
+                    .copied()
+                    .filter(|&h| h < pair[0] && h > pair[1])
+                    .max()
+            };
+            if owner == Some(handle_id) {
+                return Some(ix);
+            }
+        }
+        None
     }
 
     fn set_panel_props(&mut self, id: u64, props: PanelConfig) {
@@ -304,6 +327,9 @@ impl GroupModel {
         }
         if entry.props.size != props.size {
             entry.dragged = None;
+        }
+        if !props.visible {
+            entry.frame = None;
         }
         entry.props = props;
         self.sync();
@@ -334,7 +360,10 @@ impl GroupModel {
 
     fn start(&self, frame: Option<Bounds<Points>>) -> Option<Points> {
         frame
-            .filter(|f| f.size.along(self.axis) > Points::ZERO)
+            .filter(|f| {
+                let len = f.size.along(self.axis);
+                len.is_finite() && len >= Points::ZERO
+            })
             .map(|f| f.origin.along(self.axis))
     }
 
@@ -403,7 +432,8 @@ impl GroupModel {
             .iter()
             .map(|&id| {
                 let frame = self.entry(id)?.frame?;
-                Some(frame.size.along(self.axis)).filter(|&len| len > Points::ZERO)
+                Some(frame.size.along(self.axis))
+                    .filter(|&len| len.is_finite() && len >= Points::ZERO)
             })
             .collect()
     }
@@ -1129,7 +1159,13 @@ pub fn ResizableHandle(
             .get_untracked()
             .unwrap_or_else(|| group.direction.get_untracked());
         let axis = effective_direction.to_axis();
-        let is_disabled = computed(move || props.disabled.get() || group.disabled.get());
+        let g_active = group.clone();
+        let is_active = computed(move || {
+            g_active.tick.get();
+            g_active.model.borrow().handle_index_of(handle_id).is_some()
+        });
+        let is_disabled =
+            computed(move || props.disabled.get() || group.disabled.get() || !is_active.get());
         let a11y_label = {
             let group_label = group.handle_accessibility_label;
             move || {
@@ -1233,9 +1269,9 @@ pub fn ResizableHandle(
                 g_act.emit_report(report);
             })
             .on_drag_start(move |_: &()| {
-                cx.emit(ResizableHandleEvent::DragStart);
                 let ix = g_start.model.borrow().handle_index_of(handle_id);
                 if let Some(ix) = ix {
+                    cx.emit(ResizableHandleEvent::DragStart);
                     g_start.edit(|m| m.start_drag(ix));
                 }
             })
@@ -1251,25 +1287,30 @@ pub fn ResizableHandle(
             .on_state_change(move |&state: &ResizeHandleState| {
                 cx.emit(ResizableHandleEvent::StateChange(state));
             })
-            .style_with(move |s| match axis {
-                Axis::Horizontal => s
-                    .relative()
-                    .flex_shrink(0.0)
-                    .h_full()
-                    .top(px(0.0))
-                    .bottom(px(0.0))
-                    .left(px(0.0))
-                    .ml(-HANDLE_PADDING)
-                    .mr(-HANDLE_PADDING),
-                Axis::Vertical => s
-                    .relative()
-                    .flex_shrink(0.0)
-                    .w_full()
-                    .left(px(0.0))
-                    .right(px(0.0))
-                    .top(px(0.0))
-                    .mt(-HANDLE_PADDING)
-                    .mb(-HANDLE_PADDING),
+            .style_with(move |s| {
+                if !is_active.get() {
+                    return s.hidden();
+                }
+                match axis {
+                    Axis::Horizontal => s
+                        .relative()
+                        .flex_shrink(0.0)
+                        .h_full()
+                        .top(px(0.0))
+                        .bottom(px(0.0))
+                        .left(px(0.0))
+                        .ml(-HANDLE_PADDING)
+                        .mr(-HANDLE_PADDING),
+                    Axis::Vertical => s
+                        .relative()
+                        .flex_shrink(0.0)
+                        .w_full()
+                        .left(px(0.0))
+                        .right(px(0.0))
+                        .top(px(0.0))
+                        .mt(-HANDLE_PADDING)
+                        .mb(-HANDLE_PADDING),
+                }
             })
             .child(render_handle_indicator(effective_direction, with_handle))
             .into_element();
