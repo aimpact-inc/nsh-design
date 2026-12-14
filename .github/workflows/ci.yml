@@ -69,8 +69,20 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: ${{ runner.os }}-rust-${{ hashFiles('Cargo.toml', 'examples/gallery-rs/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-rust-
       - name: Verify nsh-base feature and pure-Rust dependency hygiene
         run: |
           tree="$(cargo tree -e features -i nsh-base)"
