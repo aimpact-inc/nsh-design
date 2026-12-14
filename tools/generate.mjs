@@ -252,6 +252,8 @@ const iconEntries = names.map(name => {
 emit(
   dest + "/lucide.ts",
   assetsHeader +
+    `export const iconViewBox = ${JSON.stringify(assets.lucide.viewBox)};\n` +
+    `export const iconStrokeWidth = ${JSON.stringify(assets.lucide.strokeWidth)};\n` +
     "export const shapes = {\n" +
     iconEntries.map(({ name, body }) => `  "${name}": \`${body}\`,`).join("\n") +
     "\n} as const;\n",

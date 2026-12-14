@@ -1,14 +1,14 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
 import { cn, Foreground } from "./utils.tsx";
 import { Image } from "nsh";
-import { shapes } from "./generated/lucide.ts";
+import { iconStrokeWidth, iconViewBox, shapes } from "./generated/lucide.ts";
 
 const urls = new Map<IconName, string>();
 
 function iconURL(name: IconName) {
   const existing = urls.get(name);
   if (existing) return existing;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="${iconViewBox}" fill="none" stroke="#000" stroke-width="${iconStrokeWidth}" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</svg>`;
   const url = "data:image/svg+xml," + encodeURIComponent(svg);
   urls.set(name, url);
   return url;

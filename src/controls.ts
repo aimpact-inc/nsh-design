@@ -25,7 +25,15 @@ export function setControlDefaults(value: ControlDefaults): void {
 }
 
 export function controlDefaults(): ControlDefaults {
-  return defaults();
+  const current = defaults();
+  return {
+    ...current,
+    cardRadius: current.cardRadius ?? defaultControlSettings.cardRadius,
+    radioIndicator: current.radioIndicator ?? defaultControlSettings.radioIndicator,
+    statusColors: current.statusColors ?? defaultControlSettings.statusColors,
+    progressColor: current.progressColor ?? defaultControlSettings.progressColor,
+    darkSelection: current.darkSelection ?? defaultControlSettings.darkSelection,
+  };
 }
 
 // Small text on a tint needs more contrast than the fill of the same color.
@@ -34,5 +42,5 @@ const separate: typeof shared = statusTextClasses.separateText;
 
 /** Read inside reactive expressions so mounted controls follow the host's text palette. */
 export function statusText() {
-  return (defaults().statusColors ?? defaultControlSettings.statusColors) === "separate-text" ? separate : shared;
+  return controlDefaults().statusColors === "separate-text" ? separate : shared;
 }
