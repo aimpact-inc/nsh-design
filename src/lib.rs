@@ -272,6 +272,8 @@ fn native(registry: &mut Registry) {
     registry.register::<ContextMenu>();
     registry.register::<DropdownMenuItem>();
     registry.register::<DropdownMenuCheckboxItem>();
+    registry.register::<DropdownMenuItemContent>();
+    registry.register::<DropdownMenuItemIndicator>();
     registry.register::<DropdownMenuLabel>();
     registry.register::<DropdownMenuSeparator>();
     registry.register::<DropdownMenuShortcut>();
@@ -305,7 +307,9 @@ pub use native::{
     ContextMenuShortcut, ContextMenuShortcutElement, ContextMenuShortcutProps, ContextMenuSub,
     ContextMenuSubElement, ContextMenuSubEvent, ContextMenuSubProps, DropdownMenu,
     DropdownMenuCheckboxItem, DropdownMenuCheckboxItemElement, DropdownMenuCheckboxItemProps,
-    DropdownMenuElement, DropdownMenuEvent, DropdownMenuItem, DropdownMenuItemElement,
+    DropdownMenuElement, DropdownMenuEvent, DropdownMenuItem, DropdownMenuItemContent,
+    DropdownMenuItemContentElement, DropdownMenuItemContentProps, DropdownMenuItemElement,
+    DropdownMenuItemIndicator, DropdownMenuItemIndicatorElement, DropdownMenuItemIndicatorProps,
     DropdownMenuItemProps, DropdownMenuLabel, DropdownMenuLabelElement, DropdownMenuLabelProps,
     DropdownMenuProps, DropdownMenuSeparator, DropdownMenuSeparatorElement,
     DropdownMenuSeparatorProps, DropdownMenuShortcut, DropdownMenuShortcutElement,

@@ -69,6 +69,23 @@ describe("overlay accessibility and focus", () => {
     await app.waitFor("id:free-select >> text:Green");
   });
 
+  test("a Select whose value is undefined keeps its own choice", async () => {
+    const app = await open("./overlays.fixture.tsx", OPEN);
+    await app.press("id:unset-select");
+    await app.press("role:option[Large]");
+    await app.waitFor("id:unset-select >> text:Large");
+  });
+
+  for (const [item, done] of [["demo-delete", "delete row"], ["demo-pin", "pin row"]] as const) {
+    test(`${item} runs its onSelect before the menu's onOpenChange(false)`, async () => {
+      const app = await open("./overlays.fixture.tsx", OPEN);
+      await app.press("id:open-menu");
+      await app.press(`id:${item}`);
+      await app.waitFor("id:demo-delete", { state: "gone" });
+      await app.waitFor(`text:Chosen: ${done}`);
+    });
+  }
+
   test("a DropdownMenuSub's row is a menu item named by its label, and opens its items", async () => {
     const app = await open("./overlays.fixture.tsx", OPEN);
     await app.press("id:open-menu");

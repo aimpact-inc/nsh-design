@@ -1,18 +1,19 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { signal, type JSX } from "nsh";
-import { Menu as BaseMenu } from "nsh/base";
+import { Menu as BaseMenu, MenuItem as BaseMenuItem } from "nsh/base";
 import {
-  DropdownMenuCheckboxItem as NativeDropdownMenuCheckboxItem,
-  DropdownMenuItem as NativeDropdownMenuItem,
+  DropdownMenuItemContent,
+  DropdownMenuItemIndicator,
   DropdownMenuLabel as NativeDropdownMenuLabel,
   DropdownMenuSeparator as NativeDropdownMenuSeparator,
   DropdownMenuShortcut as NativeDropdownMenuShortcut,
   DropdownMenuSub as NativeDropdownMenuSub,
+  Recipes,
 } from "nsh-design/native";
 import { type IconName } from "./icon.tsx";
 import { motion } from "./motion.ts";
 import { trackOverlay } from "./overlay.ts";
-import { popupSurface } from "./popup.ts";
+import { popupItem, popupSurface } from "./popup.ts";
 import { cn } from "./utils.tsx";
 
 export interface DropdownMenuProps {
@@ -34,7 +35,7 @@ export interface DropdownMenuProps {
 /**
  * shadcn/ui's DropdownMenu on `nsh/base`'s `Menu`, which owns placement, focus, typeahead, submenus and dismissal.
  * Mounting `nsh/base`'s `Menu` directly keeps `trigger` at a single JS slot hop so `nsh-core`'s `slot_target_of`
- * adopts the trigger element's presses and anchor rect, while all menu rows/submenus, popup recipes, and single-owner
+ * adopts the trigger element's presses and anchor rect, while row contents, submenus, popup recipes, and single-owner
  * `overlayOpen()` bookkeeping run in Rust (`nsh-design/native`). Leaves immediately (no `popupEndingClass`) so a dialog
  * opened by an item receives the very first Escape (PR #2827 review).
  */
@@ -87,40 +88,32 @@ export interface DropdownMenuItemProps {
   children: string;
 }
 
-/** One command of a menu: an optional icon, its text and its shortcut. */
+/**
+ * One command of a menu: an optional icon, its text and its shortcut. The row is `nsh/base`'s `MenuItem`, as the menu
+ * is `nsh/base`'s `Menu`, so `onSelect` runs before the menu's `onOpenChange(false)`.
+ */
 export function DropdownMenuItem(props: DropdownMenuItemProps) {
-  if (!("leading" in props)) {
-    return (
-      <NativeDropdownMenuItem
-        testID={props.testID}
+  const destructive = () => props.variant === "destructive";
+  return (
+    <BaseMenuItem
+      testID={props.testID}
+      disabled={Boolean(props.disabled)}
+      destructive={destructive()}
+      closeOnSelect={props.closeOnSelect ?? true}
+      accessibilityLabel={props.accessibilityLabel ?? (props.description === undefined ? props.children : `${props.children}, ${props.description}`)}
+      onSelect={props.onSelect}
+      class={cn(popupItem, destructive() && Recipes.menuItemDestructive())}
+    >
+      <DropdownMenuItemContent
         label={props.children}
         description={props.description}
         icon={props.icon}
+        leading={props.leading}
         trailingIcon={props.trailingIcon}
-        variant={props.variant ?? "default"}
-        disabled={Boolean(props.disabled)}
-        closeOnSelect={props.closeOnSelect ?? true}
         shortcut={props.shortcut}
-        accessibilityLabel={props.accessibilityLabel}
-        onSelect={props.onSelect}
+        variant={props.variant ?? "default"}
       />
-    );
-  }
-  return (
-    <NativeDropdownMenuItem
-      testID={props.testID}
-      label={props.children}
-      description={props.description}
-      icon={props.icon}
-      leading={props.leading}
-      trailingIcon={props.trailingIcon}
-      variant={props.variant ?? "default"}
-      disabled={Boolean(props.disabled)}
-      closeOnSelect={props.closeOnSelect ?? true}
-      shortcut={props.shortcut}
-      accessibilityLabel={props.accessibilityLabel}
-      onSelect={props.onSelect}
-    />
+    </BaseMenuItem>
   );
 }
 
@@ -139,16 +132,20 @@ export interface DropdownMenuCheckboxItemProps {
 /** A menu item with a check (or a radio dot) in its leading slot (shadcn/ui's `pl-8` indicator column). */
 export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
   return (
-    <NativeDropdownMenuCheckboxItem
+    <BaseMenuItem
       testID={props.testID}
-      label={props.children}
+      role={props.indicator === "radio" ? "menuitemradio" : undefined}
       checked={props.checked}
       disabled={Boolean(props.disabled)}
       closeOnSelect={props.closeOnSelect ?? true}
-      indicator={props.indicator ?? "check"}
-      shortcut={props.shortcut}
+      accessibilityLabel={props.children}
       onSelect={props.onSelect}
-    />
+      class={popupItem}
+      indicatorClass={Recipes.menuIndicator()}
+      indicator={<DropdownMenuItemIndicator checked={props.checked} indicator={props.indicator ?? "check"} />}
+    >
+      <DropdownMenuItemContent label={props.children} shortcut={props.shortcut} />
+    </BaseMenuItem>
   );
 }
 

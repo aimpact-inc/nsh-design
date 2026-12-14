@@ -29,27 +29,10 @@ export interface SelectProps {
  * as `items`, not `SelectItem` children: `nsh/base` builds the list.
  */
 export function Select(props: SelectProps) {
-  if ("value" in props) {
-    return (
-      <NativeSelect
-        items={props.items}
-        value={props.value ?? null}
-        defaultValue={props.defaultValue ?? undefined}
-        placeholder={props.placeholder}
-        size={props.size ?? "default"}
-        disabled={Boolean(props.disabled)}
-        invalid={Boolean(props.invalid)}
-        accessibilityLabel={props.accessibilityLabel}
-        accessibilityDescribedBy={props.accessibilityDescribedBy}
-        triggerTestId={props.testID}
-        triggerClass={props.class}
-        onValueChange={(e) => props.onValueChange?.(e.value)}
-      />
-    );
-  }
   return (
     <NativeSelect
       items={props.items}
+      value={props.value}
       defaultValue={props.defaultValue ?? undefined}
       placeholder={props.placeholder}
       size={props.size ?? "default"}
