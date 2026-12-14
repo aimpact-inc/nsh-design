@@ -61,3 +61,15 @@ pub fn icon_svg(name: &str) -> Option<String> {
         body
     ))
 }
+
+/// Builds standalone SVG markup for a bundled Lucide icon using `stroke="currentColor"` so
+/// `nsh_core::prelude::svg` inherits the active `text-*` foreground color natively.
+pub fn icon_svg_current_color(name: &str) -> Option<String> {
+    let body = icon_body(name)?;
+    Some(format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"{}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{}</svg>",
+        icons::VIEW_BOX,
+        icons::STROKE_WIDTH,
+        body
+    ))
+}

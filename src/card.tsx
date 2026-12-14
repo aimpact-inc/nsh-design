@@ -1,7 +1,17 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
 import { controlDefaults } from "./controls.ts";
-import { context, Text, View, type JSX } from "nsh";
-import { cn, renderContent } from "./utils.tsx";
+import { context, type JSX } from "nsh";
+import {
+  Card as NativeCard,
+  CardAction as NativeCardAction,
+  CardContent as NativeCardContent,
+  CardDescription as NativeCardDescription,
+  CardFooter as NativeCardFooter,
+  CardHeader as NativeCardHeader,
+  CardTitle as NativeCardTitle,
+  Recipes,
+} from "nsh-design/native";
+import { renderContent } from "./utils.tsx";
 
 /** `default` 24 pt of padding, `sm` 16 pt for dense panels, `xs` 12 pt for list cards and tiles. */
 export type CardSize = "default" | "sm" | "xs";
@@ -11,18 +21,6 @@ export type CardSize = "default" | "sm" | "xs";
  * (outlined in `warning`: something that waits on the user, an approval).
  */
 export type CardVariant = "default" | "muted" | "warning";
-
-const VARIANT_CLASSES: Readonly<Record<CardVariant, string>> = {
-  default: "border-border bg-card shadow-sm",
-  muted: "border-transparent bg-muted",
-  warning: "border-warning/60 bg-card shadow-sm",
-};
-
-const SIZE_CLASSES: Readonly<Record<CardSize, string>> = {
-  default: "gap-6 p-6",
-  sm: "gap-4 p-4",
-  xs: "gap-2 p-3",
-};
 
 const CardSizeContext = context<CardSize>("default");
 
@@ -37,12 +35,7 @@ export interface CardProps {
 
 /** Reuse the card surface on a view that has its own ref, role or layout contract. */
 export function cardVariants(options: Pick<CardProps, "variant" | "size"> = {}): string {
-  return cn(
-    "border",
-    controlDefaults().cardRadius === "xl" ? "rounded-xl" : "rounded-lg",
-    VARIANT_CLASSES[options.variant ?? "default"],
-    SIZE_CLASSES[options.size ?? "default"],
-  );
+  return Recipes.cardVariants(options.variant, options.size, controlDefaults().cardRadius);
 }
 
 /** A hairline border, light shadow, and padding determined by size. */
@@ -50,12 +43,14 @@ export function Card(props: CardProps) {
   const size = () => props.size ?? "default";
   return (
     <CardSizeContext.Provider value={size()}>
-      <View
+      <NativeCard
+        variant={props.variant}
+        size={size()}
         testID={props.testID}
-        class={cn(cardVariants({ size: size(), variant: props.variant }), props.class)}
+        class={props.class}
       >
         {props.children}
-      </View>
+      </NativeCard>
     </CardSizeContext.Provider>
   );
 }
@@ -66,41 +61,42 @@ export function Card(props: CardProps) {
  */
 export function CardHeader(props: { class?: string; action?: JSX.Element; children?: JSX.Element }) {
   // `in` tells whether the caller passed an action without building it a second time.
-  if (!("action" in props)) return <View class={cn("relative gap-1.5", props.class)}>{props.children}</View>;
+  if (!("action" in props)) {
+    return <NativeCardHeader class={props.class}>{props.children}</NativeCardHeader>;
+  }
   return (
-    <View class={cn("flex-row items-start gap-2", props.class)}>
-      <View class="min-w-0 flex-1 gap-1.5">{props.children}</View>
-      <View class="shrink-0">{props.action}</View>
-    </View>
+    <NativeCardHeader action={props.action} class={props.class}>
+      {props.children}
+    </NativeCardHeader>
   );
 }
 
 export function CardTitle(props: { level?: number; children?: JSX.Element }) {
   const size = CardSizeContext();
   return (
-    <Text
-      role="header"
-      accessibilityLevel={props.level ?? 2}
-      class={cn(size === "default" ? "text-base" : "text-sm", "font-semibold leading-snug text-card-foreground")}
-    >
+    <NativeCardTitle level={props.level ?? 2} size={size}>
       {props.children}
-    </Text>
+    </NativeCardTitle>
   );
 }
 
 export function CardDescription(props: { children?: JSX.Element }) {
-  return <View>{() => renderContent(props.children, "text-sm text-muted-foreground")}</View>;
+  return (
+    <NativeCardDescription>
+      {() => renderContent(props.children, "text-sm text-muted-foreground")}
+    </NativeCardDescription>
+  );
 }
 
 /** The header's trailing control (a button or menu), top-aligned. */
 export function CardAction(props: { children?: JSX.Element }) {
-  return <View class="absolute right-0 top-0">{props.children}</View>;
+  return <NativeCardAction>{props.children}</NativeCardAction>;
 }
 
 export function CardContent(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("gap-3", props.class)}>{props.children}</View>;
+  return <NativeCardContent class={props.class}>{props.children}</NativeCardContent>;
 }
 
 export function CardFooter(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("flex-row items-center gap-2", props.class)}>{props.children}</View>;
+  return <NativeCardFooter class={props.class}>{props.children}</NativeCardFooter>;
 }

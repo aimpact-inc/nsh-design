@@ -1,9 +1,6 @@
 // Adapted for NSH Design from nsh-dev-ui. See NOTICE.
-import { Button } from "nsh/base";
-import { Icon, type IconName } from "./icon.tsx";
-import { Tooltip } from "./tooltip.tsx";
-import { cn, focusRing } from "./utils.tsx";
-import { motion } from "./motion.ts";
+import { IconButton as NativeIconButton } from "nsh-design/native";
+import type { IconName } from "./icon.tsx";
 
 export interface IconButtonProps {
   icon: IconName;
@@ -22,23 +19,17 @@ export interface IconButtonProps {
 
 export function IconButton(props: IconButtonProps) {
   return (
-    <Tooltip content={props.label} shortcut={props.shortcut}>
-      <Button
-        testID={props.testID}
-        accessibilityLabel={props.label}
-        disabled={props.disabled}
-        expanded={props.expanded}
-        selected={props.active}
-        onPress={props.onPress}
-        class={cn(
-          "items-center justify-center rounded-lg hover:bg-muted disabled:opacity-40 selected:bg-primary/10",
-          props.compact ? "size-9" : "size-11",
-          motion.color,
-          focusRing,
-        )}
-      >
-        <Icon name={props.icon} size={props.size ?? 18} class={props.active ? "text-primary" : "text-foreground"} />
-      </Button>
-    </Tooltip>
+    <NativeIconButton
+      icon={props.icon}
+      label={props.label}
+      onPress={props.onPress}
+      active={props.active}
+      disabled={props.disabled}
+      expanded={props.expanded}
+      shortcut={props.shortcut}
+      size={props.size}
+      compact={props.compact}
+      testID={props.testID}
+    />
   );
 }

@@ -3,13 +3,15 @@
 //! Rust consumers own a [`RuntimeSettings`] (or [`ControlDefaults`]) value per app runtime.
 //! No process-global mutable state is stored by this crate.
 
+use nsh_core::prelude::{JsObject, PropEnum};
+
 use crate::families::{FontKind, resolve_font_family};
 use crate::generated::design::{self, StatusTextData};
 use crate::themes::{ColorScheme, Theme};
 use crate::tokens::{TokenMap, TokenValue, color_token};
 
 /// Card corner radius choice for host control defaults.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PropEnum)]
 pub enum CardRadius {
     Lg,
     Xl,
@@ -39,7 +41,7 @@ impl Default for CardRadius {
 }
 
 /// Radio selection dot presentation style.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PropEnum)]
 pub enum RadioIndicator {
     Solid,
     Ring,
@@ -69,9 +71,10 @@ impl Default for RadioIndicator {
 }
 
 /// Status text token strategy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PropEnum)]
 pub enum StatusColors {
     Shared,
+    #[prop(rename = "separate-text")]
     SeparateText,
 }
 
@@ -99,7 +102,7 @@ impl Default for StatusColors {
 }
 
 /// Progress indicator fill token choice.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PropEnum)]
 pub enum ProgressColor {
     Primary,
     Progress,
@@ -129,7 +132,7 @@ impl Default for ProgressColor {
 }
 
 /// Dark-mode selected button fill strategy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PropEnum)]
 pub enum DarkSelection {
     Accent,
     Input,
@@ -159,7 +162,7 @@ impl Default for DarkSelection {
 }
 
 /// Full host font fallback stacks corresponding to `ControlDefaults["fontStacks"]`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, JsObject)]
 pub struct FontStacks {
     pub sans: Option<String>,
     pub mono: Option<String>,
@@ -199,7 +202,7 @@ impl From<StatusTextData> for StatusTextClasses {
 }
 
 /// Owned per-runtime control defaults mirroring `ControlDefaults` in `src/controls.ts`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, JsObject)]
 pub struct ControlDefaults {
     pub title_font: Option<String>,
     pub field_font: Option<String>,

@@ -5,6 +5,7 @@
       "name": "nsh-design",
       "version": "0.3.2",
       "path": "../..",
+      "module": "nsh-design/native",
       "exports": {
         "nsh-design": "./src/index.ts",
         "nsh-design/icons": "./src/icon.tsx",

@@ -22,4 +22,12 @@ include = [
     "/tests/**/*",
 ]
 
+[dependencies]
+nsh-core = "0.9"
+nsh-base = { version = "0.9", default-features = false }
+
+[dev-dependencies]
+nsh-engine = { version = "0.9", default-features = false }
+nsh-testing = { version = "0.9", default-features = false }
+
 [workspace]

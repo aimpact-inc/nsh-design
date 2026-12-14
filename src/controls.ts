@@ -1,4 +1,5 @@
 import { signal } from "nsh";
+import { DesignRuntime } from "nsh-design/native";
 import { defaultControlSettings, statusTextClasses } from "./generated/design.ts";
 
 /** Set in the app's UI entry. Color and spacing values still belong in the app theme. */
@@ -19,9 +20,11 @@ export interface ControlDefaults {
 
 const defaults = signal<ControlDefaults>({});
 
-/** Replaces the defaults in this JS runtime. It never installs a theme or registers fonts. */
+/** Replaces the defaults in this runtime (both TSX helpers and native Rust controls). It never installs a theme or registers fonts. */
 export function setControlDefaults(value: ControlDefaults): void {
-  defaults.set({ ...value });
+  const next = { ...value };
+  defaults.set(next);
+  DesignRuntime.setControlDefaults(next);
 }
 
 export function controlDefaults(): ControlDefaults {
