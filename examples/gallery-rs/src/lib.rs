@@ -1,12 +1,14 @@
-//! Pure-Rust NSH consumer exercising the D1, D2, and D3 control vertical slices (`Card`, `Badge`,
-//! `StatusIcon`, `Button`, `IconButton`, `Icon`, `Spinner`, font-aware `Text`, `Field*`, `Input`,
-//! `Textarea`, `Checkbox`, `Switch`, `RadioGroup`/`RadioGroupItem`, `Progress`, `ProgressSegments`,
-//! `Meter`, `Alert`/`AlertTitle`/`AlertDescription`, `Avatar`, `Kbd`, `Skeleton`, `Select`,
-//! `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Tooltip`, `Separator`, `Toggle`/`ToggleGroup`,
-//! `Collapsible`/`CollapsibleTrigger`, `ResizablePanelGroup`/`ResizablePanel`, `ScrollArea`) plus
-//! live theme switching, `reset_theme()`, per-runtime `ControlDefaults`, and host-owned typed
-//! `.apply(...)` style handoffs (`card_style`, `input_style`, `alert_style`, `tabs_style`,
-//! `tab_style`) with zero QuickJS and zero opt-in shaders.
+//! Pure-Rust NSH consumer exercising the D1, D2, D3, and D4 control vertical slices (`Card`,
+//! `Badge`, `StatusIcon`, `Button`, `IconButton`, `Icon`, `Spinner`, font-aware `Text`, `Field*`,
+//! `Input`, `Textarea`, `Checkbox`, `Switch`, `RadioGroup`/`RadioGroupItem`, `Progress`,
+//! `ProgressSegments`, `Meter`, `Alert`/`AlertTitle`/`AlertDescription`, `Avatar`, `Kbd`,
+//! `Skeleton`, `Select`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Tooltip`, `Separator`,
+//! `Toggle`/`ToggleGroup`, `Collapsible`/`CollapsibleTrigger`,
+//! `ResizablePanelGroup`/`ResizablePanel`, `ScrollArea`, `Dialog`, `Sheet`, `Popover`,
+//! `DropdownMenu*`, `HoverCard`, and `Toaster`/`toast_success`) plus live theme switching,
+//! `reset_theme()`, per-runtime `ControlDefaults`, and host-owned typed `.apply(...)` style
+//! handoffs (`card_style`, `input_style`, `alert_style`, `tabs_style`, `tab_style`) with zero
+//! QuickJS and zero opt-in shaders.
 
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
@@ -14,18 +16,20 @@ use nsh_design::{
     AlertVariant, AvatarSize, BadgeVariant, ButtonSize, ButtonVariant, CardRadius, CardSize,
     CardVariant, CollapsibleOpen, CollapsibleTriggerLook, ControlDefaults, DarkSelection,
     DesignStyle, ProgressSegment, ProgressSegmentVariant, ProgressSize, ProgressTone,
-    RadioGroupValue, ResizableDirection, SelectItem, SelectValue, SeparatorOrientation,
+    RadioGroupValue, ResizableDirection, SelectItem, SelectValue, SeparatorOrientation, SheetSide,
     StatusColors, StatusTone, SwitchSize, TabsListVariant, TabsValue, ToggleGroupMode,
     ToggleGroupValue, TogglePressed, alert, alert_description, alert_style, alert_title,
     apply_design_theme, avatar, badge, button, card, card_content, card_description, card_footer,
     card_header, card_style, card_title, checkbox, checkbox_style, clamp_progress, collapsible,
-    collapsible_trigger, field, field_description, field_error, field_label, glass_tokens, icon,
-    icon_button, input, input_style, kbd, meter, meter_style, progress, progress_segments,
-    progress_style, radio_group, radio_group_item, radio_group_style, radio_item_style,
-    reset_control_defaults, reset_theme, resizable_panel, resizable_panel_group, scroll_area,
-    select, separator, set_control_defaults, skeleton, spinner, status_icon, switch, switch_style,
-    tab_style, tabs, tabs_content, tabs_list, tabs_style, tabs_trigger, text as design_text,
-    textarea, toggle, toggle_group, tooltip,
+    collapsible_trigger, dialog, dialog_body, dialog_description, dialog_footer, dialog_header,
+    dialog_title, dropdown_menu, dropdown_menu_item, field, field_description, field_error,
+    field_label, glass_tokens, hover_card, icon, icon_button, input, input_style, kbd, meter,
+    meter_style, overlay_open, popover, progress, progress_segments, progress_style, radio_group,
+    radio_group_item, radio_group_style, radio_item_style, reset_control_defaults, reset_theme,
+    resizable_panel, resizable_panel_group, scroll_area, select, separator, set_control_defaults,
+    sheet, sheet_content, sheet_header, sheet_title, skeleton, spinner, status_icon, switch,
+    switch_style, tab_style, tabs, tabs_content, tabs_list, tabs_style, tabs_trigger,
+    text as design_text, textarea, toast_success, toaster, toggle, toggle_group, tooltip,
 };
 
 /// Root pure-Rust gallery component compiling cleanly for desktop and `wasm32-unknown-unknown`.
@@ -56,6 +60,11 @@ pub fn App() -> impl IntoElement {
     let d3_bold = signal(false);
     let d3_align = signal(SharedString::from("left"));
     let d3_details_open = signal(false);
+
+    // D4 overlay state
+    let d4_dialog_open = signal(false);
+    let d4_sheet_open = signal(false);
+    let d4_menu_choice = signal(SharedString::from("none"));
 
     let _ = apply_design_theme(DesignStyle::Soft, [glass_tokens()]);
 
@@ -797,6 +806,115 @@ pub fn App() -> impl IntoElement {
                         ),
                     ),
             )
+            // D4 Overlays (`Dialog`, `Sheet`, `Popover`, `DropdownMenu`, `HoverCard`, `Toaster`)
+            .child(
+                card()
+                    .test_id("rs-d4-card")
+                    .size(CardSize::Sm)
+                    .child(
+                        card_header()
+                            .child(card_title().child("Overlays & Toaster (D4)"))
+                            .child(card_description().child(
+                                "Native Dialog, Sheet, Popover, DropdownMenu, HoverCard, and per-engine Toaster.",
+                            )),
+                    )
+                    .child(
+                        card_content().child(
+                            view()
+                                .app_class("flex-row flex-wrap items-center gap-2")
+                                .child(
+                                    button()
+                                        .test_id("rs-d4-open-dialog")
+                                        .variant(ButtonVariant::Outline)
+                                        .size(ButtonSize::Sm)
+                                        .on_press(move |_: &()| d4_dialog_open.set(true))
+                                        .child("Open dialog"),
+                                )
+                                .child(
+                                    button()
+                                        .test_id("rs-d4-open-sheet")
+                                        .variant(ButtonVariant::Outline)
+                                        .size(ButtonSize::Sm)
+                                        .on_press(move |_: &()| d4_sheet_open.set(true))
+                                        .child("Open sheet"),
+                                )
+                                .child(
+                                    popover()
+                                        .test_id("rs-d4-popover")
+                                        .trigger(
+                                            button()
+                                                .test_id("rs-d4-popover-trigger")
+                                                .variant(ButtonVariant::Outline)
+                                                .size(ButtonSize::Sm)
+                                                .child("Popover"),
+                                        )
+                                        .child(
+                                            design_text()
+                                                .test_id("rs-d4-popover-body")
+                                                .child("Pure-Rust popover body"),
+                                        ),
+                                )
+                                .child(
+                                    dropdown_menu()
+                                        .test_id("rs-d4-menu")
+                                        .trigger(
+                                            button()
+                                                .test_id("rs-d4-menu-trigger")
+                                                .variant(ButtonVariant::Outline)
+                                                .size(ButtonSize::Sm)
+                                                .child("Menu"),
+                                        )
+                                        .child(
+                                            dropdown_menu_item()
+                                                .test_id("rs-d4-menu-deploy")
+                                                .label("Deploy now")
+                                                .on_select(move |_: &()| {
+                                                    d4_menu_choice.set(SharedString::from("deploy"));
+                                                }),
+                                        ),
+                                )
+                                .child(
+                                    hover_card()
+                                        .test_id("rs-d4-hover")
+                                        .open_delay(0.0)
+                                        .trigger(
+                                            button()
+                                                .test_id("rs-d4-hover-trigger")
+                                                .variant(ButtonVariant::Ghost)
+                                                .size(ButtonSize::Sm)
+                                                .child("Hover preview"),
+                                        )
+                                        .child(design_text().child("Passive hover card")),
+                                )
+                                .child(
+                                    button()
+                                        .test_id("rs-d4-toast-btn")
+                                        .variant(ButtonVariant::Secondary)
+                                        .size(ButtonSize::Sm)
+                                        .on_press(move |_: &()| {
+                                            let _ = toast_success("Rust gallery toast");
+                                        })
+                                        .child("Show toast"),
+                                ),
+                        ),
+                    )
+                    .child(
+                        card_footer().child(
+                            design_text()
+                                .test_id("rs-d4-summary")
+                                .app_class("text-sm text-muted-foreground")
+                                .child(text(move || {
+                                    format!(
+                                        "D4:dlg={}|sheet={}|menu={}|ov={}",
+                                        d4_dialog_open.get(),
+                                        d4_sheet_open.get(),
+                                        d4_menu_choice.get(),
+                                        overlay_open()
+                                    )
+                                })),
+                        ),
+                    ),
+            )
             // Host-owned view styled solely via typed `card_style()` recipe (zero wrapper)
             .child(
                 card_style()
@@ -822,12 +940,45 @@ pub fn App() -> impl IntoElement {
                                     .child("const scale = 1.25"),
                             ),
                     ),
-            ),
+            )
+            .child(
+                dialog()
+                    .dialog_test_id("rs-d4-dialog")
+                    .open(d4_dialog_open)
+                    .on_open_change(move |&next: &bool| d4_dialog_open.set(next))
+                    .child(
+                        dialog_header()
+                            .child(dialog_title().text("Pure-Rust Dialog"))
+                            .child(dialog_description().text("Confirm pure-Rust action.")),
+                    )
+                    .child(dialog_body().child("Dialog body content."))
+                    .child(
+                        dialog_footer().child(
+                            button()
+                                .test_id("rs-d4-dialog-confirm")
+                                .on_press(move |_: &()| d4_dialog_open.set(false))
+                                .child("OK"),
+                        ),
+                    ),
+            )
+            .child(
+                sheet()
+                    .sheet_test_id("rs-d4-sheet")
+                    .side(SheetSide::Right)
+                    .open(d4_sheet_open)
+                    .accessibility_label("Pure-Rust Sheet")
+                    .on_open_change(move |&next: &bool| d4_sheet_open.set(next))
+                    .child(sheet_header().child(sheet_title().text("Pure-Rust Sheet")))
+                    .child(sheet_content().child(design_text().child("Sheet panel body"))),
+            )
+            .child(toaster().stack_test_id("rs-d4-toast-stack")),
     )
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use nsh_core::platform::Os;
     use nsh_core::prelude::{AccessibilityRole, px, size};
     use nsh_engine::EngineConfig;
@@ -838,7 +989,7 @@ mod tests {
     #[test]
     fn pure_rust_gallery_renders_and_switches_presets() {
         let mut config = EngineConfig::new(windowed_root::<App>());
-        config.viewport = size(px(900.0), px(2800.0));
+        config.viewport = size(px(900.0), px(3100.0));
         config.environment.os = Os::MacOs;
         let mut app = Headless::start(config).unwrap();
         app.wait_for("id:rs-heading").unwrap();
@@ -846,6 +997,7 @@ mod tests {
         assert!(app.shows("Preset: soft · Presses: 0"));
         assert!(app.shows("D2:nsh-design|cb=false|sw=true|ch=stable"));
         assert!(app.shows("D3:model=openai:default|tab=overview|host=daily|bold=false|align=left|open=false"));
+        assert!(app.shows("D4:dlg=false|sheet=false|menu=none|ov=false"));
         assert!(app.shows("OpenAI › Default"));
         assert!(app.shows("D3 overview panel"));
         assert!(app.shows("Scroll pane item"));
@@ -931,13 +1083,40 @@ mod tests {
         assert!(app.shows("D3 details panel"));
         assert!(app.shows("Collapsible build log body"));
 
-        // Theme switch preserves both D2 and D3 state
+        // Exercise D4 overlays (Dialog, Sheet, DropdownMenu, Toaster)
+        app.press("id:rs-d4-open-dialog").unwrap();
+        app.wait_for("id:rs-d4-dialog").unwrap();
+        assert!(app.shows("D4:dlg=true|sheet=false|menu=none|ov=true"));
+        app.press_key("escape").unwrap();
+        app.wait_for_gone("id:rs-d4-dialog", Duration::from_secs(2))
+            .unwrap();
+        assert!(app.shows("D4:dlg=false|sheet=false|menu=none|ov=false"));
+
+        app.press("id:rs-d4-open-sheet").unwrap();
+        app.wait_for("id:rs-d4-sheet").unwrap();
+        assert!(app.shows("Sheet panel body"));
+        app.press_key("escape").unwrap();
+        app.wait_for_gone("id:rs-d4-sheet", Duration::from_secs(2))
+            .unwrap();
+
+        app.press("id:rs-d4-menu-trigger").unwrap();
+        app.wait_for("id:rs-d4-menu-deploy").unwrap();
+        app.press("id:rs-d4-menu-deploy").unwrap();
+        app.wait_for("text:D4:dlg=false|sheet=false|menu=deploy|ov=false")
+            .unwrap();
+
+        app.press("id:rs-d4-toast-btn").unwrap();
+        app.wait_for("text:Rust gallery toast").unwrap();
+        assert!(app.shows("D4:dlg=false|sheet=false|menu=deploy|ov=false"));
+
+        // Theme switch preserves D2, D3, and D4 state
         app.press("id:preset-blueprint").unwrap();
         app.wait_for("text:Preset: blueprint · Presses: 1").unwrap();
         assert!(app.shows("D2:nsh-design|cb=true|sw=false|ch=beta"));
         assert!(app.shows(
             "D3:model=openai:mini|tab=details|host=weekly|bold=true|align=right|open=true"
         ));
+        assert!(app.shows("D4:dlg=false|sheet=false|menu=deploy|ov=false"));
 
         let prose = app
             .screen()

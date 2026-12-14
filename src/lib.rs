@@ -153,6 +153,37 @@ pub use recipes::{
     tooltip_box, tooltip_shortcut, tooltip_style, tooltip_text,
 };
 
+// --- d4-modals ---
+pub use native::{
+    AlertDialog, AlertDialogAction, AlertDialogAnswer, AlertDialogInput, AlertDialogOptions,
+    AlertDialogPresentation, AlertDialogResult, AlertDialogRole, Dialog, DialogApi, DialogBody,
+    DialogBodyElement, DialogBodyProps, DialogCtx, DialogDescription, DialogDescriptionElement,
+    DialogDescriptionProps, DialogElement, DialogEvent, DialogFooter, DialogFooterElement,
+    DialogFooterProps, DialogHeader, DialogHeaderElement, DialogHeaderProps, DialogProps,
+    DialogTitle, DialogTitleElement, DialogTitleProps, InitialFocus, ModalLayer, ModalLayerElement,
+    ModalLayerEvent, ModalLayerProps, ReturnFocus, Sheet, SheetApi, SheetContent,
+    SheetContentElement, SheetContentProps, SheetCtx, SheetDescription, SheetDescriptionElement,
+    SheetDescriptionProps, SheetElement, SheetEvent, SheetFooter, SheetFooterElement,
+    SheetFooterProps, SheetHeader, SheetHeaderElement, SheetHeaderProps, SheetProps, SheetTitle,
+    SheetTitleElement, SheetTitleProps, alert_dialog, dialog, dialog_body, dialog_description,
+    dialog_footer, dialog_header, dialog_title, modal_layer, sheet, sheet_content,
+    sheet_description, sheet_footer, sheet_header, sheet_title, show_alert_dialog, use_dialog_ctx,
+    use_sheet_ctx,
+};
+pub use recipes::{
+    DIALOG_BODY_CLASS, DIALOG_BODY_TEXT_CLASS, DIALOG_CLOSE_ICON_SIZE, DIALOG_CLOSE_WRAPPER_CLASS,
+    DIALOG_DESCRIPTION_CLASS, DIALOG_FOOTER_CLASS, DIALOG_HEADER_CLASS, DIALOG_LAYER_BASE_CLASS,
+    DIALOG_LAYER_MOBILE_SAFE_AREA, DIALOG_PANEL_CLASS, DIALOG_TITLE_BASE_CLASS, DialogStyle,
+    MODAL_LAYER_BASE_CLASS, MODAL_SCRIM_BASE_CLASS, MODAL_SCRIM_FALLBACK_CLASS, MODAL_SCRIM_TOKEN,
+    ModalRole, SHEET_CLOSE_ICON_SIZE, SHEET_CLOSE_WRAPPER_BASE_CLASS, SHEET_CONTENT_CLASS,
+    SHEET_DESCRIPTION_CLASS, SHEET_FOOTER_CLASS, SHEET_HEADER_CLASS, SHEET_PANEL_BASE_CLASS,
+    SHEET_TITLE_BASE_CLASS, SheetSide, SheetStyle, active_modal_scrim_classes, dialog_animation,
+    dialog_animation_for, dialog_layer_classes, dialog_panel_classes, dialog_style,
+    dialog_title_classes, modal_layer_classes, modal_scrim_classes, sheet_close_safe_area_classes,
+    sheet_close_wrapper_classes, sheet_layer_classes, sheet_panel_classes, sheet_safe_area_classes,
+    sheet_side_panel_classes, sheet_style, sheet_title_classes,
+};
+
 #[native_module("nsh-design/native")]
 fn native(registry: &mut Registry) {
     registry.module::<DesignRuntime>();
@@ -220,6 +251,34 @@ fn native(registry: &mut Registry) {
     registry.register::<ResizablePanel>();
     registry.register::<ResizableHandle>();
     registry.register::<ScrollArea>();
+    // --- d4-modals ---
+    registry.register::<ModalLayer>();
+    registry.register::<Dialog>();
+    registry.register::<DialogHeader>();
+    registry.register::<DialogTitle>();
+    registry.register::<DialogDescription>();
+    registry.register::<DialogFooter>();
+    registry.register::<DialogBody>();
+    registry.register::<Sheet>();
+    registry.register::<SheetHeader>();
+    registry.register::<SheetTitle>();
+    registry.register::<SheetDescription>();
+    registry.register::<SheetContent>();
+    registry.register::<SheetFooter>();
+    // --- d4-popups-toast ---
+    registry.module::<ToastStore>();
+    registry.register::<Popover>();
+    registry.register::<DropdownMenu>();
+    registry.register::<ContextMenu>();
+    registry.register::<DropdownMenuItem>();
+    registry.register::<DropdownMenuCheckboxItem>();
+    registry.register::<DropdownMenuLabel>();
+    registry.register::<DropdownMenuSeparator>();
+    registry.register::<DropdownMenuShortcut>();
+    registry.register::<DropdownMenuSub>();
+    registry.register::<HoverCard>();
+    registry.register::<Toast>();
+    registry.register::<Toaster>();
 }
 
 // --- d3-select-tabs ---
@@ -235,4 +294,38 @@ pub use native::{
     tabs_indicator_classes, tabs_list, tabs_list_classes, tabs_style, tabs_trigger,
     tabs_trigger_classes, tabs_trigger_foreground, tabs_trigger_text_classes,
     use_tabs_list_variant,
+};
+
+// --- d4-popups-toast ---
+pub use native::{
+    ContextMenu, ContextMenuCheckboxItem, ContextMenuCheckboxItemElement,
+    ContextMenuCheckboxItemProps, ContextMenuElement, ContextMenuEvent, ContextMenuItem,
+    ContextMenuItemElement, ContextMenuItemProps, ContextMenuLabel, ContextMenuLabelElement,
+    ContextMenuLabelProps, ContextMenuProps, ContextMenuSeparator, ContextMenuSeparatorElement,
+    ContextMenuShortcut, ContextMenuShortcutElement, ContextMenuShortcutProps, ContextMenuSub,
+    ContextMenuSubElement, ContextMenuSubEvent, ContextMenuSubProps, DropdownMenu,
+    DropdownMenuCheckboxItem, DropdownMenuCheckboxItemElement, DropdownMenuCheckboxItemProps,
+    DropdownMenuElement, DropdownMenuEvent, DropdownMenuItem, DropdownMenuItemElement,
+    DropdownMenuItemProps, DropdownMenuLabel, DropdownMenuLabelElement, DropdownMenuLabelProps,
+    DropdownMenuProps, DropdownMenuSeparator, DropdownMenuSeparatorElement,
+    DropdownMenuSeparatorProps, DropdownMenuShortcut, DropdownMenuShortcutElement,
+    DropdownMenuShortcutProps, DropdownMenuSub, DropdownMenuSubElement, DropdownMenuSubEvent,
+    DropdownMenuSubProps, HOVER_CARD_CONTENT_BASE, HOVER_CARD_DEFAULT_CLOSE_DELAY_MS,
+    HOVER_CARD_DEFAULT_OFFSET, HOVER_CARD_DEFAULT_OPEN_DELAY_MS, HoverCard, HoverCardElement,
+    HoverCardEvent, HoverCardProps, HoverCardStyle, MENU_DEFAULT_OFFSET, MENU_INDICATOR_CLASS,
+    MENU_ITEM_DESTRUCTIVE_CLASS, MENU_POPUP_BASE, MENU_SEPARATOR_CLASS, MENU_SHORTCUT_CLASS,
+    MenuCheckIndicator, MenuItemEvent, MenuItemVariant, MenuStyle, POPOVER_CONTENT_BASE,
+    POPOVER_DEFAULT_OFFSET, Popover, PopoverElement, PopoverEvent, PopoverProps, PopoverStyle,
+    TOAST_BOX_BASE, TOAST_CLOSE_BUTTON_SIZE, TOAST_DEFAULT_DURATION_MS, TOAST_STACK_CLASS, Toast,
+    ToastButton, ToastElement, ToastEvent, ToastKind, ToastProps, ToastRecord, ToastSpec,
+    ToastStore, ToastStyle, ToastText, Toaster, ToasterElement, ToasterEvent, ToasterProps,
+    active_toast_count, active_toasts, context_menu, context_menu_checkbox_item, context_menu_item,
+    context_menu_label, context_menu_separator, context_menu_shortcut, context_menu_sub,
+    dropdown_menu, dropdown_menu_checkbox_item, dropdown_menu_item, dropdown_menu_label,
+    dropdown_menu_separator, dropdown_menu_shortcut, dropdown_menu_sub, effective_toast_motion,
+    hover_card, hover_card_popup_classes, hover_card_style, menu_item_classes, menu_popup_classes,
+    menu_style, menu_sub_trigger_classes, popover, popover_popup_classes, popover_style, toast,
+    toast_box_classes, toast_clear, toast_dismiss, toast_error, toast_icon_classes,
+    toast_icon_color, toast_info, toast_loading, toast_show, toast_style, toast_success,
+    toast_warning, toaster, toaster_overlay_classes, visible_toasts,
 };

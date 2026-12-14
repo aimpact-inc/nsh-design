@@ -2589,3 +2589,361 @@ pub fn sidebar_menu_button_text(size: SidebarMenuButtonSize, is_active: bool) ->
         },
     ])
 }
+
+// --- d4-modals ---
+// ---------------------------------------------------------------------------
+// ModalLayer, Dialog, and Sheet recipes & typed builders
+// ---------------------------------------------------------------------------
+
+/// Base positioning classes for [`crate::native::ModalLayer`].
+pub const MODAL_LAYER_BASE_CLASS: &str = "absolute inset-0";
+/// Base positioning classes for the screen-reader-hidden pointer-only modal scrim.
+pub const MODAL_SCRIM_BASE_CLASS: &str = "absolute inset-0";
+/// Theme color token name for the modal scrim backdrop.
+pub const MODAL_SCRIM_TOKEN: &str = "scrim";
+/// Fallback background utility class when the active theme does not define a `scrim` color token.
+pub const MODAL_SCRIM_FALLBACK_CLASS: &str = "bg-black/50";
+
+/// Centered layout classes for [`crate::native::Dialog`]'s modal layer.
+pub const DIALOG_LAYER_BASE_CLASS: &str = "items-center justify-center";
+/// Phone safe-area and horizontal gutter classes added to [`crate::native::Dialog`]'s modal layer
+/// on non-desktop platforms so dialogs stay clear of notches, home indicators, and screen edges.
+pub const DIALOG_LAYER_MOBILE_SAFE_AREA: &str =
+    "px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)]";
+/// Surface and layout classes for [`crate::native::Dialog`]'s content panel.
+pub const DIALOG_PANEL_CLASS: &str =
+    "w-full max-w-lg max-h-full gap-4 rounded-lg border border-border bg-background p-6 shadow-lg";
+/// Positioning classes for [`crate::native::Dialog`]'s top-right close button wrapper.
+pub const DIALOG_CLOSE_WRAPPER_CLASS: &str = "absolute right-3 top-3 z-10";
+/// Box dimension (in points) of the `icon-sm` close button used to compute phone touch hit slop.
+pub const DIALOG_CLOSE_ICON_SIZE: f32 = 32.0;
+/// Layout classes for [`crate::native::DialogHeader`].
+pub const DIALOG_HEADER_CLASS: &str = "gap-2 pr-8";
+/// Base typography classes for [`crate::native::DialogTitle`].
+pub const DIALOG_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-snug text-foreground";
+/// Typography classes for [`crate::native::DialogDescription`].
+pub const DIALOG_DESCRIPTION_CLASS: &str = "text-sm text-muted-foreground";
+/// Layout classes for [`crate::native::DialogFooter`].
+pub const DIALOG_FOOTER_CLASS: &str = "flex-row items-center justify-end gap-2";
+/// Container layout classes for [`crate::native::DialogBody`].
+pub const DIALOG_BODY_CLASS: &str = "gap-3";
+/// Default text classes for string children inside [`crate::native::DialogBody`].
+pub const DIALOG_BODY_TEXT_CLASS: &str = "text-sm text-muted-foreground";
+
+/// Base surface classes for [`crate::native::Sheet`]'s sliding edge panel.
+pub const SHEET_PANEL_BASE_CLASS: &str = "gap-4 border-border bg-background shadow-lg";
+/// Base positioning classes for [`crate::native::Sheet`]'s top-right close button wrapper.
+pub const SHEET_CLOSE_WRAPPER_BASE_CLASS: &str = "absolute right-3 top-3 z-10";
+/// Box dimension (in points) of [`crate::native::Sheet`]'s `icon-sm` close button for hit slop.
+pub const SHEET_CLOSE_ICON_SIZE: f32 = 32.0;
+/// Layout classes for [`crate::native::SheetHeader`].
+pub const SHEET_HEADER_CLASS: &str = "gap-1.5 p-4 pr-12";
+/// Base typography classes for [`crate::native::SheetTitle`].
+pub const SHEET_TITLE_BASE_CLASS: &str = "text-base font-semibold text-foreground";
+/// Typography classes for [`crate::native::SheetDescription`].
+pub const SHEET_DESCRIPTION_CLASS: &str = "text-sm text-muted-foreground";
+/// Body container classes for [`crate::native::SheetContent`].
+pub const SHEET_CONTENT_CLASS: &str = "flex-1 gap-3 px-4";
+/// Footer container classes for [`crate::native::SheetFooter`].
+pub const SHEET_FOOTER_CLASS: &str = "gap-2 p-4";
+
+/// Accessibility role of a modal overlay (`"dialog"` or `"alertdialog"`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum ModalRole {
+    /// Standard modal dialog (`role="dialog"`).
+    #[default]
+    Dialog,
+    /// Alert dialog requesting confirmation before a consequential action (`role="alertdialog"`).
+    #[prop(rename = "alertdialog")]
+    AlertDialog,
+}
+
+impl ModalRole {
+    /// All supported [`ModalRole`] variants.
+    pub const ALL: [Self; 2] = [Self::Dialog, Self::AlertDialog];
+
+    /// Returns the ARIA role string (`"dialog"` or `"alertdialog"`).
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Dialog => "dialog",
+            Self::AlertDialog => "alertdialog",
+        }
+    }
+
+    /// Maps this role to `nsh-core`'s [`nsh_core::AccessibilityRole`].
+    pub const fn accessibility_role(self) -> nsh_core::AccessibilityRole {
+        match self {
+            Self::Dialog => nsh_core::AccessibilityRole::Dialog,
+            Self::AlertDialog => nsh_core::AccessibilityRole::AlertDialog,
+        }
+    }
+}
+
+/// Edge of the screen from which a [`crate::native::Sheet`] presents.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+pub enum SheetSide {
+    /// Trailing side panel (`w-80`, full height, default).
+    #[default]
+    Right,
+    /// Leading side panel (`w-80`, full height).
+    Left,
+    /// Bottom drawer panel (`w-full`, border on top).
+    Bottom,
+    /// Top drawer panel (`w-full`, border on bottom).
+    Top,
+}
+
+impl SheetSide {
+    /// All supported [`SheetSide`] variants.
+    pub const ALL: [Self; 4] = [Self::Right, Self::Left, Self::Bottom, Self::Top];
+
+    /// Returns the string name (`"right"`, `"left"`, `"bottom"`, or `"top"`).
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Right => "right",
+            Self::Left => "left",
+            Self::Bottom => "bottom",
+            Self::Top => "top",
+        }
+    }
+}
+
+/// Resolves the [`nsh_core::ModalAnimation`] for a `Dialog` or `Sheet` given an explicit
+/// `reduced_motion` preference (`None` under reduced motion, `Fade` otherwise).
+pub const fn dialog_animation_for(reduced_motion: bool) -> nsh_core::ModalAnimation {
+    if reduced_motion {
+        nsh_core::ModalAnimation::None
+    } else {
+        nsh_core::ModalAnimation::Fade
+    }
+}
+
+/// Resolves the active runtime's [`nsh_core::ModalAnimation`] reactively (`None` under
+/// `reduce_motion()`, `Fade` otherwise; defaults to `Fade` outside an engine).
+pub fn dialog_animation() -> nsh_core::ModalAnimation {
+    let reduced = nsh_core::prelude::try_os().is_some() && nsh_core::prelude::reduce_motion();
+    dialog_animation_for(reduced)
+}
+
+/// Computes the modal layer root classes (`"absolute inset-0"` merged with `layout_class`).
+pub fn modal_layer_classes(layout_class: Option<&str>) -> String {
+    cn(&[MODAL_LAYER_BASE_CLASS, layout_class.unwrap_or("")])
+}
+
+/// Computes the screen-reader-hidden scrim backdrop classes given a resolved background class.
+pub fn modal_scrim_classes(scrim_bg_class: &str) -> String {
+    cn(&[MODAL_SCRIM_BASE_CLASS, scrim_bg_class])
+}
+
+/// Computes the scrim backdrop classes using the active runtime's `scrim` color token (or
+/// `"bg-black/50"` fallback).
+pub fn active_modal_scrim_classes() -> String {
+    let scrim_bg = active_color_class(
+        ColorProperty::Bg,
+        MODAL_SCRIM_TOKEN,
+        MODAL_SCRIM_FALLBACK_CLASS,
+    );
+    modal_scrim_classes(&scrim_bg)
+}
+
+/// Computes the modal layer positioning classes for [`crate::native::Dialog`], adding phone
+/// horizontal gutters and notch/home-indicator safe-area padding when `desktop` is `false`.
+pub fn dialog_layer_classes(desktop: bool) -> String {
+    if desktop {
+        DIALOG_LAYER_BASE_CLASS.to_owned()
+    } else {
+        cn(&[DIALOG_LAYER_BASE_CLASS, DIALOG_LAYER_MOBILE_SAFE_AREA])
+    }
+}
+
+/// Computes the content panel classes for [`crate::native::Dialog`], appending any caller override.
+pub fn dialog_panel_classes(panel_class: Option<&str>) -> String {
+    cn(&[DIALOG_PANEL_CLASS, panel_class.unwrap_or("")])
+}
+
+/// Computes [`crate::native::DialogTitle`] typography classes honoring `ControlDefaults::title_font`.
+pub fn dialog_title_classes(defaults: &ControlDefaults) -> String {
+    cn(&[
+        defaults.title_font.as_deref().unwrap_or(""),
+        DIALOG_TITLE_BASE_CLASS,
+    ])
+}
+
+/// Returns the modal layer alignment classes for a [`SheetSide`].
+pub const fn sheet_layer_classes(side: SheetSide) -> &'static str {
+    match side {
+        SheetSide::Right => "flex-row justify-end",
+        SheetSide::Left => "flex-row justify-start",
+        SheetSide::Bottom => "justify-end",
+        SheetSide::Top => "justify-start",
+    }
+}
+
+/// Returns the edge sizing and inner border classes for a [`SheetSide`] panel.
+pub const fn sheet_side_panel_classes(side: SheetSide) -> &'static str {
+    match side {
+        SheetSide::Right => "h-full w-80 border-l",
+        SheetSide::Left => "h-full w-80 border-r",
+        SheetSide::Bottom => "w-full border-t",
+        SheetSide::Top => "w-full border-b",
+    }
+}
+
+/// Returns the phone safe-area padding classes for a [`SheetSide`] panel so content stays clear of
+/// notches, display cutouts, and the home indicator.
+pub const fn sheet_safe_area_classes(side: SheetSide) -> &'static str {
+    match side {
+        SheetSide::Right => {
+            "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)]"
+        }
+        SheetSide::Left => {
+            "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
+        }
+        SheetSide::Bottom => {
+            "pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+        }
+        SheetSide::Top => {
+            "pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+        }
+    }
+}
+
+/// Returns the phone safe-area margin offset classes for [`crate::native::Sheet`]'s absolutely
+/// positioned top-right close button.
+pub const fn sheet_close_safe_area_classes(side: SheetSide) -> &'static str {
+    match side {
+        SheetSide::Right => "mt-[env(safe-area-inset-top)] mr-[env(safe-area-inset-right)]",
+        SheetSide::Left => "mt-[env(safe-area-inset-top)]",
+        SheetSide::Bottom => "mr-[env(safe-area-inset-right)]",
+        SheetSide::Top => "mt-[env(safe-area-inset-top)] mr-[env(safe-area-inset-right)]",
+    }
+}
+
+/// Computes the panel Tailwind classes for [`crate::native::Sheet`] at `side` and platform `desktop`
+/// flag, appending any caller override.
+pub fn sheet_panel_classes(side: SheetSide, desktop: bool, panel_class: Option<&str>) -> String {
+    cn(&[
+        SHEET_PANEL_BASE_CLASS,
+        sheet_side_panel_classes(side),
+        if desktop {
+            ""
+        } else {
+            sheet_safe_area_classes(side)
+        },
+        panel_class.unwrap_or(""),
+    ])
+}
+
+/// Computes the wrapper classes for [`crate::native::Sheet`]'s top-right close button, adding
+/// safe-area margins on non-desktop platforms.
+pub fn sheet_close_wrapper_classes(side: SheetSide, desktop: bool) -> String {
+    cn(&[
+        SHEET_CLOSE_WRAPPER_BASE_CLASS,
+        if desktop {
+            ""
+        } else {
+            sheet_close_safe_area_classes(side)
+        },
+    ])
+}
+
+/// Computes [`crate::native::SheetTitle`] typography classes honoring `ControlDefaults::title_font`.
+pub fn sheet_title_classes(defaults: &ControlDefaults) -> String {
+    cn(&[
+        defaults.title_font.as_deref().unwrap_or(""),
+        SHEET_TITLE_BASE_CLASS,
+    ])
+}
+
+/// Composable typed Rust dialog surface recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct DialogStyle;
+
+/// Starts a typed [`DialogStyle`] recipe builder.
+pub const fn dialog_style() -> DialogStyle {
+    DialogStyle
+}
+
+impl DialogStyle {
+    /// Resolves modal layer alignment and safe-area classes for an explicit `desktop` flag.
+    pub fn layer_class_for(self, desktop: bool) -> String {
+        dialog_layer_classes(desktop)
+    }
+
+    /// Resolves modal layer classes for the active runtime platform.
+    pub fn layer_class(self) -> String {
+        dialog_layer_classes(crate::touch::is_desktop_runtime())
+    }
+
+    /// Resolves default dialog panel surface classes.
+    pub fn panel_class(self) -> String {
+        DIALOG_PANEL_CLASS.to_owned()
+    }
+
+    /// Resolves dialog title classes using explicit [`ControlDefaults`].
+    pub fn title_class_with(self, defaults: &ControlDefaults) -> String {
+        dialog_title_classes(defaults)
+    }
+
+    /// Resolves dialog title classes using the active runtime's [`ControlDefaults`].
+    pub fn title_class(self) -> String {
+        dialog_title_classes(&control_defaults())
+    }
+
+    /// Applies reactive panel `.app_class(...)` directly to any host-owned element.
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(DIALOG_PANEL_CLASS)))
+    }
+}
+
+/// Composable typed Rust sheet surface recipe for pure-Rust consumers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SheetStyle {
+    /// Edge of the screen the sheet anchors against.
+    pub side: SheetSide,
+}
+
+/// Starts a typed [`SheetStyle`] recipe builder (defaulting to [`SheetSide::Right`]).
+pub const fn sheet_style() -> SheetStyle {
+    SheetStyle {
+        side: SheetSide::Right,
+    }
+}
+
+impl SheetStyle {
+    /// Sets the edge [`SheetSide`] for this sheet recipe.
+    pub const fn side(mut self, side: SheetSide) -> Self {
+        self.side = side;
+        self
+    }
+
+    /// Returns the modal layer alignment classes for this sheet's side.
+    pub const fn layer_class(self) -> &'static str {
+        sheet_layer_classes(self.side)
+    }
+
+    /// Resolves the panel surface and safe-area classes for an explicit `desktop` flag.
+    pub fn panel_class_for(self, desktop: bool) -> String {
+        sheet_panel_classes(self.side, desktop, None)
+    }
+
+    /// Resolves the panel surface and safe-area classes for the active runtime platform.
+    pub fn panel_class(self) -> String {
+        sheet_panel_classes(self.side, crate::touch::is_desktop_runtime(), None)
+    }
+
+    /// Resolves sheet title classes using explicit [`ControlDefaults`].
+    pub fn title_class_with(self, defaults: &ControlDefaults) -> String {
+        sheet_title_classes(defaults)
+    }
+
+    /// Resolves sheet title classes using the active runtime's [`ControlDefaults`].
+    pub fn title_class(self) -> String {
+        sheet_title_classes(&control_defaults())
+    }
+
+    /// Applies reactive panel `.app_class(...)` directly to any host-owned element.
+    pub fn apply<E: Element>(self, element: E) -> E {
+        element.app_class(move || Some(SharedString::from(self.panel_class())))
+    }
+}

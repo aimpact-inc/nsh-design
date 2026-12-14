@@ -1,20 +1,23 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { cleanup, context, effect, platform, signal, Text, untracked, View, type JSX, type ViewRef } from "nsh";
-import { controlDefaults } from "./controls.ts";
+import { cleanup, context, effect, signal, type JSX, type ViewRef } from "nsh";
 import { AlertDialog as BaseAlertDialog, type AlertDialogOptions as BaseAlertDialogOptions } from "nsh/base";
-import { Button } from "./button.tsx";
-import { Icon } from "./icon.tsx";
-import { ModalLayer } from "./modal.tsx";
-import { trackOverlay } from "./overlay.ts";
-import { touchSlop } from "./touch.ts";
-import { cn, renderContent, uiStrings } from "./utils.tsx";
+import {
+  Dialog as NativeDialog,
+  DialogBody as NativeDialogBody,
+  DialogDescription as NativeDialogDescription,
+  DialogFooter as NativeDialogFooter,
+  DialogHeader as NativeDialogHeader,
+  DialogTitle as NativeDialogTitle,
+  type DialogRef,
+} from "nsh-design/native";
+import { renderContent } from "./utils.tsx";
 
 interface DialogState {
   setTitle: (title: string) => void;
   setDescription: (description: string | undefined) => void;
 }
 
-const DialogContext = context<DialogState>({ setTitle: () => {}, setDescription: () => {} });
+const DialogContext = /* @__PURE__ */ context<DialogState>({ setTitle: () => {}, setDescription: () => {} });
 
 export interface DialogProps {
   open: boolean;
@@ -39,106 +42,88 @@ export interface DialogProps {
 }
 
 /**
- * shadcn/ui's Dialog on the kit's `ModalLayer` (`nsh/base`'s modal `Dialog`, which owns the focus trap, Escape and screen
- * readers, under the kit's own backdrop). The root is also the content panel (shadcn/ui's `DialogContent`). Open it from
- * state; there is no `DialogTrigger`.
+ * shadcn/ui's Dialog on the kit's native Rust `Dialog` / `ModalLayer` (`nsh_base::dialog()`, which owns
+ * the focus trap, Escape, single-owner `overlayOpen()` bookkeeping, and screen readers, under the kit's
+ * own screen-reader-hidden backdrop). The root is also the content panel (shadcn/ui's `DialogContent`).
+ * Open it from state; there is no `DialogTrigger`.
  */
 export function Dialog(props: DialogProps) {
   const title = signal("");
   const description = signal<string | undefined>(undefined);
-  let closeButton: ViewRef | undefined;
-  let wasOpen = false;
-  trackOverlay(() => props.open);
+  let dialogRef: DialogRef | undefined;
   cleanup(() => {
-    closeButton = undefined;
+    dialogRef = undefined;
   });
-  effect(() => {
-    const open = props.open;
-    if (wasOpen && !open) untracked(() => props.onReturnFocus?.());
-    wasOpen = open;
-  });
-  const dismissible = () => props.dismissible ?? true;
-  const close = () => {
-    if (dismissible()) props.onOpenChange(false);
-  };
   return (
-    <DialogContext.Provider value={{ setTitle: (next) => title.set(next), setDescription: (next) => description.set(next) }}>
-      <ModalLayer
-        testID={props.testID}
+    <DialogContext.Provider
+      value={{
+        setTitle: (next) => title.set(next),
+        setDescription: (next) => description.set(next),
+      }}
+    >
+      <NativeDialog
         open={props.open}
-        role={props.role}
-        closeOnEscape={dismissible()}
+        role={props.role ?? "dialog"}
+        dismissible={props.dismissible ?? true}
+        closeOnBackdropPress={props.closeOnBackdropPress ?? true}
+        showCloseButton={props.showCloseButton ?? true}
         accessibilityLabel={title()}
         accessibilityDescription={description()}
-        class={cn(
-          "items-center justify-center",
-          !platform.desktop && "px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)]",
-        )}
+        dialogTestId={props.testID}
+        panelClass={props.class}
+        initialFocus={props.initialFocusRef ? "defer" : "default"}
+        ref={(node) => {
+          dialogRef = node;
+        }}
+        onOpenChange={(e) => props.onOpenChange(e.open)}
         onOpen={() => {
-          // Also blurs any previously focused background input on Windows, so Escape reaches the dialog.
-          (props.initialFocusRef?.() ?? closeButton)?.focus();
+          if (!props.initialFocusRef) return;
+          const target = props.initialFocusRef();
+          if (target) {
+            target.focus();
+          } else {
+            dialogRef?.focusClose();
+          }
         }}
-        onDismiss={close}
-        onBackdropPress={() => {
-          if (props.closeOnBackdropPress ?? true) close();
-        }}
+        onReturnFocus={() => props.onReturnFocus?.()}
       >
-        <View class={cn("w-full max-w-lg max-h-full gap-4 rounded-lg border border-border bg-background p-6 shadow-lg", props.class)}>
-          {/* The ✕ comes first in the focus order, before the content, and sits over its top right corner. */}
-          <If when={props.showCloseButton ?? true}>
-            <View class="absolute right-3 top-3 z-10">
-              <Button
-                testID={props.testID === undefined ? undefined : `${props.testID}-close`}
-                variant="ghost"
-                size="icon-sm"
-                hitSlop={touchSlop(32)}
-                disabled={!dismissible()}
-                accessibilityLabel={uiStrings().close}
-                ref={(node) => {
-                  closeButton = node;
-                }}
-                onPress={close}
-              >
-                <Icon name="x" class="text-muted-foreground" />
-              </Button>
-            </View>
-          </If>
-          {props.children}
-        </View>
-      </ModalLayer>
+        {props.children}
+      </NativeDialog>
     </DialogContext.Provider>
   );
 }
 
 export function DialogHeader(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("gap-2 pr-8", props.class)}>{props.children}</View>;
+  return <NativeDialogHeader class={props.class}>{props.children}</NativeDialogHeader>;
 }
 
 /** The dialog's title; it also names the dialog for screen readers. */
 export function DialogTitle(props: { children: string }) {
   const dialog = DialogContext();
   effect(() => dialog.setTitle(props.children));
-  return (
-    <Text role="header" accessibilityLevel={2} class={`${controlDefaults().titleFont ?? ""} text-lg font-semibold leading-snug text-foreground`}>
-      {props.children}
-    </Text>
-  );
+  cleanup(() => dialog.setTitle(""));
+  return <NativeDialogTitle text={props.children} />;
 }
 
 export function DialogDescription(props: { children: string }) {
   const dialog = DialogContext();
   effect(() => dialog.setDescription(props.children));
-  return <Text class="text-sm text-muted-foreground">{props.children}</Text>;
+  cleanup(() => dialog.setDescription(undefined));
+  return <NativeDialogDescription text={props.children} />;
 }
 
 /** The actions, at the end: the cancel first, the commit last. */
 export function DialogFooter(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("flex-row items-center justify-end gap-2", props.class)}>{props.children}</View>;
+  return <NativeDialogFooter class={props.class}>{props.children}</NativeDialogFooter>;
 }
 
 /** A dialog's body text: `text-sm`, muted. */
 export function DialogBody(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("gap-3", props.class)}>{() => renderContent(props.children, "text-sm text-muted-foreground")}</View>;
+  return (
+    <NativeDialogBody class={props.class}>
+      {() => renderContent(props.children, "text-sm text-muted-foreground")}
+    </NativeDialogBody>
+  );
 }
 
 /**
