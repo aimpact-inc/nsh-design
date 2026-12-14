@@ -5,22 +5,32 @@
 //! mutable statics.
 
 use std::cell::RefCell;
+#[cfg(feature = "icons")]
 use std::collections::HashMap;
 use std::fmt;
+#[cfg(feature = "fonts")]
 use std::future::Future;
+#[cfg(feature = "fonts")]
 use std::pin::Pin;
 use std::rc::Rc;
 use std::sync::Arc;
+#[cfg(feature = "fonts")]
 use std::task::{Context, Poll, Waker};
 
 use nsh_core::Color;
 use nsh_core::element::ImageSrc;
+#[cfg(feature = "fonts")]
+use nsh_core::prelude::{Owner, register_font, spawn};
 use nsh_core::prelude::{
-    ModuleCx, Owner, SharedString, Tokens, dark, global, module, register_font, set_tokens, spawn,
-    tokens, try_global, try_os, untracked,
+    ModuleCx, SharedString, Tokens, dark, global, module, set_tokens, tokens, try_global, try_os,
+    untracked,
 };
 
-use crate::assets::{font_by_id, icon_names, icon_svg_current_color};
+#[cfg(feature = "fonts")]
+use crate::assets::font_by_id;
+use crate::assets::icon_names;
+#[cfg(feature = "icons")]
+use crate::assets::icon_svg_current_color;
 use crate::controls::ControlDefaults;
 use crate::families::{FontKind, resolve_font_family};
 use crate::themes::{DesignStyle, DesignTokens, Theme, design_theme};
@@ -136,6 +146,7 @@ pub fn reset_ui_strings() {
 // Per-runtime lazy font registration (never process-global)
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "fonts")]
 #[derive(Default)]
 struct FontRegInner {
     started: bool,
@@ -144,11 +155,14 @@ struct FontRegInner {
     waiters: Vec<Waker>,
 }
 
+#[cfg(feature = "fonts")]
 #[derive(Default, Clone)]
 struct FontRegistrationState(Rc<RefCell<FontRegInner>>);
 
+#[cfg(feature = "fonts")]
 struct WaitFonts(Rc<RefCell<FontRegInner>>);
 
+#[cfg(feature = "fonts")]
 impl Future for WaitFonts {
     type Output = Result<Vec<String>, String>;
 
@@ -162,6 +176,7 @@ impl Future for WaitFonts {
     }
 }
 
+#[cfg(feature = "fonts")]
 fn start_font_registration_if_needed(shared: &Rc<RefCell<FontRegInner>>) {
     {
         let mut inner = shared.borrow_mut();
@@ -207,70 +222,107 @@ fn start_font_registration_if_needed(shared: &Rc<RefCell<FontRegInner>>) {
 
 /// Ensures both bundled WOFF2 faces (`Inter` and `JetBrains Mono`) are registered at most once in
 /// the current NSH runtime. Safe to call repeatedly across mounted controls or transitive imports.
+/// Cleanly no-ops when the `fonts` Cargo feature is disabled.
 pub fn ensure_fonts() {
-    let Some(sig) = try_global::<FontRegistrationState>() else {
-        return;
-    };
-    let shared = sig.with_untracked(|state| Rc::clone(&state.0));
-    start_font_registration_if_needed(&shared);
+    #[cfg(feature = "fonts")]
+    {
+        let Some(sig) = try_global::<FontRegistrationState>() else {
+            return;
+        };
+        let shared = sig.with_untracked(|state| Rc::clone(&state.0));
+        start_font_registration_if_needed(&shared);
+    }
 }
 
 /// Registers both bundled WOFF2 faces once per runtime and resolves with their registered family
-/// names (`["Inter", "JetBrains Mono"]`).
+/// names (`["Inter", "JetBrains Mono"]`). Cleanly no-ops and returns an empty list when the
+/// `fonts` Cargo feature is disabled.
 pub async fn load_fonts() -> Result<Vec<String>, String> {
-    let Some(sig) = try_global::<FontRegistrationState>() else {
-        let families = crate::assets::FONTS
-            .iter()
-            .map(|font| font.family.to_owned())
-            .collect();
-        return Ok(families);
-    };
-    let shared = sig.with_untracked(|state| Rc::clone(&state.0));
-    start_font_registration_if_needed(&shared);
-    WaitFonts(shared).await
+    #[cfg(feature = "fonts")]
+    {
+        let Some(sig) = try_global::<FontRegistrationState>() else {
+            let families = crate::assets::FONTS
+                .iter()
+                .map(|font| font.family.to_owned())
+                .collect();
+            return Ok(families);
+        };
+        let shared = sig.with_untracked(|state| Rc::clone(&state.0));
+        start_font_registration_if_needed(&shared);
+        WaitFonts(shared).await
+    }
+    #[cfg(not(feature = "fonts"))]
+    {
+        Ok(Vec::new())
+    }
 }
 
 /// Returns how many times bundled font registration was initiated in the current runtime (`0` or
-/// `1` when deduplicated properly).
+/// `1` when deduplicated properly; always `0` when the `fonts` Cargo feature is disabled).
 pub fn font_registration_count() -> usize {
-    try_global::<FontRegistrationState>()
-        .map(|sig| sig.with_untracked(|state| state.0.borrow().registration_calls))
-        .unwrap_or(0)
+    #[cfg(feature = "fonts")]
+    {
+        try_global::<FontRegistrationState>()
+            .map(|sig| sig.with_untracked(|state| state.0.borrow().registration_calls))
+            .unwrap_or(0)
+    }
+    #[cfg(not(feature = "fonts"))]
+    {
+        0
+    }
 }
 
 // ---------------------------------------------------------------------------
 // Per-runtime lazy SVG icon cache (never process-global)
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "icons")]
 #[derive(Default, Clone)]
 struct IconCache(Rc<RefCell<HashMap<String, ImageSrc>>>);
 
 /// Returns a cached inline SVG [`ImageSrc`] with `stroke="currentColor"` for Lucide icon `name`.
 ///
 /// The cache lives in [`global`] per runtime and builds entries lazily on first use so unused icons
-/// are never materialized.
+/// are never materialized. When the `icons` Cargo feature is disabled, returns an empty `ImageSrc`
+/// without allocating cache entries.
 pub fn cached_icon_src(name: &str) -> ImageSrc {
-    if let Some(sig) = try_global::<IconCache>() {
-        let cache = sig.with_untracked(|c| Rc::clone(&c.0));
-        if let Some(existing) = cache.borrow().get(name) {
-            return existing.clone();
+    #[cfg(feature = "icons")]
+    {
+        if let Some(sig) = try_global::<IconCache>() {
+            let cache = sig.with_untracked(|c| Rc::clone(&c.0));
+            if let Some(existing) = cache.borrow().get(name) {
+                return existing.clone();
+            }
+            let src = icon_svg_current_color(name)
+                .map(|markup| ImageSrc::svg_markup(&markup))
+                .unwrap_or_else(|| ImageSrc::from(""));
+            cache.borrow_mut().insert(name.to_owned(), src.clone());
+            return src;
         }
-        let src = icon_svg_current_color(name)
+        icon_svg_current_color(name)
             .map(|markup| ImageSrc::svg_markup(&markup))
-            .unwrap_or_else(|| ImageSrc::from(""));
-        cache.borrow_mut().insert(name.to_owned(), src.clone());
-        return src;
+            .unwrap_or_else(|| ImageSrc::from(""))
     }
-    icon_svg_current_color(name)
-        .map(|markup| ImageSrc::svg_markup(&markup))
-        .unwrap_or_else(|| ImageSrc::from(""))
+    #[cfg(not(feature = "icons"))]
+    {
+        let _ = name;
+        ImageSrc::from("")
+    }
 }
 
-/// Returns the number of cached icon SVGs materialized in the current runtime.
+/// Returns the number of cached icon SVGs materialized in the current runtime (`0` when the
+/// `icons` Cargo feature is disabled).
 pub fn cached_icon_count() -> usize {
-    try_global::<IconCache>()
-        .map(|sig| sig.with_untracked(|c| c.0.borrow().len()))
-        .unwrap_or(0)
+    #[cfg(feature = "icons")]
+    {
+        try_global::<IconCache>()
+            .map(|sig| sig.with_untracked(|c| c.0.borrow().len()))
+            .unwrap_or(0)
+    }
+    #[cfg(not(feature = "icons"))]
+    {
+        0
+    }
 }
 
 // ---------------------------------------------------------------------------
