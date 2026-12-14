@@ -1,6 +1,6 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { signal, type JSX } from "nsh";
-import { ContextMenu as BaseContextMenu } from "nsh/base";
+import { type JSX } from "nsh";
+import { ContextMenu as NativeContextMenu } from "nsh-design/native";
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -9,15 +9,14 @@ import {
   DropdownMenuShortcut,
   DropdownMenuSub,
 } from "./dropdown-menu.tsx";
-import { trackOverlay } from "./overlay.ts";
-import { popupSurface } from "./popup.ts";
-import { cn } from "./utils.tsx";
-import { motion } from "./motion.ts";
 
 export interface ContextMenuProps {
   /** The area a right click (Ctrl-click, Shift+F10, the Menu key, a held finger) opens the menu on. */
   trigger: JSX.Element;
+  open?: boolean | null;
   disabled?: boolean;
+  presentation?: "auto" | "popover" | "sheet";
+  class?: string;
   testID?: string;
   onOpenChange?: (open: boolean) => void;
   /** Its items: the same parts as a `DropdownMenu`'s. */
@@ -29,22 +28,18 @@ export interface ContextMenuProps {
  * leaves at once (no exit transition), so a dialog one of its items opens takes the first Escape.
  */
 export function ContextMenu(props: ContextMenuProps) {
-  const shown = signal(false);
-  trackOverlay(() => shown());
   return (
-    <BaseContextMenu
+    <NativeContextMenu
       testID={props.testID}
+      open={props.open}
       disabled={Boolean(props.disabled)}
+      presentation={props.presentation ?? "auto"}
+      popupClass={props.class}
       trigger={props.trigger}
-      popupClass={cn(popupSurface, "min-w-32 p-1")}
-      popupStartingClass={motion.popupHidden}
-      onOpenChange={(e) => {
-        shown.set(e.open);
-        props.onOpenChange?.(e.open);
-      }}
+      onOpenChange={(e) => props.onOpenChange?.(e.open)}
     >
       {props.children}
-    </BaseContextMenu>
+    </NativeContextMenu>
   );
 }
 

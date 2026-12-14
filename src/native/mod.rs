@@ -107,3 +107,49 @@ pub use avatar::{
 };
 pub use kbd::{Kbd, KbdElement, KbdProps, kbd};
 pub use skeleton::{Skeleton, SkeletonElement, SkeletonProps, skeleton};
+
+// --- d4-popups-toast ---
+pub mod hover_card;
+pub mod menu;
+pub mod popover;
+pub mod toast;
+
+pub use hover_card::{
+    HOVER_CARD_CONTENT_BASE, HOVER_CARD_DEFAULT_CLOSE_DELAY_MS, HOVER_CARD_DEFAULT_OFFSET,
+    HOVER_CARD_DEFAULT_OPEN_DELAY_MS, HoverCard, HoverCardElement, HoverCardEvent, HoverCardProps,
+    HoverCardStyle, hover_card, hover_card_popup_classes, hover_card_style,
+};
+pub use menu::{
+    ContextMenu, ContextMenuCheckboxItem, ContextMenuCheckboxItemElement,
+    ContextMenuCheckboxItemProps, ContextMenuElement, ContextMenuEvent, ContextMenuItem,
+    ContextMenuItemElement, ContextMenuItemProps, ContextMenuLabel, ContextMenuLabelElement,
+    ContextMenuLabelProps, ContextMenuProps, ContextMenuSeparator, ContextMenuSeparatorElement,
+    ContextMenuShortcut, ContextMenuShortcutElement, ContextMenuShortcutProps, ContextMenuSub,
+    ContextMenuSubElement, ContextMenuSubEvent, ContextMenuSubProps, DropdownMenu,
+    DropdownMenuCheckboxItem, DropdownMenuCheckboxItemElement, DropdownMenuCheckboxItemProps,
+    DropdownMenuElement, DropdownMenuEvent, DropdownMenuItem, DropdownMenuItemElement,
+    DropdownMenuItemProps, DropdownMenuLabel, DropdownMenuLabelElement, DropdownMenuLabelProps,
+    DropdownMenuProps, DropdownMenuSeparator, DropdownMenuSeparatorElement,
+    DropdownMenuSeparatorProps, DropdownMenuShortcut, DropdownMenuShortcutElement,
+    DropdownMenuShortcutProps, DropdownMenuSub, DropdownMenuSubElement, DropdownMenuSubEvent,
+    DropdownMenuSubProps, MENU_DEFAULT_OFFSET, MENU_INDICATOR_CLASS, MENU_ITEM_DESTRUCTIVE_CLASS,
+    MENU_POPUP_BASE, MENU_SEPARATOR_CLASS, MENU_SHORTCUT_CLASS, MenuCheckIndicator, MenuItemEvent,
+    MenuItemVariant, MenuStyle, context_menu, context_menu_checkbox_item, context_menu_item,
+    context_menu_label, context_menu_separator, context_menu_shortcut, context_menu_sub,
+    dropdown_menu, dropdown_menu_checkbox_item, dropdown_menu_item, dropdown_menu_label,
+    dropdown_menu_separator, dropdown_menu_shortcut, dropdown_menu_sub, menu_item_classes,
+    menu_popup_classes, menu_style, menu_sub_trigger_classes,
+};
+pub use popover::{
+    POPOVER_CONTENT_BASE, POPOVER_DEFAULT_OFFSET, Popover, PopoverElement, PopoverEvent,
+    PopoverProps, PopoverStyle, popover, popover_popup_classes, popover_style,
+};
+pub use toast::{
+    TOAST_BOX_BASE, TOAST_CLOSE_BUTTON_SIZE, TOAST_DEFAULT_DURATION_MS, TOAST_STACK_CLASS, Toast,
+    ToastButton, ToastElement, ToastEvent, ToastKind, ToastProps, ToastRecord, ToastSpec,
+    ToastStore, ToastStyle, ToastText, Toaster, ToasterElement, ToasterEvent, ToasterProps,
+    active_toast_count, active_toasts, effective_toast_motion, toast, toast_box_classes,
+    toast_clear, toast_dismiss, toast_error, toast_icon_classes, toast_icon_color, toast_info,
+    toast_loading, toast_show, toast_style, toast_success, toast_warning, toaster,
+    toaster_overlay_classes, visible_toasts,
+};
