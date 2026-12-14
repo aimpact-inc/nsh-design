@@ -1,19 +1,9 @@
 import { platform, type PlatformInfo, type Theme } from "nsh";
+import { glassTokensData } from "./generated/design.ts";
 import { colorClass, readToken } from "./tokens.ts";
 
 /** Opt-in surface for floating actions. A host can override any part or turn it off with zero blur. */
-export const glassTokens = {
-  theme: {
-    "glass-blur": "12px",
-    "glass-tint": "color-mix(in srgb, var(--card) 62%, transparent)",
-    "glass-edge": "color-mix(in srgb, #ffffff 60%, transparent)",
-    "glass-foreground": "var(--card-foreground)",
-  },
-  dark: {
-    "glass-tint": "color-mix(in srgb, var(--card) 70%, transparent)",
-    "glass-edge": "color-mix(in srgb, #ffffff 32%, transparent)",
-  },
-} satisfies Theme["cssVars"];
+export const glassTokens = glassTokensData satisfies Theme["cssVars"];
 
 export type Target = Pick<PlatformInfo, "name" | "version" | "idiom">;
 
