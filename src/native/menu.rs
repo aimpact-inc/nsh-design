@@ -313,7 +313,12 @@ fn item_content(
                 },
             ])))
         })
-        .when_some(leading, |el, slot| el.child(slot.place(|node| node)))
+        .when_some(leading, |el, slot| {
+            el.child(when(
+                move || slot.get().is_some(),
+                move || view().app_class("shrink-0").child(slot.place(|node| node)),
+            ))
+        })
         .when_some(icon_name, |el, name_prop| {
             el.child(when(
                 move || !has_leading() && name_prop.get().is_some_and(|n| !n.is_empty()),

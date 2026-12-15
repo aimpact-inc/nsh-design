@@ -1,9 +1,11 @@
 // Adapted for NSH Design from byok-sdk. See NOTICE.
 import { mount, signal, Text, View } from "nsh";
+import { Button as NativeButton } from "nsh-design/native";
 import {
   Button,
   Checkbox,
   Dialog,
+  DialogBody,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -58,7 +60,25 @@ mount(() => {
       <Checkbox testID="demo-check" label="Remember" />
       <RadioGroup accessibilityLabel="Plan" value="free">
         <RadioGroupItem testID="demo-radio" value="free" label="Free" />
+        <RadioGroupItem
+          testID="demo-radio-leading"
+          value="pro"
+          label="Pro"
+          leading={<View testID="demo-radio-leading-mark" class="size-3 rounded-full bg-primary" />}
+        />
       </RadioGroup>
+      <View class="flex-row items-center gap-2">
+        <Button testID="demo-explicit-text-btn" variant="ghost">
+          <Text testID="demo-btn-status" class="text-xs text-warning">Signed out</Text>
+        </Button>
+        <NativeButton testID="demo-native-raw-btn">Raw button</NativeButton>
+        <NativeButton
+          testID="demo-native-backdrop-btn"
+          backdrop={<View testID="demo-btn-backdrop-mark" class="size-2 rounded-full bg-primary" />}
+        >
+          Backdrop button
+        </NativeButton>
+      </View>
       <Select
         testID="demo-select"
         accessibilityLabel="Fruit"
@@ -97,6 +117,13 @@ mount(() => {
         </DropdownMenuSub>
         <DropdownMenuItem testID="demo-delete" onSelect={() => chosen.set(`delete ${menuRow()}`)}>Delete</DropdownMenuItem>
         <DropdownMenuCheckboxItem testID="demo-pin" checked={false} onSelect={() => chosen.set(`pin ${menuRow()}`)}>Pin</DropdownMenuCheckboxItem>
+        <DropdownMenuItem
+          testID="demo-leading-item"
+          leading={<View testID="demo-menu-leading-mark" class="size-3 rounded-full bg-primary" />}
+          onSelect={() => chosen.set("leading")}
+        >
+          With mark
+        </DropdownMenuItem>
         <DropdownMenuItem testID="demo-rename" onSelect={() => dialogOpen.set(true)}>Rename…</DropdownMenuItem>
         <DropdownMenuSub testID="demo-sub-view" label="View">
           <DropdownMenuItem testID="demo-zoom" onSelect={() => chosen.set("zoom")}>Zoom</DropdownMenuItem>
@@ -109,6 +136,10 @@ mount(() => {
           <DialogTitle>Rename</DialogTitle>
           <DialogDescription>Give it a new name.</DialogDescription>
         </DialogHeader>
+        <DialogBody>
+          Plain dialog body copy.
+          <Text testID="demo-dialog-alert" role="alert" class="text-sm text-destructive">Connection failed</Text>
+        </DialogBody>
         <Button
           testID="blip-in-dialog"
           onPress={() => {

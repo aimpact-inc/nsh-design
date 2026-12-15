@@ -5,6 +5,7 @@
 use nsh_core::prelude::*;
 
 use crate::native::button::{ButtonElement, button};
+use crate::native::wrap_string_child;
 use crate::recipes::{
     ButtonSize, ButtonVariant, FIELD_CONTENT_CLASS, FIELD_DESCRIPTION_CLASS, FIELD_GROUP_CLASS,
     FIELD_LEGEND_CLASS, FIELD_SET_CLASS, FieldOrientation, InputGroupAddonAlign, LABEL_TEXT_CLASS,
@@ -159,16 +160,9 @@ pub struct FieldDescriptionProps {
 /// pass it to `accessibility_described_by` on the paired control for screen-reader announcements.
 #[component]
 pub fn FieldDescription(props: FieldDescriptionProps) -> impl IntoElement {
-    view().children_each(props.children, |child, _| {
-        if child.is_text() {
-            text("")
-                .app_class(FIELD_DESCRIPTION_CLASS)
-                .child(child)
-                .into_element()
-        } else {
-            child.into_element()
-        }
-    })
+    view()
+        .app_class(FIELD_DESCRIPTION_CLASS)
+        .children_each(props.children, wrap_string_child)
 }
 
 /// Props of [`FieldError`].
@@ -185,18 +179,8 @@ pub struct FieldErrorProps {
 pub fn FieldError(props: FieldErrorProps) -> impl IntoElement {
     view()
         .role(AccessibilityRole::Alert)
-        .children_each(props.children, |child, _| {
-            if child.is_text() {
-                text("")
-                    .app_class(move || {
-                        Some(SharedString::from(field_error_class(&control_defaults())))
-                    })
-                    .child(child)
-                    .into_element()
-            } else {
-                child.into_element()
-            }
-        })
+        .app_class(move || Some(SharedString::from(field_error_class(&control_defaults()))))
+        .children_each(props.children, wrap_string_child)
 }
 
 // ---------------------------------------------------------------------------

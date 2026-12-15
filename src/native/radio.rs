@@ -356,7 +356,12 @@ pub fn RadioGroupItem(props: RadioGroupItemProps) -> impl IntoElement {
                         })
                 })),
         )
-        .child(props.leading.place(|slot| slot))
+        // Wrap the slot in a view so `nsh_base::radio()` never sees a `componentSlot` node
+        // directly (which would warn `the component has no slot 'leading'` and detach it).
+        .child(when(
+            move || props.leading.get().is_some(),
+            move || view().app_class("shrink-0").child(props.leading.place(|slot| slot)),
+        ))
         .child(
             view()
                 .app_class("min-w-0 flex-1 gap-1")

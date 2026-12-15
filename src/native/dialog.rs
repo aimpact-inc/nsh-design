@@ -7,10 +7,11 @@ use nsh_core::prelude::*;
 use crate::native::button::button;
 use crate::native::icon::icon;
 use crate::native::modal::{InitialFocus, ReturnFocus, modal_layer};
+use crate::native::wrap_string_child;
 use crate::recipes::{
     ButtonSize, ButtonVariant, DIALOG_BODY_CLASS, DIALOG_BODY_TEXT_CLASS, DIALOG_CLOSE_ICON_SIZE,
     DIALOG_CLOSE_WRAPPER_CLASS, DIALOG_DESCRIPTION_CLASS, DIALOG_FOOTER_CLASS, DIALOG_HEADER_CLASS,
-    ModalRole, dialog_layer_classes, dialog_panel_classes, dialog_title_classes,
+    ModalRole, cn, dialog_layer_classes, dialog_panel_classes, dialog_title_classes,
 };
 use crate::runtime::{control_defaults, ui_strings};
 use crate::touch::{current_touch_slop, is_desktop_runtime};
@@ -367,15 +368,6 @@ pub struct DialogBodyProps {
 #[component]
 pub fn DialogBody(props: DialogBodyProps) -> impl IntoElement {
     view()
-        .app_class(DIALOG_BODY_CLASS)
-        .children_each(props.children, |child, _| {
-            if child.is_text() {
-                text("")
-                    .app_class(DIALOG_BODY_TEXT_CLASS)
-                    .child(child)
-                    .into_element()
-            } else {
-                child.into_element()
-            }
-        })
+        .app_class(cn(&[DIALOG_BODY_CLASS, DIALOG_BODY_TEXT_CLASS]))
+        .children_each(props.children, wrap_string_child)
 }

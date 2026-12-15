@@ -3,6 +3,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::native::wrap_string_child;
 use crate::recipes::{
     CARD_ACTION_CLASS, CARD_CONTENT_CLASS, CARD_DESCRIPTION_CLASS, CARD_FOOTER_CLASS,
     CARD_HEADER_CLASS, CARD_HEADER_WITH_ACTION_CLASS, CardSize, CardVariant, card_class,
@@ -110,16 +111,9 @@ pub struct CardDescriptionProps {
 /// Secondary muted description beneath a [`CardTitle`].
 #[component]
 pub fn CardDescription(props: CardDescriptionProps) -> impl IntoElement {
-    view().children_each(props.children, |child, _| {
-        if child.is_text() {
-            text("")
-                .app_class(CARD_DESCRIPTION_CLASS)
-                .child(child)
-                .into_element()
-        } else {
-            child.into_element()
-        }
-    })
+    view()
+        .app_class(CARD_DESCRIPTION_CLASS)
+        .children_each(props.children, wrap_string_child)
 }
 
 /// Props of [`CardAction`].

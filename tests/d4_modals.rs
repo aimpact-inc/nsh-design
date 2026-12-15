@@ -465,7 +465,16 @@ fn DialogScrimAndA11yFixture() -> impl IntoElement {
                                 .text(Some(SharedString::from("Give it a new name."))),
                         ),
                 )
-                .child(dialog_body().child("Plain body text."))
+                .child(
+                    dialog_body()
+                        .child("Plain body text.")
+                        .child(
+                            text("Connection failed")
+                                .test_id("dialog-body-alert")
+                                .role(AccessibilityRole::Alert)
+                                .app_class("text-sm text-destructive"),
+                        ),
+                )
                 .child(
                     dialog_footer()
                         .child(
@@ -536,6 +545,22 @@ fn dialog_preserves_byok_2516_hidden_scrim_roles_descriptions_dedup_and_focus_re
             .unwrap(),
         Some(2)
     );
+    // Explicit Text child inside DialogBody keeps its test_id, role="alert", and destructive ink
+    // while plain string children still inherit DialogBody's muted text classes.
+    assert!(app.screen().layout("id:dialog-body-alert").unwrap().is_some());
+    let body_alert_a11y = app
+        .screen()
+        .accessibility(Some("id:dialog-body-alert"))
+        .unwrap()
+        .expect("explicit Text inside DialogBody must retain its accessibility node");
+    assert_eq!(body_alert_a11y.role, Some(AccessibilityRole::Alert));
+    let plain_body_color = app.screen().span_style("text:Plain body text.").unwrap().color;
+    let alert_body_color = app
+        .screen()
+        .span_style("id:dialog-body-alert >> text:Connection failed")
+        .unwrap()
+        .color;
+    assert_ne!(plain_body_color, alert_body_color);
     assert_eq!(
         unnamed_pressables(app.screen()),
         Vec::<AccessibilityRole>::new(),

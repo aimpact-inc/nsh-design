@@ -1642,3 +1642,71 @@ fn ai_narrative_tokens_survive_apply_and_reset_and_invalid_tokens_are_rejected()
     app.wait_for(&format!("text:{manifest_line} runs=1"))
         .unwrap();
 }
+
+#[component]
+fn ExplicitTextChildrenFixture() -> impl IntoElement {
+    let _ = apply_design_theme(
+        DesignStyle::Soft,
+        [DesignTokens::new().with_light("warning", "#884d08")],
+    );
+    view()
+        .app_class("flex-1 gap-3 bg-background p-4")
+        .child(
+            button()
+                .test_id("btn-mixed")
+                .variant(ButtonVariant::Ghost)
+                .child("Plain button label")
+                .child(
+                    text("Signed out")
+                        .test_id("btn-explicit-status")
+                        .app_class("text-xs text-warning"),
+                ),
+        )
+        .child(
+            badge()
+                .badge_test_id("badge-mixed")
+                .variant(BadgeVariant::Secondary)
+                .child("Plain badge")
+                .child(
+                    text("Alert text")
+                        .test_id("badge-explicit-text")
+                        .role(AccessibilityRole::Alert)
+                        .app_class("text-destructive"),
+                ),
+        )
+}
+
+#[test]
+fn explicit_text_children_keep_test_id_role_and_custom_styles_inside_button_and_badge() {
+    let mut app = Headless::start(desktop_config::<ExplicitTextChildrenFixture>(false)).unwrap();
+    app.wait_for("id:btn-explicit-status").unwrap();
+
+    // Explicit Text inside Button keeps its own test_id, layout box, font size and custom color,
+    // while plain string children still inherit the button's typography.
+    assert!(app.screen().layout("id:btn-explicit-status").unwrap().is_some());
+    let status = app
+        .screen()
+        .span_style("id:btn-explicit-status >> text:Signed out")
+        .unwrap();
+    assert_eq!(status.font_size.0, 12.0);
+    assert_eq!(status.color.0, 0x884d_08ff);
+    let plain_btn = app.screen().span_style("text:Plain button label").unwrap();
+    assert_eq!(plain_btn.font_size.0, 14.0);
+    assert_ne!(plain_btn.color, status.color);
+
+    // Explicit Text inside Badge keeps its own test_id, role="alert", and destructive color.
+    assert!(app.screen().layout("id:badge-explicit-text").unwrap().is_some());
+    let badge_a11y = app
+        .screen()
+        .accessibility(Some("id:badge-explicit-text"))
+        .unwrap()
+        .expect("explicit Text inside Badge must retain its accessibility node");
+    assert_eq!(badge_a11y.role, Some(AccessibilityRole::Alert));
+    let plain_badge = app.screen().span_style("text:Plain badge").unwrap();
+    let explicit_badge = app
+        .screen()
+        .span_style("id:badge-explicit-text >> text:Alert text")
+        .unwrap();
+    assert_eq!(plain_badge.font_size.0, 12.0);
+    assert_ne!(explicit_badge.color, plain_badge.color);
+}

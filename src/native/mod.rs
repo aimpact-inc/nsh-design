@@ -1,5 +1,18 @@
 //! Native Rust controls for `nsh-design` (D1 vertical slice).
 
+use nsh_core::prelude::*;
+
+/// Wraps only raw JS text runs (such as `<Button>Save</Button>`) in a bare `text("")` so they
+/// render inside a container view and inherit its text classes. Explicit `Text` elements and all
+/// other child views pass through unwrapped so `testID`, `role`, and custom classes stay intact.
+pub(crate) fn wrap_string_child(child: Child, _at: Position) -> AnyElement {
+    if child.__is_string() {
+        nsh_core::prelude::text("").child(child).into_element()
+    } else {
+        child.into_element()
+    }
+}
+
 pub mod badge;
 pub mod button;
 pub mod card;
