@@ -1,5 +1,5 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { cleanup, context, effect, signal, Text, type JSX } from "nsh";
+import { cleanup, context, effect, signal, Text, untracked, type JSX } from "nsh";
 import { DesignRuntime } from "nsh-design/native";
 
 /** Joins the truthy class strings (shadcn/ui's `cn`, without tailwind-merge: a kit component's classes never collide). */
@@ -48,7 +48,7 @@ export function setUiStrings(next: () => UiStrings): void {
     syncingUiStrings = true;
     effect(() => {
       const current = strings().read();
-      DesignRuntime.setUiStrings(current.close, current.loading, current.select);
+      untracked(() => DesignRuntime.setUiStrings(current.close, current.loading, current.select));
     });
     cleanup(() => {
       syncingUiStrings = false;

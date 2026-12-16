@@ -208,11 +208,11 @@ pub(crate) fn bind_text(
     effect(move || {
         if value.get().is_some() {
             unset.set(false);
-            own_text.set(SharedString::default());
+            untracked(|| own_text.set(SharedString::default()));
         } else if let Some(text) = default_value.get()
             && unset.replace(false)
         {
-            own_text.set(text);
+            untracked(|| own_text.set(text));
         }
     });
     el.value(move || {

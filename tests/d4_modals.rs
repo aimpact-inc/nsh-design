@@ -1966,13 +1966,11 @@ fn dialog_without_close_button_sheet_ctx_and_lock_and_raw_modal_initial_focus() 
         .unwrap();
 
     // 3. Direct `ModalLayer` `initial_focus(raw_input_ref)` focuses target input on open.
-    //    In NSH, Escape blurs a focused text input first; the following Escape dismisses the modal.
+    //    On macOS/Linux/Web in NSH 0.10+, a focused text input in the newest modal hands
+    //    Escape directly to the modal so the first Escape dismisses it cleanly.
     app.press("id:open-raw-focus").unwrap();
     app.wait_for("id:focus-layer").unwrap();
     app.wait_for("text:NoClose:false Sheet:false Raw:true RawFocused:true Count:1")
-        .unwrap();
-    app.press_key("escape").unwrap();
-    app.wait_for("text:NoClose:false Sheet:false Raw:true RawFocused:false Count:1")
         .unwrap();
     app.press_key("escape").unwrap();
     app.wait_for_gone("id:focus-layer", Duration::from_secs(2))
