@@ -508,7 +508,7 @@ impl GroupModel {
             min: Some(self.min_of(entry).0),
             max: entry.props.max_opt().map(|max| max.0),
             now: Some(size.0.round()),
-            text: None,
+            ..AccessibilityValue::default()
         })
     }
 
@@ -670,15 +670,17 @@ impl ResizableGroupCtx {
 
     fn edit<R>(&self, f: impl FnOnce(&mut GroupModel) -> R) -> R {
         let out = f(&mut self.model.borrow_mut());
-        self.tick.update(|t| *t = t.wrapping_add(1));
+        untracked(|| self.tick.update(|t| *t = t.wrapping_add(1)));
         out
     }
 
     fn edit_if_live(&self, f: impl FnOnce(&mut GroupModel)) {
         f(&mut self.model.borrow_mut());
-        if let Some(t) = self.tick.try_get() {
-            self.tick.try_set(t.wrapping_add(1));
-        }
+        untracked(|| {
+            if let Some(t) = self.tick.try_get() {
+                self.tick.try_set(t.wrapping_add(1));
+            }
+        });
     }
 
     fn emit_report(&self, report: Option<ResizeReport>) {

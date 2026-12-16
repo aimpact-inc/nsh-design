@@ -7,8 +7,26 @@
   },
   "theme": {
     "cssVars": {
-      "light": { "success": "#0f6953", "warning": "#884d08", "success-text": "#214e45", "destructive-foreground": "#ffffff" },
-      "dark": { "success": "#65dabb", "warning": "#ffc46d", "success-text": "#93efb8", "destructive-foreground": "#ffffff" }
+      "light": {
+        "success": "#0f6953",
+        "warning": "#884d08",
+        "success-text": "#214e45",
+        "warning-text": "#884d08",
+        "danger-text": "#a82938",
+        "info-text": "#3b74d4",
+        "brand-text": "#3b74d4",
+        "destructive-foreground": "#ffffff"
+      },
+      "dark": {
+        "success": "#65dabb",
+        "warning": "#ffc46d",
+        "success-text": "#93efb8",
+        "warning-text": "#ffc46d",
+        "danger-text": "#ff8594",
+        "info-text": "#7eabf0",
+        "brand-text": "#7eabf0",
+        "destructive-foreground": "#ffffff"
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 // Adapted for NSH Design from byok-sdk and repo-harness. See NOTICE.
-import { cleanup, context, effect, signal, type JSX, type ViewRef } from "nsh";
+import { cleanup, context, effect, signal, untracked, type JSX, type ViewRef } from "nsh";
 import { AlertDialog as BaseAlertDialog, type AlertDialogOptions as BaseAlertDialogOptions } from "nsh/base";
 import {
   Dialog as NativeDialog,
@@ -100,15 +100,21 @@ export function DialogHeader(props: { class?: string; children?: JSX.Element }) 
 /** The dialog's title; it also names the dialog for screen readers. */
 export function DialogTitle(props: { children: string }) {
   const dialog = DialogContext();
-  effect(() => dialog.setTitle(props.children));
-  cleanup(() => dialog.setTitle(""));
+  effect(() => {
+    const title = props.children;
+    untracked(() => dialog.setTitle(title));
+  });
+  cleanup(() => untracked(() => dialog.setTitle("")));
   return <NativeDialogTitle text={props.children} />;
 }
 
 export function DialogDescription(props: { children: string }) {
   const dialog = DialogContext();
-  effect(() => dialog.setDescription(props.children));
-  cleanup(() => dialog.setDescription(undefined));
+  effect(() => {
+    const description = props.children;
+    untracked(() => dialog.setDescription(description));
+  });
+  cleanup(() => untracked(() => dialog.setDescription(undefined)));
   return <NativeDialogDescription text={props.children} />;
 }
 

@@ -261,7 +261,7 @@ pub fn SheetTitle(props: SheetTitleProps) -> impl IntoElement {
     if let Some(sheet_ctx) = use_sheet_ctx() {
         effect(move || {
             if let Some(title) = props.text.get() {
-                sheet_ctx.set_title(title);
+                untracked(|| sheet_ctx.set_title(title));
             }
         });
         if props.text.get_untracked().is_none() {
@@ -304,7 +304,7 @@ pub fn SheetDescription(props: SheetDescriptionProps) -> impl IntoElement {
     if let Some(sheet_ctx) = use_sheet_ctx() {
         effect(move || {
             if let Some(desc) = props.text.get() {
-                sheet_ctx.set_description((!desc.is_empty()).then_some(desc));
+                untracked(|| sheet_ctx.set_description((!desc.is_empty()).then_some(desc)));
             }
         });
         if props.text.get_untracked().is_none() {

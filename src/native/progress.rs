@@ -340,6 +340,7 @@ pub fn Progress(props: ProgressProps) -> impl IntoElement {
                 max: Some(100.0),
                 now: value.get().map(clamp_progress),
                 text: (!vt.is_empty()).then(|| Arc::from(vt.as_ref())),
+                ..AccessibilityValue::default()
             })
         })
         .app_class("gap-1.5")

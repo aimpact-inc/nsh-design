@@ -278,7 +278,7 @@ pub fn DialogTitle(props: DialogTitleProps) -> impl IntoElement {
     if let Some(dialog_ctx) = use_dialog_ctx() {
         effect(move || {
             if let Some(title) = props.text.get() {
-                dialog_ctx.set_title(title);
+                untracked(|| dialog_ctx.set_title(title));
             }
         });
         if props.text.get_untracked().is_none() {
@@ -321,7 +321,7 @@ pub fn DialogDescription(props: DialogDescriptionProps) -> impl IntoElement {
     if let Some(dialog_ctx) = use_dialog_ctx() {
         effect(move || {
             if let Some(desc) = props.text.get() {
-                dialog_ctx.set_description((!desc.is_empty()).then_some(desc));
+                untracked(|| dialog_ctx.set_description((!desc.is_empty()).then_some(desc)));
             }
         });
         if props.text.get_untracked().is_none() {

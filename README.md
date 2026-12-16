@@ -1,6 +1,6 @@
 # NSH Design
 
-Rust and TSX controls, typography, icons and color themes for [NSH](https://github.com/longbridge/nsh) 0.9.
+Rust and TSX controls, typography, icons and color themes for [NSH](https://github.com/longbridge/nsh) 0.10.
 Use the controls on their own or together with [NSH Dev UI](https://github.com/aimpact-inc/nsh-dev-ui)
 for developer tools, workflows and whiteboards. NSH supplies the native primitives. The controls
 require no React dependency or network service.
@@ -9,7 +9,7 @@ require no React dependency or network service.
 
 ## Try the gallery
 
-With the NSH 0.9.0 CLI and a checkout of this repository, run the [gallery](examples/gallery/App.tsx).
+With the NSH 0.10.0 CLI and a checkout of this repository, run the [gallery](examples/gallery/App.tsx).
 
 ```sh
 cd examples/gallery
