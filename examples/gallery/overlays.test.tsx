@@ -116,6 +116,38 @@ describe("overlay accessibility and focus", () => {
     await app.waitFor("id:demo-dialog", { state: "gone" });
     await app.waitFor("text:OverlayOpen: false");
   });
+
+  test("explicit Text children keep testID, role and custom classes inside Button and DialogBody while raw strings stay styled", async () => {
+    const app = await open("./overlays.fixture.tsx", OPEN);
+    expect(app.shows("id:demo-btn-status")).toBe(true);
+    expect(app.layout("id:demo-btn-status")).not.toBeNull();
+    expect(app.spanStyle("id:demo-btn-status >> text:Signed out").fontSize).toBe(12);
+    expect(app.spanStyle("id:demo-btn-status >> text:Signed out").color).toBe("#884d08ff");
+
+    expect(app.shows("id:demo-native-raw-btn >> text:Raw button")).toBe(true);
+    expect(app.spanStyle("id:demo-native-raw-btn >> text:Raw button").color).toBe(
+      app.spanStyle("id:open-dialog >> text:Open dialog").color,
+    );
+    expect(app.layout("id:demo-btn-backdrop-mark")).not.toBeNull();
+
+    await app.press("id:open-dialog");
+    await app.waitFor("id:demo-dialog");
+    expect(app.shows("text:Plain dialog body copy.")).toBe(true);
+    expect(app.shows("id:demo-dialog-alert")).toBe(true);
+    expect(app.layout("id:demo-dialog-alert")).not.toBeNull();
+    expect(app.accessibility("id:demo-dialog-alert")?.role).toBe("alert");
+    expect(app.spanStyle("id:demo-dialog-alert >> text:Connection failed").color).not.toBe(
+      app.spanStyle("text:Plain dialog body copy.").color,
+    );
+  });
+
+  test("leading slots on RadioGroupItem and DropdownMenuItem render their content cleanly", async () => {
+    const app = await open("./overlays.fixture.tsx", OPEN);
+    expect(app.layout("id:demo-radio-leading-mark")).not.toBeNull();
+    await app.press("id:open-menu");
+    await app.waitFor("id:demo-leading-item");
+    expect(app.layout("id:demo-menu-leading-mark")).not.toBeNull();
+  });
 });
 
 const PHONE = { width: 375, height: 812, safeArea: { top: 47, bottom: 34 } } as const;

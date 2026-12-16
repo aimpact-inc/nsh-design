@@ -104,15 +104,26 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
       onSelect={props.onSelect}
       class={cn(popupItem, destructive() && Recipes.menuItemDestructive())}
     >
-      <DropdownMenuItemContent
-        label={props.children}
-        description={props.description}
-        icon={props.icon}
-        leading={props.leading}
-        trailingIcon={props.trailingIcon}
-        shortcut={props.shortcut}
-        variant={props.variant ?? "default"}
-      />
+      {!("leading" in props) ? (
+        <DropdownMenuItemContent
+          label={props.children}
+          description={props.description}
+          icon={props.icon}
+          trailingIcon={props.trailingIcon}
+          shortcut={props.shortcut}
+          variant={props.variant ?? "default"}
+        />
+      ) : (
+        <DropdownMenuItemContent
+          label={props.children}
+          description={props.description}
+          icon={props.icon}
+          leading={props.leading}
+          trailingIcon={props.trailingIcon}
+          shortcut={props.shortcut}
+          variant={props.variant ?? "default"}
+        />
+      )}
     </BaseMenuItem>
   );
 }

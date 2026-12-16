@@ -462,9 +462,13 @@ pub fn TabsTrigger(props: TabsTriggerProps, cx: Scope<TabsTriggerEvent>) -> impl
         .accessibility_description(props.accessibility_description)
         .hit_slop(move || edge_insets_from_opt(props.hit_slop.get()))
         .app_class(move || {
-            Some(SharedString::from(tabs_trigger_classes(
-                effective_variant.get(),
-            )))
+            // Put only inheritable typography on the tab container (keeping `min-w-0 shrink
+            // line-clamp-1` on text nodes only so the tab button's own flex sizing stays intact).
+            Some(SharedString::from(cn(&[
+                &tabs_trigger_classes(effective_variant.get()),
+                "text-sm font-medium",
+                tabs_trigger_foreground(is_selected.get()),
+            ])))
         })
         .on_press(move |_: &()| {
             if let Some(ref ctx) = tabs {
@@ -473,7 +477,7 @@ pub fn TabsTrigger(props: TabsTriggerProps, cx: Scope<TabsTriggerEvent>) -> impl
             cx.emit(TabsTriggerEvent::Press);
         })
         .children_each(props.children, move |child, _| {
-            if child.is_text() {
+            if child.__is_string() {
                 text("")
                     .app_class(move || {
                         Some(SharedString::from(tabs_trigger_text_classes(

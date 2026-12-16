@@ -7,8 +7,9 @@ use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 use crate::native::foreground::provide_foreground;
+use crate::native::wrap_string_child;
 use crate::recipes::{
-    ToggleGroupMode, ToggleSize, ToggleVariant, toggle_box_classes, toggle_foreground,
+    ToggleGroupMode, ToggleSize, ToggleVariant, cn, toggle_box_classes, toggle_foreground,
     toggle_group_classes, toggle_text_classes,
 };
 
@@ -423,11 +424,10 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
                 .get()
                 .or_else(|| group_for_style.as_ref().and_then(|g| g.size.get()))
                 .unwrap_or_default();
-            Some(SharedString::from(toggle_box_classes(
-                effective_variant,
-                effective_size,
-                is_pressed.get(),
-            )))
+            Some(SharedString::from(cn(&[
+                &toggle_box_classes(effective_variant, effective_size, is_pressed.get()),
+                &toggle_text_classes(is_pressed.get()),
+            ])))
         })
         .on_change(move |&next: &bool| {
             if is_disabled.get_untracked() {
@@ -453,14 +453,5 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
         })
         .on_press_down(move |_: &()| cx.emit(ToggleEvent::PressDown))
         .on_press_up(move |_: &()| cx.emit(ToggleEvent::PressUp))
-        .children_each(props.children, move |child, _| {
-            if child.is_text() {
-                text("")
-                    .app_class(move || Some(SharedString::from(toggle_text_classes(is_pressed.get()))))
-                    .child(child)
-                    .into_element()
-            } else {
-                child.into_element()
-            }
-        })
+        .children_each(props.children, wrap_string_child)
 }

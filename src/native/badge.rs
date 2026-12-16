@@ -4,9 +4,10 @@ use nsh_core::prelude::*;
 
 use crate::native::foreground::provide_foreground;
 use crate::native::icon::icon;
+use crate::native::wrap_string_child;
 use crate::recipes::{
     BadgeVariant, StatusTone, badge_box, badge_icon_foreground, badge_text, badge_underlay_box,
-    status_icon_classes, status_icon_name,
+    cn, status_icon_classes, status_icon_name,
 };
 use crate::runtime::{active_destructive_text, control_defaults};
 
@@ -46,25 +47,15 @@ pub fn Badge(props: BadgeProps) -> impl IntoElement {
             .when_some(tid, |v, id| v.test_id(&id))
             .accessible(true)
             .optional_label(props.accessibility_label)
-            .app_class(move || Some(SharedString::from(badge_box(variant.get()))))
-            .children_each(props.children, move |child, _| {
-                if child.is_text() {
-                    text("")
-                        .app_class(move || {
-                            let defaults = control_defaults();
-                            let dest_fg = active_destructive_text();
-                            Some(SharedString::from(badge_text(
-                                variant.get(),
-                                &defaults,
-                                &dest_fg,
-                            )))
-                        })
-                        .child(child)
-                        .into_element()
-                } else {
-                    child.into_element()
-                }
+            .app_class(move || {
+                let defaults = control_defaults();
+                let dest_fg = active_destructive_text();
+                Some(SharedString::from(cn(&[
+                    &badge_box(variant.get()),
+                    &badge_text(variant.get(), &defaults, &dest_fg),
+                ])))
             })
+            .children_each(props.children, wrap_string_child)
     };
 
     let tid = props.badge_test_id.get_untracked();

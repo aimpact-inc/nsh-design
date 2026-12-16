@@ -10,7 +10,7 @@ use crate::native::button::button;
 use crate::native::icon::icon;
 use crate::recipes::{
     ButtonSize, ButtonVariant, COLLAPSIBLE_BUTTON_TRIGGER_CLASS, COLLAPSIBLE_HEADING_TEXT_CLASS,
-    CollapsibleTriggerLook, collapsible_chevron_classes, collapsible_heading_trigger_classes,
+    CollapsibleTriggerLook, cn, collapsible_chevron_classes, collapsible_heading_trigger_classes,
 };
 
 /// Controlled or uncontrolled expanded state for [`Collapsible`] and [`CollapsibleTrigger`].
@@ -244,7 +244,10 @@ pub fn CollapsibleTrigger(
             .disabled(is_disabled)
             .accessibility_label(a11y_label)
             .expanded(move || Some(is_open.get()))
-            .app_class(collapsible_heading_trigger_classes())
+            .app_class(cn(&[
+                &collapsible_heading_trigger_classes(),
+                COLLAPSIBLE_HEADING_TEXT_CLASS,
+            ]))
             .on_press(move |_: &()| activate())
             .child(when(
                 move || props.label.get().is_some_and(|s| !s.is_empty()),
@@ -253,16 +256,7 @@ pub fn CollapsibleTrigger(
                         .app_class(COLLAPSIBLE_HEADING_TEXT_CLASS)
                 },
             ))
-            .children_each(props.children, |child, _| {
-                if child.is_text() {
-                    text("")
-                        .app_class(COLLAPSIBLE_HEADING_TEXT_CLASS)
-                        .child(child)
-                        .into_element()
-                } else {
-                    child.into_element()
-                }
-            })
+            .child(props.children)
             .child(
                 icon()
                     .name("chevron-down")

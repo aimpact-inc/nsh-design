@@ -5,9 +5,10 @@
 use nsh_core::prelude::*;
 
 use crate::native::icon::icon;
+use crate::native::wrap_string_child;
 use crate::recipes::{
     ALERT_BODY_CLASS, ALERT_DESCRIPTION_WRAPPER_CLASS, AlertVariant, alert_box,
-    alert_description_classes, alert_icon_classes, alert_icon_name, alert_title_classes,
+    alert_description_classes, alert_icon_classes, alert_icon_name, alert_title_classes, cn,
 };
 use crate::runtime::control_defaults;
 
@@ -120,21 +121,12 @@ pub struct AlertDescriptionProps {
 #[component]
 pub fn AlertDescription(props: AlertDescriptionProps) -> impl IntoElement {
     view()
-        .app_class(ALERT_DESCRIPTION_WRAPPER_CLASS)
-        .children_each(props.children, move |child, _| {
-            if child.is_text() {
-                text("")
-                    .app_class(move || {
-                        let effective = props.variant.get().unwrap_or_else(use_alert_variant);
-                        Some(SharedString::from(alert_description_classes(
-                            effective,
-                            &control_defaults(),
-                        )))
-                    })
-                    .child(child)
-                    .into_element()
-            } else {
-                child.into_element()
-            }
+        .app_class(move || {
+            let effective = props.variant.get().unwrap_or_else(use_alert_variant);
+            Some(SharedString::from(cn(&[
+                ALERT_DESCRIPTION_WRAPPER_CLASS,
+                &alert_description_classes(effective, &control_defaults()),
+            ])))
         })
+        .children_each(props.children, wrap_string_child)
 }

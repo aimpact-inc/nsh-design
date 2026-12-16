@@ -138,46 +138,43 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .app_class(move || {
             let defaults = control_defaults();
             let floating = current_floating_surface();
-            Some(SharedString::from(button_box(
-                effective_finish(),
-                size.get(),
-                &defaults,
-                &floating,
-            )))
+            let material = current_glass_material();
+            let glass_fg = active_color_class(
+                ColorProperty::Text,
+                "glass-foreground",
+                "text-card-foreground",
+            );
+            let dest_fg = active_destructive_text();
+            Some(SharedString::from(cn(&[
+                &button_box(effective_finish(), size.get(), &defaults, &floating),
+                &button_text_for_finish(
+                    effective_finish(),
+                    size.get(),
+                    selected.get(),
+                    material,
+                    &glass_fg,
+                    &dest_fg,
+                ),
+            ])))
         })
         .on_press(move |_: &()| cx.emit(ButtonEvent::Press))
         .on_press_down(move |_: &()| cx.emit(ButtonEvent::PressDown))
         .on_press_up(move |_: &()| cx.emit(ButtonEvent::PressUp))
-        .child(props.backdrop.place(|layer| layer))
+        // Wrap the slot in a view so `nsh_base::button()` never sees a `componentSlot` node
+        // directly (which would warn `the component has no slot 'backdrop'` and detach it).
+        .child(when(
+            move || props.backdrop.get().is_some(),
+            move || {
+                view()
+                    .app_class("absolute inset-0 pointer-events-none")
+                    .accessibility_elements_hidden(true)
+                    .child(props.backdrop.place(|layer| layer))
+            },
+        ))
         .child(when(move || props.loading.get(), move || {
             spinner().accessibility_label(props.loading_label)
         }))
-        .children_each(props.children, move |child, _| {
-            if child.is_text() {
-                text("")
-                    .app_class(move || {
-                        let material = current_glass_material();
-                        let glass_fg = active_color_class(
-                            ColorProperty::Text,
-                            "glass-foreground",
-                            "text-card-foreground",
-                        );
-                        let dest_fg = active_destructive_text();
-                        Some(SharedString::from(button_text_for_finish(
-                            effective_finish(),
-                            size.get(),
-                            selected.get(),
-                            material,
-                            &glass_fg,
-                            &dest_fg,
-                        )))
-                    })
-                    .child(child)
-                    .into_element()
-            } else {
-                child.into_element()
-            }
-        })
+        .child(props.children)
 }
 
 /// Props of [`IconButton`].
