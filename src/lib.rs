@@ -281,6 +281,9 @@ fn native(registry: &mut Registry) {
     registry.register::<HoverCard>();
     registry.register::<Toast>();
     registry.register::<Toaster>();
+    // --- d6-inputs ---
+    registry.register::<Slider>();
+    registry.register::<NumberInput>();
 }
 
 // --- d3-select-tabs ---
@@ -332,4 +335,13 @@ pub use native::{
     toast_box_classes, toast_clear, toast_dismiss, toast_error, toast_icon_classes,
     toast_icon_color, toast_info, toast_loading, toast_show, toast_style, toast_success,
     toast_warning, toaster, toaster_overlay_classes, visible_toasts,
+};
+
+// --- d6-inputs ---
+pub use native::{
+    NUMBER_INPUT_AFFIX_CLASS, NUMBER_INPUT_CONTROLS_CLASS, NumberInput, NumberInputElement,
+    NumberInputEvent, NumberInputProps, SLIDER_RANGE_CLASS, Slider, SliderElement, SliderEvent,
+    SliderProps, SliderStyle, SliderValue, number_input, number_input_box,
+    number_input_button_classes, number_input_text_classes, slider, slider_indicator_classes,
+    slider_style, slider_thumb_classes, slider_track_classes,
 };

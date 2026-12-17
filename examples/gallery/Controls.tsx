@@ -1,7 +1,7 @@
 import { signal, View, windowSize, type JSX } from "nsh";
 import {
   Badge, Button, Card, Checkbox, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-  Icon, IconButton, Input, Progress, ProgressSegments, RadioGroup, RadioGroupItem, Select, Switch,
+  Icon, IconButton, Input, NumberInput, Progress, ProgressSegments, RadioGroup, RadioGroupItem, Select, Slider, Switch,
   type IconName,
 } from "nsh-design";
 import { Text } from "nsh-design/typography";
@@ -39,6 +39,8 @@ export function Controls() {
   const step = signal(3);
   const dialog = signal(false);
   const invited = signal(false);
+  const volume = signal(40);
+  const quantity = signal<number | null>(2);
   return (
     <View class="gap-5">
       <View class="gap-1.5">
@@ -109,6 +111,27 @@ export function Controls() {
             <Button testID="invite" variant="outline" onPress={() => dialog.set(true)}><Icon name="users-round" />Invite teammate</Button>
             <If when={invited()}><Text class="text-sm text-success">Preview confirmed</Text></If>
           </View>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Slider" icon="sliders-horizontal" code={'<Slider value={volume()} onChange={v => volume.set(v as number)} accessibilityLabel="Volume" />'}>
+          <View class="flex-row items-center gap-3">
+            <Icon name="volume-2" class="text-muted-foreground" size={16} />
+            <Slider testID="volume" class="flex-1" accessibilityLabel="Volume" value={volume()} step={5}
+              onChange={v => volume.set(v as number)} />
+            <Text class="w-10 text-right text-sm tabular-nums text-muted-foreground">{volume() + "%"}</Text>
+          </View>
+          <Slider testID="price-range" accessibilityLabel="Highest price" startAccessibilityLabel="Lowest price"
+            defaultValue={[20, 80]} />
+        </Example>
+        <Example title="Number input" icon="hash" code={'<NumberInput value={qty()} min={0} onChange={qty.set} />'}>
+          <View class="flex-row flex-wrap items-center gap-3">
+            <NumberInput testID="quantity" class="w-32" accessibilityLabel="Quantity" min={0} max={10}
+              value={quantity()} onChange={quantity.set} />
+            <NumberInput class="w-40" size="sm" controlsRight accessibilityLabel="Limit price" prefix="$" suffix="USD"
+              defaultValue={182.5} step={0.5} />
+          </View>
+          <Text class="text-sm text-muted-foreground">{(quantity() ?? 0) + " seats in this preview."}</Text>
         </Example>
       </Pair>
       <Dialog testID="invite-dialog" open={dialog()} onOpenChange={dialog.set}>

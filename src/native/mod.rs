@@ -245,3 +245,17 @@ pub use toast::{
     toast_loading, toast_show, toast_style, toast_success, toast_warning, toaster,
     toaster_overlay_classes, visible_toasts,
 };
+
+// --- d6-inputs ---
+pub mod number_input;
+pub mod slider;
+
+pub use number_input::{
+    NUMBER_INPUT_AFFIX_CLASS, NUMBER_INPUT_CONTROLS_CLASS, NumberInput, NumberInputElement,
+    NumberInputEvent, NumberInputProps, number_input, number_input_box,
+    number_input_button_classes, number_input_text_classes,
+};
+pub use slider::{
+    SLIDER_RANGE_CLASS, Slider, SliderElement, SliderEvent, SliderProps, SliderStyle, SliderValue,
+    slider, slider_indicator_classes, slider_style, slider_thumb_classes, slider_track_classes,
+};
