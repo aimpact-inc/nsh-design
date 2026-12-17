@@ -259,3 +259,23 @@ pub use slider::{
     SLIDER_RANGE_CLASS, Slider, SliderElement, SliderEvent, SliderProps, SliderStyle, SliderValue,
     slider, slider_indicator_classes, slider_style, slider_thumb_classes, slider_track_classes,
 };
+
+// --- d6-navigation ---
+pub mod accordion;
+pub mod breadcrumb;
+pub mod pagination;
+
+pub use accordion::{
+    ACCORDION_CONTENT_CLASS, ACCORDION_ITEM_CLASS, ACCORDION_TITLE_CLASS, Accordion,
+    AccordionElement, AccordionEvent, AccordionItem, AccordionItemElement, AccordionItemProps,
+    AccordionProps, accordion, accordion_chevron_classes, accordion_item,
+    accordion_trigger_classes,
+};
+pub use breadcrumb::{
+    BREADCRUMB_PAGE_CLASS, BREADCRUMB_SEPARATOR_CLASS, Breadcrumb, BreadcrumbElement,
+    BreadcrumbEvent, BreadcrumbProps, breadcrumb, breadcrumb_link_classes,
+};
+pub use pagination::{
+    Pagination, PaginationElement, PaginationEvent, PaginationProps, pagination,
+    pagination_item_classes,
+};

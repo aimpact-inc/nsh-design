@@ -1,7 +1,7 @@
 import { signal, View, windowSize, type JSX } from "nsh";
 import {
-  Badge, Button, Card, Checkbox, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-  Icon, IconButton, Input, NumberInput, Progress, ProgressSegments, RadioGroup, RadioGroupItem, Select, Slider, Switch,
+  Accordion, AccordionItem, Badge, Breadcrumb, Button, Card, Checkbox, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Icon, IconButton, Input, NumberInput, Pagination, Progress, ProgressSegments, RadioGroup, RadioGroupItem, Select, Slider, Switch,
   type IconName,
 } from "nsh-design";
 import { Text } from "nsh-design/typography";
@@ -41,6 +41,8 @@ export function Controls() {
   const invited = signal(false);
   const volume = signal(40);
   const quantity = signal<number | null>(2);
+  const path = signal(["Home", "Markets", "AAPL"]);
+  const page = signal(1);
   return (
     <View class="gap-5">
       <View class="gap-1.5">
@@ -132,6 +134,23 @@ export function Controls() {
               defaultValue={182.5} step={0.5} />
           </View>
           <Text class="text-sm text-muted-foreground">{(quantity() ?? 0) + " seats in this preview."}</Text>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Accordion" icon="book-open" code={'<Accordion defaultValue={["ship"]}>\n  <AccordionItem value="ship" title="Shipping">…</AccordionItem>\n</Accordion>'}>
+          <Accordion testID="faq" defaultValue={["ship"]}>
+            <AccordionItem value="ship" title="When does my order ship?">
+              <Text class="text-sm text-muted-foreground">Within two working days of payment.</Text>
+            </AccordionItem>
+            <AccordionItem value="returns" title="Can I return it?">
+              <Text class="text-sm text-muted-foreground">Yes, within thirty days, in its box.</Text>
+            </AccordionItem>
+          </Accordion>
+        </Example>
+        <Example title="Navigation" icon="folder" code={'<Breadcrumb items={path()} onSelect={i => path.set(path().slice(0, i + 1))} />\n<Pagination page={page()} totalPages={12} onPageChange={page.set} />'}>
+          <Breadcrumb testID="crumbs" items={path()} onSelect={i => path.set(path().slice(0, i + 1))} />
+          <Pagination testID="pages" page={page()} totalPages={12} accessibilityLabel="Results" onPageChange={page.set} />
+          <Text class="text-sm text-muted-foreground">{"Page " + page() + " of 12"}</Text>
         </Example>
       </Pair>
       <Dialog testID="invite-dialog" open={dialog()} onOpenChange={dialog.set}>

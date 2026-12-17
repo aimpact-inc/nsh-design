@@ -284,6 +284,11 @@ fn native(registry: &mut Registry) {
     // --- d6-inputs ---
     registry.register::<Slider>();
     registry.register::<NumberInput>();
+    // --- d6-navigation ---
+    registry.register::<Accordion>();
+    registry.register::<AccordionItem>();
+    registry.register::<Pagination>();
+    registry.register::<Breadcrumb>();
 }
 
 // --- d3-select-tabs ---
@@ -344,4 +349,15 @@ pub use native::{
     SliderProps, SliderStyle, SliderValue, number_input, number_input_box,
     number_input_button_classes, number_input_text_classes, slider, slider_indicator_classes,
     slider_style, slider_thumb_classes, slider_track_classes,
+};
+
+// --- d6-navigation ---
+pub use native::{
+    ACCORDION_CONTENT_CLASS, ACCORDION_ITEM_CLASS, ACCORDION_TITLE_CLASS, Accordion,
+    AccordionElement, AccordionEvent, AccordionItem, AccordionItemElement, AccordionItemProps,
+    AccordionProps, BREADCRUMB_PAGE_CLASS, BREADCRUMB_SEPARATOR_CLASS, Breadcrumb,
+    BreadcrumbElement, BreadcrumbEvent, BreadcrumbProps, Pagination, PaginationElement,
+    PaginationEvent, PaginationProps, accordion, accordion_chevron_classes, accordion_item,
+    accordion_trigger_classes, breadcrumb, breadcrumb_link_classes, pagination,
+    pagination_item_classes,
 };
