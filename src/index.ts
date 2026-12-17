@@ -1,6 +1,8 @@
+export * from "./accordion";
 export * from "./alert";
 export * from "./avatar";
 export * from "./badge";
+export * from "./breadcrumb";
 export * from "./button";
 export * from "./card";
 export * from "./checkbox";
@@ -22,6 +24,7 @@ export * from "./kbd";
 export * from "./label";
 export * from "./motion";
 export * from "./overlay";
+export * from "./pagination";
 export * from "./popover";
 export * from "./popup";
 export * from "./progress";
