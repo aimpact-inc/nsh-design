@@ -1,10 +1,10 @@
 import { signal, View, windowSize, type JSX } from "nsh";
 import {
-  Accordion, AccordionItem, AlertDialog, Badge, Breadcrumb, Button, Card, Carousel, CarouselItem, Checkbox, CopyButton, DescriptionList,
-  Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icon, IconButton, Input, Link, NumberInput, OtpInput, Pagination,
-  Progress, ProgressCircle, ProgressSegments, RadioGroup, RadioGroupItem, Rating, Select, Slider, Stepper, Switch, Tag, Toolbar,
-  ToolbarButton, ToolbarGroup, ToolbarSeparator, ToolbarToggle,
-  type IconName,
+  Accordion, AccordionItem, AlertDialog, Badge, Breadcrumb, Button, Calendar, Card, Carousel, CarouselItem, Checkbox, ColorPicker,
+  Combobox, Command, CommandDialog, CopyButton, DatePicker, DescriptionList, Dialog, DialogDescription, DialogFooter, DialogHeader,
+  DialogTitle, Icon, IconButton, Input, Link, NumberInput, OtpInput, Pagination, Progress, ProgressCircle, ProgressSegments, RadioGroup,
+  RadioGroupItem, Rating, Select, Slider, Stepper, Switch, Tag, TimeField, Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator,
+  ToolbarToggle, Tree, type CalendarValue, type CommandItem, type IconName, type TreeItem,
 } from "nsh-design";
 import { Text } from "nsh-design/typography";
 import { Snippet } from "./Snippet";
@@ -29,6 +29,30 @@ function Example(props: { title: string; icon: IconName; code: string; children:
 function Pair(props: { children: JSX.Element }) {
   return <View class={windowSize().width >= 760 ? "flex-row gap-5" : "gap-4"}>{props.children}</View>;
 }
+
+const TICKERS = [
+  { value: "aapl", title: "Apple" },
+  { value: "amzn", title: "Amazon" },
+  { value: "msft", title: "Microsoft" },
+  { value: "nvda", title: "Nvidia" },
+];
+
+const COMMANDS: CommandItem[] = [
+  { id: "new", label: "New project", group: "Projects", shortcut: "mod+n" },
+  { id: "invite", label: "Invite a teammate", group: "Projects" },
+  { id: "theme", label: "Toggle theme", group: "View", shortcut: "mod+shift+t" },
+  { id: "sidebar", label: "Toggle sidebar", group: "View", shortcut: "mod+b" },
+];
+
+const FILES: TreeItem[] = [
+  {
+    id: "src", label: "src", children: [
+      { id: "src/app.tsx", label: "app.tsx" },
+      { id: "src/native", label: "native", children: [{ id: "src/native/tree.rs", label: "tree.rs" }] },
+    ],
+  },
+  { id: "README.md", label: "README.md" },
+];
 
 export function Controls() {
   const saved = signal(false);
@@ -55,6 +79,14 @@ export function Controls() {
   const bold = signal(true);
   const italic = signal(false);
   const slide = signal(0);
+  const day = signal<CalendarValue>(null);
+  const due = signal<string | [string | null, string | null] | null>(null);
+  const time = signal("09:30");
+  const ticker = signal<string[]>(["msft"]);
+  const palette = signal(false);
+  const ran = signal("");
+  const file = signal<string | null>("src/app.tsx");
+  const color = signal("#3b82f6");
   return (
     <View class="gap-5">
       <View class="gap-1.5">
@@ -254,6 +286,41 @@ export function Controls() {
               </View>
             </CarouselItem>
           </Carousel>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Calendar" icon="calendar-days" code={'<Calendar value={day()} onChange={day.set} />'}>
+          <Calendar testID="gallery-calendar" value={day()} defaultMonth="2026-12-01" onChange={day.set} />
+          <Text class="text-sm text-muted-foreground">{typeof day() === "string" ? "Picked " + day() : "Pick a day."}</Text>
+        </Example>
+        <Example title="Date and time" icon="clock" code={'<DatePicker value={due()} clearable onChange={due.set} />\n<TimeField value={time()} onChange={time.set} />'}>
+          <DatePicker testID="gallery-date" value={due()} clearable placeholder="Due date" accessibilityLabel="Due date" onChange={due.set} />
+          <TimeField testID="gallery-time" value={time()} accessibilityLabel="Start time" onChange={time.set} />
+          <Text class="text-sm text-muted-foreground">{"Starts at " + time()}</Text>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Combobox" icon="search" code={'<Combobox items={tickers} value={ticker()} onChange={ticker.set} />'}>
+          <Combobox testID="gallery-combobox" items={TICKERS} value={ticker()} clearable accessibilityLabel="Ticker" onChange={ticker.set} />
+          <Text class="text-sm text-muted-foreground">{ticker().length ? "Watching " + ticker().join(", ") : "Nothing chosen."}</Text>
+        </Example>
+        <Example title="Command" icon="command" code={'<Command items={commands} onSelect={run} />\n<CommandDialog open={open()} onOpenChange={open.set} items={commands} onSelect={run} />'}>
+          <Command testID="gallery-command" class="h-56" items={COMMANDS} onSelect={ran.set} />
+          <View class="flex-row items-center gap-2">
+            <Button variant="outline" size="sm" testID="open-palette" onPress={() => palette.set(true)}>Open palette</Button>
+            <Text class="text-sm text-muted-foreground">{ran() ? "Ran " + ran() : "Nothing run yet."}</Text>
+          </View>
+          <CommandDialog testID="gallery-palette" open={palette()} onOpenChange={palette.set} items={COMMANDS} onSelect={ran.set} />
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Tree" icon="list-tree" code={'<Tree items={files} icons selected={file()} onSelectedChange={file.set} />'}>
+          <Tree testID="gallery-tree" class="h-48" items={FILES} icons defaultExpanded={["src"]} selected={file()}
+            accessibilityLabel="Files" onSelectedChange={file.set} />
+        </Example>
+        <Example title="Color picker" icon="palette" code={'<ColorPicker value={color()} alpha presets={swatches} onChange={color.set} />'}>
+          <ColorPicker testID="gallery-color" value={color()} alpha presets={["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#8b5cf6"]}
+            onChange={(_, formatted) => color.set(formatted)} />
         </Example>
       </Pair>
       <AlertDialog testID="delete-dialog" open={deleting()} onOpenChange={deleting.set} title="Delete the project?"

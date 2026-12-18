@@ -349,3 +349,55 @@ pub use toolbar::{
     toolbar_classes, toolbar_group, toolbar_item_classes, toolbar_separator,
     toolbar_separator_classes, toolbar_toggle,
 };
+
+// --- d7-pickers ---
+pub mod calendar;
+pub mod color_picker;
+pub mod combobox;
+pub mod command;
+pub mod date_picker;
+pub mod time_field;
+pub mod tree;
+
+pub use calendar::{
+    CALENDAR_BODY_CLASS, CALENDAR_CLASS, CALENDAR_HEADER_CLASS, CALENDAR_MONTH_CLASS,
+    CALENDAR_MONTH_NAMES, CALENDAR_WEEKDAY_CLASS, CALENDAR_WEEKDAY_NAMES, Calendar,
+    CalendarElement, CalendarEntry, CalendarEvent, CalendarItemKind, CalendarMonth, CalendarProps,
+    CalendarValue, Date, Matcher, calendar, calendar_caption_classes, calendar_day_classes,
+    calendar_item_classes, calendar_item_content, calendar_matcher, calendar_nav_classes,
+    calendar_picker_item_classes,
+};
+pub use color_picker::{
+    COLOR_PICKER_AREA_CLASS, COLOR_PICKER_CLASS, COLOR_PICKER_PANEL_CLASS,
+    COLOR_PICKER_PREVIEW_CLASS, COLOR_PICKER_THUMB_CLASS, COLOR_PICKER_TRACK_CLASS, ColorChannel,
+    ColorFormat, ColorPicker, ColorPickerElement, ColorPickerEvent, ColorPickerProps, ColorSpace,
+    color_picker, color_picker_field_classes, color_picker_swatch_classes,
+};
+pub use combobox::{
+    COMBOBOX_EMPTY_CLASS, COMBOBOX_LIST_CLASS, Combobox, ComboboxElement, ComboboxEvent,
+    ComboboxProps, combobox, combobox_box, combobox_button_classes, combobox_input_classes,
+    combobox_popup_classes,
+};
+pub use command::{
+    COMMAND_CLASS, COMMAND_EMPTY_CLASS, COMMAND_GROUP_CLASS, COMMAND_LIST_CLASS,
+    COMMAND_SEARCH_BAR_CLASS, COMMAND_SEPARATOR_CLASS, Command, CommandDialog,
+    CommandDialogElement, CommandDialogEvent, CommandDialogProps, CommandElement, CommandEntry,
+    CommandEvent, CommandGroup, CommandItem, CommandProps, command, command_dialog,
+    command_item_classes, command_item_content, command_search_classes,
+};
+pub use date_picker::{
+    DATE_PICKER_DEFAULT_FORMAT, DATE_PICKER_TRIGGER_CLASS, DatePicker, DatePickerElement,
+    DatePickerEvent, DatePickerProps, DatePickerValue, DateRangePreset, DateTime, HourCycle,
+    PickedDate, TimePrecision, date_picker, date_picker_box, date_picker_clear_classes,
+    date_picker_popup_classes, date_picker_preset_classes, date_picker_text_classes,
+    format_picked_date,
+};
+pub use time_field::{
+    TIME_FIELD_SEGMENT_CLASS, TIME_FIELD_SEPARATOR_CLASS, TimeField, TimeFieldElement,
+    TimeFieldEvent, TimeFieldProps, TimeOfDay, time_field, time_field_box,
+};
+pub use tree::{
+    TREE_GUIDE_CLASS, TREE_GUIDE_LINE_CLASS, TREE_INDENT, TREE_LIST_CLASS, Tree, TreeElement,
+    TreeEntry, TreeEvent, TreeItem, TreeProps, tree, tree_chevron_classes, tree_item_classes,
+    tree_item_content,
+};
