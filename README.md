@@ -90,10 +90,10 @@ the six `nsh.json` entrypoints.
 
 | Area | Controls |
 | --- | --- |
-| Actions and fields | Button, IconButton, Toggle, ToggleGroup, Field, Label, Input, InputGroup, NumberInput, Textarea, Checkbox, RadioGroup, Select, Slider, Switch |
-| Layout and navigation | Accordion, Breadcrumb, Card, Collapsible, Item, Pagination, ResizablePanelGroup, ScrollArea, Separator, Sidebar, Tabs |
+| Actions and fields | Button, IconButton, CopyButton, Toggle, ToggleGroup, Field, Label, Input, InputGroup, NumberInput, Textarea, Checkbox, RadioGroup, Rating, Select, Slider, Switch |
+| Layout and navigation | Accordion, Breadcrumb, Card, Collapsible, Item, Link, Pagination, ResizablePanelGroup, ScrollArea, Separator, Sidebar, Stepper, Tabs |
 | Overlays | ContextMenu, Dialog, DropdownMenu, HoverCard, Popover, Sheet, Tooltip |
-| Status and content | Alert, Avatar, Badge, Empty, Icon, Kbd, Meter, Progress, ProgressSegments, Skeleton, Spinner, StatusIcon, Toaster |
+| Status and content | Alert, Avatar, Badge, DescriptionList, Empty, Icon, Kbd, Meter, Progress, ProgressCircle, ProgressSegments, Skeleton, Spinner, StatusIcon, Tag, Toaster |
 
 [Card](src/card.tsx), [Dialog](src/dialog.tsx), [Tabs](src/tabs.tsx) and other composite controls
 export their parts. Use `cardVariants({ size: "xs", variant: "muted" })` or `buttonVariants()`
