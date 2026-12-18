@@ -126,7 +126,8 @@ pub mod select;
 pub mod tabs;
 
 pub use select::{
-    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, Select, SelectElement, SelectEntry,
+    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, SELECT_POPUP_MIN_WIDTH, Select,
+    SelectElement, SelectEntry,
     SelectEvent, SelectGroup, SelectItem, SelectOption, SelectProps, SelectSize, SelectStyle,
     SelectValue, format_select_title, select, select_item_classes, select_popup_classes,
     select_style, select_trigger_classes, select_trigger_text_classes, select_trigger_title,

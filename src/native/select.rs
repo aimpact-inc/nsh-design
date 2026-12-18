@@ -85,9 +85,15 @@ pub const fn select_trigger_text_classes(has_value: bool) -> &'static str {
     }
 }
 
-/// Computes the popup container classes for [`Select`] (`popup_surface()` + `"p-1"`).
+/// Popup minimum width for [`Select`] (`min-w-36`, 144 pt). `nsh/base` sizes the popup to its
+/// trigger, so a short trigger such as "Allow" would otherwise clip longer options; the popup
+/// stays at least as wide as the trigger.
+pub const SELECT_POPUP_MIN_WIDTH: &str = "min-w-36";
+
+/// Computes the popup container classes for [`Select`] (`popup_surface()` +
+/// [`SELECT_POPUP_MIN_WIDTH`] + `"p-1"`).
 pub fn select_popup_classes() -> String {
-    cn(&[&popup_surface(), "p-1"])
+    cn(&[&popup_surface(), SELECT_POPUP_MIN_WIDTH, "p-1"])
 }
 
 /// Computes the option row classes for [`Select`] given an explicit `touch_row` (`"min-h-11"` on

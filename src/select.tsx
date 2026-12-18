@@ -25,7 +25,7 @@ export interface SelectProps {
 }
 
 /**
- * shadcn/ui's Select on `nsh/base`'s, which owns the popup (as wide as the trigger), typeahead and keys. Its options come
+ * shadcn/ui's Select on `nsh/base`'s, which owns the popup (as wide as the trigger, and at least 144 pt so a short trigger keeps long options whole), typeahead and keys. Its options come
  * as `items`, not `SelectItem` children: `nsh/base` builds the list.
  */
 export function Select(props: SelectProps) {

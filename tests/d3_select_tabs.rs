@@ -20,8 +20,8 @@ use nsh_core::platform::{Idiom, Os};
 use nsh_core::prelude::*;
 use nsh_core::{MountItem, NodeId};
 use nsh_design::{
-    DesignStyle, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, SelectEvent, SelectItem, SelectOption,
-    SelectSize, SelectValue, TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabsListVariant, TabsValue,
+    DesignStyle, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, SELECT_POPUP_MIN_WIDTH, SelectEvent,
+    SelectItem, SelectOption, SelectSize, SelectValue, TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabsListVariant, TabsValue,
     UiStrings, apply_design_theme, button, field_error, format_select_title, icon, overlay_count,
     overlay_open, reset_theme, reset_ui_strings, select, select_item_classes, select_popup_classes,
     select_style, select_trigger_classes, select_trigger_text_classes, select_trigger_title,
@@ -242,6 +242,7 @@ fn native_module_registry_web_split_docs_and_recipes_for_select_and_tabs() {
     assert!(select_trigger_text_classes(false).contains("text-muted-foreground"));
     assert!(select_popup_classes().contains("bg-popover"));
     assert!(select_popup_classes().contains("p-1"));
+    assert!(select_popup_classes().contains(SELECT_POPUP_MIN_WIDTH));
     assert_eq!(SELECT_LIST_CLASS, "gap-0.5");
     assert!(SELECT_GROUP_CLASS.contains("text-muted-foreground"));
     assert!(select_item_classes("").contains("min-h-8"));
