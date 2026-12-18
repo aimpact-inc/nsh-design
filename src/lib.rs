@@ -289,6 +289,14 @@ fn native(registry: &mut Registry) {
     registry.register::<AccordionItem>();
     registry.register::<Pagination>();
     registry.register::<Breadcrumb>();
+    // --- d7-display ---
+    registry.register::<Rating>();
+    registry.register::<ProgressCircle>();
+    registry.register::<Stepper>();
+    registry.register::<Tag>();
+    registry.register::<DescriptionList>();
+    registry.register::<Link>();
+    registry.register::<CopyButton>();
     // --- d7-overlays ---
     registry.register::<ConfirmDialog>();
     registry.register::<OtpInput>();
@@ -370,6 +378,24 @@ pub use native::{
     PaginationEvent, PaginationProps, accordion, accordion_chevron_classes, accordion_item,
     accordion_trigger_classes, breadcrumb, breadcrumb_link_classes, pagination,
     pagination_item_classes,
+};
+
+// --- d7-display ---
+pub use native::{
+    COPY_BUTTON_COPIED_FOR, CopyButton, CopyButtonElement, CopyButtonEvent, CopyButtonProps,
+    DESCRIPTION_LIST_LABEL_CLASS, DESCRIPTION_LIST_VALUE_CLASS, DescriptionList,
+    DescriptionListElement, DescriptionListItem, DescriptionListLayout, DescriptionListProps,
+    Link, LinkElement, LinkEvent, LinkOpenWith, LinkProps, LinkVariant,
+    PROGRESS_CIRCLE_ARC_CLASS, PROGRESS_CIRCLE_TRACK_CLASS, ProgressCircle,
+    ProgressCircleElement, ProgressCircleProps, ProgressCircleSize, Rating, RatingElement,
+    RatingEvent, RatingProps, RatingSize, STEPPER_DESCRIPTION_CLASS, StepState, Stepper,
+    StepperElement, StepperEvent, StepperItem, StepperProps, Tag, TagElement, TagEvent, TagProps,
+    TagVariant, copy_button, copy_button_icon, description_list, description_list_classes,
+    description_list_columns, description_list_item_classes, description_list_label_classes,
+    link, link_classes, progress_circle, progress_circle_arc, progress_circle_spin_classes,
+    rating, rating_classes, rating_press_value, rating_star_classes, rating_value_text, stepper,
+    stepper_marker_classes, stepper_separator_classes, stepper_step_classes, stepper_step_label,
+    stepper_title_classes, tag, tag_classes, tag_close_classes,
 };
 
 // --- d7-overlays ---

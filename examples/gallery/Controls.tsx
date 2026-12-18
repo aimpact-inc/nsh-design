@@ -1,8 +1,9 @@
 import { signal, View, windowSize, type JSX } from "nsh";
 import {
-  Accordion, AccordionItem, AlertDialog, Badge, Breadcrumb, Button, Card, Carousel, CarouselItem, Checkbox, Dialog, DialogDescription,
-  DialogFooter, DialogHeader, DialogTitle, Icon, IconButton, Input, NumberInput, OtpInput, Pagination, Progress, ProgressSegments,
-  RadioGroup, RadioGroupItem, Select, Slider, Switch, Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator, ToolbarToggle,
+  Accordion, AccordionItem, AlertDialog, Badge, Breadcrumb, Button, Card, Carousel, CarouselItem, Checkbox, CopyButton, DescriptionList,
+  Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icon, IconButton, Input, Link, NumberInput, OtpInput, Pagination,
+  Progress, ProgressCircle, ProgressSegments, RadioGroup, RadioGroupItem, Rating, Select, Slider, Stepper, Switch, Tag, Toolbar,
+  ToolbarButton, ToolbarGroup, ToolbarSeparator, ToolbarToggle,
   type IconName,
 } from "nsh-design";
 import { Text } from "nsh-design/typography";
@@ -44,6 +45,10 @@ export function Controls() {
   const quantity = signal<number | null>(2);
   const path = signal(["Home", "Markets", "AAPL"]);
   const page = signal(1);
+  const stars = signal(4);
+  const stage = signal(1);
+  const rustTag = signal(true);
+  const chartsTag = signal(true);
   const deleting = signal(false);
   const deleted = signal(false);
   const code = signal("");
@@ -158,6 +163,50 @@ export function Controls() {
           <Breadcrumb testID="crumbs" items={path()} onSelect={i => path.set(path().slice(0, i + 1))} />
           <Pagination testID="pages" page={page()} totalPages={12} accessibilityLabel="Results" onPageChange={page.set} />
           <Text class="text-sm text-muted-foreground">{"Page " + page() + " of 12"}</Text>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Rating and progress" icon="star" code={'<Rating value={stars()} onChange={stars.set} />\n<ProgressCircle value={stars() * 20} label={stars() * 20 + "%"} />'}>
+          <Rating testID="stars" value={stars()} accessibilityLabel="Quality" onChange={stars.set} />
+          <View class="flex-row items-center gap-4">
+            <ProgressCircle testID="ring" value={stars() * 20} label={stars() * 20 + "%"} size="lg" accessibilityLabel="Profile complete" />
+            <ProgressCircle value={stars() * 20} accessibilityLabel="Profile complete" />
+            <ProgressCircle indeterminate size="sm" accessibilityLabel="Syncing" />
+          </View>
+        </Example>
+        <Example title="Steps" icon="list-checks" code={'<Stepper items={[{ title: "Account" }, …]} current={stage()} onSelect={stage.set} />'}>
+          <Stepper testID="checkout" current={stage()} onSelect={stage.set} items={[
+            { title: "Account", description: "Your details" },
+            { title: "Shipping" },
+            { title: "Payment" },
+          ]} />
+          <Text class="text-sm text-muted-foreground">{"Step " + (stage() + 1) + " of 3"}</Text>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Tags and links" icon="link" code={'<Tag variant="success" icon="check" onClose={…}>Rust</Tag>\n<Link href="https://nsh.dev" external>NSH docs</Link>\n<CopyButton value="npm i nsh-design" />'}>
+          <View class="flex-row flex-wrap gap-2">
+            <If when={rustTag()}><Tag variant="secondary" closeLabel="Remove Rust" onClose={() => rustTag.set(false)}>Rust</Tag></If>
+            <If when={chartsTag()}><Tag variant="secondary" closeLabel="Remove Charts" onClose={() => chartsTag.set(false)}>Charts</Tag></If>
+            <Tag variant="success" icon="check">Synced</Tag>
+            <Tag variant="outline">Draft</Tag>
+          </View>
+          <View class="flex-row items-center gap-4">
+            <Link href="https://github.com/aimpact-inc/nsh-design" external>Source</Link>
+            <Link href="#changelog" openWith="app" variant="muted">Changelog</Link>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Text class="font-mono text-sm text-foreground">npm i nsh-design</Text>
+            <CopyButton testID="copy-install" value="npm i nsh-design" compact />
+          </View>
+        </Example>
+        <Example title="Details" icon="list" code={'<DescriptionList columns={2} bordered items={[{ label: "Plan", value: "Pro" }, …]} />'}>
+          <DescriptionList testID="details" columns={2} bordered items={[
+            { label: "Plan", value: "Pro" },
+            { label: "Seats", value: "12" },
+            { label: "Renews", value: "Jan 1" },
+            { label: "Region", value: "Hong Kong" },
+          ]} />
         </Example>
       </Pair>
       <Pair>
