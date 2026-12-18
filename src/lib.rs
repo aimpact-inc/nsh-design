@@ -297,6 +297,16 @@ fn native(registry: &mut Registry) {
     registry.register::<DescriptionList>();
     registry.register::<Link>();
     registry.register::<CopyButton>();
+    // --- d7-overlays ---
+    registry.register::<ConfirmDialog>();
+    registry.register::<OtpInput>();
+    registry.register::<Toolbar>();
+    registry.register::<ToolbarGroup>();
+    registry.register::<ToolbarSeparator>();
+    registry.register::<ToolbarButton>();
+    registry.register::<ToolbarToggle>();
+    registry.register::<Carousel>();
+    registry.register::<CarouselItem>();
 }
 
 // --- d3-select-tabs ---
@@ -386,4 +396,22 @@ pub use native::{
     rating, rating_classes, rating_press_value, rating_star_classes, rating_value_text, stepper,
     stepper_marker_classes, stepper_separator_classes, stepper_step_classes, stepper_step_label,
     stepper_title_classes, tag, tag_classes, tag_close_classes,
+};
+
+// --- d7-overlays ---
+pub use native::{
+    CAROUSEL_CONTENT_CLASS, CAROUSEL_DOT_MARK_CLASS, CAROUSEL_DOTS_CLASS, CAROUSEL_ITEM_CLASS,
+    Carousel, CarouselElement, CarouselEvent, CarouselItem, CarouselItemElement,
+    CarouselItemProps, CarouselProps, ConfirmDialog, ConfirmDialogElement, ConfirmDialogEvent,
+    ConfirmDialogProps, ConfirmDialogVariant, OTP_CARET_CLASS, OTP_CELL_GAP, OTP_CELL_SIZE,
+    OTP_GROUP_CLASS, OTP_GROUP_GAP, OTP_SEPARATOR_CLASS, OtpInput, OtpInputElement,
+    OtpInputEvent, OtpInputProps, OtpInputValidationType, Toolbar, ToolbarButton,
+    ToolbarButtonElement, ToolbarButtonEvent, ToolbarButtonProps, ToolbarElement, ToolbarGroup,
+    ToolbarGroupElement, ToolbarGroupProps, ToolbarProps, ToolbarSeparator,
+    ToolbarSeparatorElement, ToolbarSeparatorProps, ToolbarToggle, ToolbarToggleElement,
+    ToolbarToggleEvent, ToolbarToggleProps, carousel, carousel_control_classes,
+    carousel_dot_classes, carousel_item, confirm_dialog, otp_cell_classes, otp_input,
+    otp_root_classes, otp_separator_offset, toolbar, toolbar_button, toolbar_classes,
+    toolbar_group, toolbar_item_classes, toolbar_separator, toolbar_separator_classes,
+    toolbar_toggle,
 };
