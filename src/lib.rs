@@ -285,7 +285,8 @@ fn native(registry: &mut Registry) {
 
 // --- d3-select-tabs ---
 pub use native::{
-    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, Select, SelectElement, SelectEntry,
+    OpenChangeReason, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, SELECT_POPUP_MIN_WIDTH, Select,
+    SelectElement, SelectEntry,
     SelectEvent, SelectGroup, SelectItem, SelectOption, SelectProps, SelectSize, SelectStyle,
     SelectValue, TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabStyle, Tabs, TabsContent,
     TabsContentElement, TabsContentProps, TabsElement, TabsEvent, TabsList, TabsListElement,
