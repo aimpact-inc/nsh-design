@@ -280,6 +280,76 @@ pub use pagination::{
     pagination_item_classes,
 };
 
+// --- d7-display ---
+pub mod copy_button;
+pub mod description_list;
+pub mod link;
+pub mod progress_circle;
+pub mod rating;
+pub mod stepper;
+pub mod tag;
+
+pub use copy_button::{
+    COPY_BUTTON_COPIED_FOR, CopyButton, CopyButtonElement, CopyButtonEvent, CopyButtonProps,
+    copy_button, copy_button_icon,
+};
+pub use description_list::{
+    DESCRIPTION_LIST_LABEL_CLASS, DESCRIPTION_LIST_VALUE_CLASS, DescriptionList,
+    DescriptionListElement, DescriptionListItem, DescriptionListLayout, DescriptionListProps,
+    description_list, description_list_classes, description_list_columns,
+    description_list_item_classes, description_list_label_classes,
+};
+pub use link::{
+    Link, LinkElement, LinkEvent, LinkOpenWith, LinkProps, LinkVariant, link, link_classes,
+};
+pub use progress_circle::{
+    PROGRESS_CIRCLE_ARC_CLASS, PROGRESS_CIRCLE_TRACK_CLASS, ProgressCircle,
+    ProgressCircleElement, ProgressCircleProps, ProgressCircleSize, progress_circle,
+    progress_circle_arc, progress_circle_spin_classes,
+};
+pub use rating::{
+    Rating, RatingElement, RatingEvent, RatingProps, RatingSize, rating, rating_classes,
+    rating_press_value, rating_star_classes, rating_value_text,
+};
+pub use stepper::{
+    STEPPER_DESCRIPTION_CLASS, StepState, Stepper, StepperElement, StepperEvent, StepperItem,
+    StepperProps, stepper, stepper_marker_classes, stepper_separator_classes,
+    stepper_step_classes, stepper_step_label, stepper_title_classes,
+};
+pub use tag::{
+    Tag, TagElement, TagEvent, TagProps, TagVariant, tag, tag_classes, tag_close_classes,
+};
+
+// --- d7-overlays ---
+pub mod carousel;
+pub mod confirm_dialog;
+pub mod otp_input;
+pub mod toolbar;
+
+pub use carousel::{
+    CAROUSEL_CONTENT_CLASS, CAROUSEL_DOT_MARK_CLASS, CAROUSEL_DOTS_CLASS, CAROUSEL_ITEM_CLASS,
+    Carousel, CarouselElement, CarouselEvent, CarouselItem, CarouselItemElement,
+    CarouselItemProps, CarouselProps, carousel, carousel_control_classes, carousel_dot_classes,
+    carousel_item,
+};
+pub use confirm_dialog::{
+    ConfirmDialog, ConfirmDialogElement, ConfirmDialogEvent, ConfirmDialogProps,
+    ConfirmDialogVariant, confirm_dialog,
+};
+pub use otp_input::{
+    OTP_CARET_CLASS, OTP_CELL_GAP, OTP_CELL_SIZE, OTP_GROUP_CLASS, OTP_GROUP_GAP,
+    OTP_SEPARATOR_CLASS, OtpInput, OtpInputElement, OtpInputEvent, OtpInputProps,
+    OtpInputValidationType, otp_cell_classes, otp_input, otp_root_classes, otp_separator_offset,
+};
+pub use toolbar::{
+    Toolbar, ToolbarButton, ToolbarButtonElement, ToolbarButtonEvent, ToolbarButtonProps,
+    ToolbarElement, ToolbarGroup, ToolbarGroupElement, ToolbarGroupProps, ToolbarProps,
+    ToolbarSeparator, ToolbarSeparatorElement, ToolbarSeparatorProps, ToolbarToggle,
+    ToolbarToggleElement, ToolbarToggleEvent, ToolbarToggleProps, toolbar, toolbar_button,
+    toolbar_classes, toolbar_group, toolbar_item_classes, toolbar_separator,
+    toolbar_separator_classes, toolbar_toggle,
+};
+
 // --- d7-pickers ---
 pub mod calendar;
 pub mod color_picker;

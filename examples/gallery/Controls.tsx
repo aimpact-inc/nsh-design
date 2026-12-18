@@ -1,9 +1,10 @@
 import { signal, View, windowSize, type JSX } from "nsh";
 import {
-  Accordion, AccordionItem, Badge, Breadcrumb, Button, Calendar, Card, Checkbox, ColorPicker, Combobox, Command, CommandDialog,
-  DatePicker, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icon, IconButton, Input, NumberInput, Pagination,
-  Progress, ProgressSegments, RadioGroup, RadioGroupItem, Select, Slider, Switch, TimeField, Tree, type CalendarValue, type CommandItem,
-  type IconName, type TreeItem,
+  Accordion, AccordionItem, AlertDialog, Badge, Breadcrumb, Button, Calendar, Card, Carousel, CarouselItem, Checkbox, ColorPicker,
+  Combobox, Command, CommandDialog, CopyButton, DatePicker, DescriptionList, Dialog, DialogDescription, DialogFooter, DialogHeader,
+  DialogTitle, Icon, IconButton, Input, Link, NumberInput, OtpInput, Pagination, Progress, ProgressCircle, ProgressSegments, RadioGroup,
+  RadioGroupItem, Rating, Select, Slider, Stepper, Switch, Tag, TimeField, Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator,
+  ToolbarToggle, Tree, type CalendarValue, type CommandItem, type IconName, type TreeItem,
 } from "nsh-design";
 import { Text } from "nsh-design/typography";
 import { Snippet } from "./Snippet";
@@ -68,6 +69,16 @@ export function Controls() {
   const quantity = signal<number | null>(2);
   const path = signal(["Home", "Markets", "AAPL"]);
   const page = signal(1);
+  const stars = signal(4);
+  const stage = signal(1);
+  const rustTag = signal(true);
+  const chartsTag = signal(true);
+  const deleting = signal(false);
+  const deleted = signal(false);
+  const code = signal("");
+  const bold = signal(true);
+  const italic = signal(false);
+  const slide = signal(0);
   const day = signal<CalendarValue>(null);
   const due = signal<string | [string | null, string | null] | null>(null);
   const time = signal("09:30");
@@ -187,6 +198,97 @@ export function Controls() {
         </Example>
       </Pair>
       <Pair>
+        <Example title="Rating and progress" icon="star" code={'<Rating value={stars()} onChange={stars.set} />\n<ProgressCircle value={stars() * 20} label={stars() * 20 + "%"} />'}>
+          <Rating testID="stars" value={stars()} accessibilityLabel="Quality" onChange={stars.set} />
+          <View class="flex-row items-center gap-4">
+            <ProgressCircle testID="ring" value={stars() * 20} label={stars() * 20 + "%"} size="lg" accessibilityLabel="Profile complete" />
+            <ProgressCircle value={stars() * 20} accessibilityLabel="Profile complete" />
+            <ProgressCircle indeterminate size="sm" accessibilityLabel="Syncing" />
+          </View>
+        </Example>
+        <Example title="Steps" icon="list-checks" code={'<Stepper items={[{ title: "Account" }, …]} current={stage()} onSelect={stage.set} />'}>
+          <Stepper testID="checkout" current={stage()} onSelect={stage.set} items={[
+            { title: "Account", description: "Your details" },
+            { title: "Shipping" },
+            { title: "Payment" },
+          ]} />
+          <Text class="text-sm text-muted-foreground">{"Step " + (stage() + 1) + " of 3"}</Text>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Tags and links" icon="link" code={'<Tag variant="success" icon="check" onClose={…}>Rust</Tag>\n<Link href="https://nsh.dev" external>NSH docs</Link>\n<CopyButton value="npm i nsh-design" />'}>
+          <View class="flex-row flex-wrap gap-2">
+            <If when={rustTag()}><Tag variant="secondary" closeLabel="Remove Rust" onClose={() => rustTag.set(false)}>Rust</Tag></If>
+            <If when={chartsTag()}><Tag variant="secondary" closeLabel="Remove Charts" onClose={() => chartsTag.set(false)}>Charts</Tag></If>
+            <Tag variant="success" icon="check">Synced</Tag>
+            <Tag variant="outline">Draft</Tag>
+          </View>
+          <View class="flex-row items-center gap-4">
+            <Link href="https://github.com/aimpact-inc/nsh-design" external>Source</Link>
+            <Link href="#changelog" openWith="app" variant="muted">Changelog</Link>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Text class="font-mono text-sm text-foreground">npm i nsh-design</Text>
+            <CopyButton testID="copy-install" value="npm i nsh-design" compact />
+          </View>
+        </Example>
+        <Example title="Details" icon="list" code={'<DescriptionList columns={2} bordered items={[{ label: "Plan", value: "Pro" }, …]} />'}>
+          <DescriptionList testID="details" columns={2} bordered items={[
+            { label: "Plan", value: "Pro" },
+            { label: "Seats", value: "12" },
+            { label: "Renews", value: "Jan 1" },
+            { label: "Region", value: "Hong Kong" },
+          ]} />
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Alert dialog" icon="trash-2" code={'<AlertDialog open={open()} onOpenChange={open.set} title="Delete the project?"\n  actionLabel="Delete" actionVariant="destructive" onAction={remove} />'}>
+          <Button variant="destructive" testID="delete-project" onPress={() => deleting.set(true)} disabled={deleted()}>
+            <Icon name="trash-2" />{deleted() ? "Deleted" : "Delete project"}
+          </Button>
+          <Text class="text-sm text-muted-foreground">Asks first: Escape or Cancel keeps it.</Text>
+        </Example>
+        <Example title="One-time code" icon="key-round" code={'<OtpInput separator value={code()} onChange={code.set} onComplete={verify} />'}>
+          <OtpInput testID="gallery-otp" separator value={code()} onChange={code.set} />
+          <Text class="text-sm text-muted-foreground">{code().length === 6 ? "Code " + code() + " entered." : "Type or paste six digits."}</Text>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Toolbar" icon="wrench" code={'<Toolbar accessibilityLabel="Formatting">\n  <ToolbarButton icon="undo-2" label="Undo" iconOnly />\n  <ToolbarSeparator />\n  <ToolbarToggle icon="bold" label="Bold" iconOnly pressed={bold()} onPressedChange={bold.set} />\n</Toolbar>'}>
+          <Toolbar testID="gallery-toolbar" accessibilityLabel="Formatting" class="self-start rounded-md border border-border p-1">
+            <ToolbarGroup accessibilityLabel="History">
+              <ToolbarButton icon="undo-2" label="Undo" iconOnly />
+              <ToolbarButton icon="redo-2" label="Redo" iconOnly disabled />
+            </ToolbarGroup>
+            <ToolbarSeparator />
+            <ToolbarToggle icon="bold" label="Bold" iconOnly pressed={bold()} onPressedChange={bold.set} />
+            <ToolbarToggle icon="italic" label="Italic" iconOnly pressed={italic()} onPressedChange={italic.set} />
+            <ToolbarSeparator />
+            <ToolbarButton icon="align-left" label="Align" />
+          </Toolbar>
+          <Text class="text-sm text-muted-foreground">{"Bold " + (bold() ? "on" : "off") + ", italic " + (italic() ? "on" : "off") + "."}</Text>
+        </Example>
+        <Example title="Carousel" icon="images" code={'<Carousel index={slide()} onIndexChange={slide.set}>\n  <CarouselItem accessibilityLabel="Harbor">…</CarouselItem>\n</Carousel>'}>
+          <Carousel testID="gallery-carousel" accessibilityLabel="Places" index={slide()} onIndexChange={slide.set}>
+            <CarouselItem accessibilityLabel="Harbor">
+              <View class="h-28 items-center justify-center rounded-lg bg-muted">
+                <Text class="text-lg font-semibold text-foreground">Harbor</Text>
+              </View>
+            </CarouselItem>
+            <CarouselItem accessibilityLabel="Ridge">
+              <View class="h-28 items-center justify-center rounded-lg bg-muted">
+                <Text class="text-lg font-semibold text-foreground">Ridge</Text>
+              </View>
+            </CarouselItem>
+            <CarouselItem accessibilityLabel="Dunes">
+              <View class="h-28 items-center justify-center rounded-lg bg-muted">
+                <Text class="text-lg font-semibold text-foreground">Dunes</Text>
+              </View>
+            </CarouselItem>
+          </Carousel>
+        </Example>
+      </Pair>
+      <Pair>
         <Example title="Calendar" icon="calendar-days" code={'<Calendar value={day()} onChange={day.set} />'}>
           <Calendar testID="gallery-calendar" value={day()} defaultMonth="2026-12-01" onChange={day.set} />
           <Text class="text-sm text-muted-foreground">{typeof day() === "string" ? "Picked " + day() : "Pick a day."}</Text>
@@ -221,6 +323,9 @@ export function Controls() {
             onChange={(_, formatted) => color.set(formatted)} />
         </Example>
       </Pair>
+      <AlertDialog testID="delete-dialog" open={deleting()} onOpenChange={deleting.set} title="Delete the project?"
+        description="This preview deletes nothing, but a real project would be gone." actionLabel="Delete" actionVariant="destructive"
+        onAction={() => deleted.set(true)} />
       <Dialog testID="invite-dialog" open={dialog()} onOpenChange={dialog.set}>
         <DialogHeader>
           <DialogTitle>Invite a teammate</DialogTitle>
