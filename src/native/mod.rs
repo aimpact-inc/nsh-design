@@ -279,3 +279,33 @@ pub use pagination::{
     Pagination, PaginationElement, PaginationEvent, PaginationProps, pagination,
     pagination_item_classes,
 };
+
+// --- d7-overlays ---
+pub mod carousel;
+pub mod confirm_dialog;
+pub mod otp_input;
+pub mod toolbar;
+
+pub use carousel::{
+    CAROUSEL_CONTENT_CLASS, CAROUSEL_DOT_MARK_CLASS, CAROUSEL_DOTS_CLASS, CAROUSEL_ITEM_CLASS,
+    Carousel, CarouselElement, CarouselEvent, CarouselItem, CarouselItemElement,
+    CarouselItemProps, CarouselProps, carousel, carousel_control_classes, carousel_dot_classes,
+    carousel_item,
+};
+pub use confirm_dialog::{
+    ConfirmDialog, ConfirmDialogElement, ConfirmDialogEvent, ConfirmDialogProps,
+    ConfirmDialogVariant, confirm_dialog,
+};
+pub use otp_input::{
+    OTP_CARET_CLASS, OTP_CELL_GAP, OTP_CELL_SIZE, OTP_GROUP_CLASS, OTP_GROUP_GAP,
+    OTP_SEPARATOR_CLASS, OtpInput, OtpInputElement, OtpInputEvent, OtpInputProps,
+    OtpInputValidationType, otp_cell_classes, otp_input, otp_root_classes, otp_separator_offset,
+};
+pub use toolbar::{
+    Toolbar, ToolbarButton, ToolbarButtonElement, ToolbarButtonEvent, ToolbarButtonProps,
+    ToolbarElement, ToolbarGroup, ToolbarGroupElement, ToolbarGroupProps, ToolbarProps,
+    ToolbarSeparator, ToolbarSeparatorElement, ToolbarSeparatorProps, ToolbarToggle,
+    ToolbarToggleElement, ToolbarToggleEvent, ToolbarToggleProps, toolbar, toolbar_button,
+    toolbar_classes, toolbar_group, toolbar_item_classes, toolbar_separator,
+    toolbar_separator_classes, toolbar_toggle,
+};

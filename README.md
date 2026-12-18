@@ -90,9 +90,9 @@ the six `nsh.json` entrypoints.
 
 | Area | Controls |
 | --- | --- |
-| Actions and fields | Button, IconButton, Toggle, ToggleGroup, Field, Label, Input, InputGroup, NumberInput, Textarea, Checkbox, RadioGroup, Select, Slider, Switch |
-| Layout and navigation | Accordion, Breadcrumb, Card, Collapsible, Item, Pagination, ResizablePanelGroup, ScrollArea, Separator, Sidebar, Tabs |
-| Overlays | ContextMenu, Dialog, DropdownMenu, HoverCard, Popover, Sheet, Tooltip |
+| Actions and fields | Button, IconButton, Toggle, ToggleGroup, Toolbar, Field, Label, Input, InputGroup, NumberInput, OtpInput, Textarea, Checkbox, RadioGroup, Select, Slider, Switch |
+| Layout and navigation | Accordion, Breadcrumb, Card, Carousel, Collapsible, Item, Pagination, ResizablePanelGroup, ScrollArea, Separator, Sidebar, Tabs |
+| Overlays | AlertDialog, ContextMenu, Dialog, DropdownMenu, HoverCard, Popover, Sheet, Tooltip |
 | Status and content | Alert, Avatar, Badge, Empty, Icon, Kbd, Meter, Progress, ProgressSegments, Skeleton, Spinner, StatusIcon, Toaster |
 
 [Card](src/card.tsx), [Dialog](src/dialog.tsx), [Tabs](src/tabs.tsx) and other composite controls

@@ -1,7 +1,8 @@
 import { signal, View, windowSize, type JSX } from "nsh";
 import {
-  Accordion, AccordionItem, Badge, Breadcrumb, Button, Card, Checkbox, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-  Icon, IconButton, Input, NumberInput, Pagination, Progress, ProgressSegments, RadioGroup, RadioGroupItem, Select, Slider, Switch,
+  Accordion, AccordionItem, AlertDialog, Badge, Breadcrumb, Button, Card, Carousel, CarouselItem, Checkbox, Dialog, DialogDescription,
+  DialogFooter, DialogHeader, DialogTitle, Icon, IconButton, Input, NumberInput, OtpInput, Pagination, Progress, ProgressSegments,
+  RadioGroup, RadioGroupItem, Select, Slider, Switch, Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator, ToolbarToggle,
   type IconName,
 } from "nsh-design";
 import { Text } from "nsh-design/typography";
@@ -43,6 +44,12 @@ export function Controls() {
   const quantity = signal<number | null>(2);
   const path = signal(["Home", "Markets", "AAPL"]);
   const page = signal(1);
+  const deleting = signal(false);
+  const deleted = signal(false);
+  const code = signal("");
+  const bold = signal(true);
+  const italic = signal(false);
+  const slide = signal(0);
   return (
     <View class="gap-5">
       <View class="gap-1.5">
@@ -153,6 +160,56 @@ export function Controls() {
           <Text class="text-sm text-muted-foreground">{"Page " + page() + " of 12"}</Text>
         </Example>
       </Pair>
+      <Pair>
+        <Example title="Alert dialog" icon="trash-2" code={'<AlertDialog open={open()} onOpenChange={open.set} title="Delete the project?"\n  actionLabel="Delete" actionVariant="destructive" onAction={remove} />'}>
+          <Button variant="destructive" testID="delete-project" onPress={() => deleting.set(true)} disabled={deleted()}>
+            <Icon name="trash-2" />{deleted() ? "Deleted" : "Delete project"}
+          </Button>
+          <Text class="text-sm text-muted-foreground">Asks first: Escape or Cancel keeps it.</Text>
+        </Example>
+        <Example title="One-time code" icon="key-round" code={'<OtpInput separator value={code()} onChange={code.set} onComplete={verify} />'}>
+          <OtpInput testID="gallery-otp" separator value={code()} onChange={code.set} />
+          <Text class="text-sm text-muted-foreground">{code().length === 6 ? "Code " + code() + " entered." : "Type or paste six digits."}</Text>
+        </Example>
+      </Pair>
+      <Pair>
+        <Example title="Toolbar" icon="wrench" code={'<Toolbar accessibilityLabel="Formatting">\n  <ToolbarButton icon="undo-2" label="Undo" iconOnly />\n  <ToolbarSeparator />\n  <ToolbarToggle icon="bold" label="Bold" iconOnly pressed={bold()} onPressedChange={bold.set} />\n</Toolbar>'}>
+          <Toolbar testID="gallery-toolbar" accessibilityLabel="Formatting" class="self-start rounded-md border border-border p-1">
+            <ToolbarGroup accessibilityLabel="History">
+              <ToolbarButton icon="undo-2" label="Undo" iconOnly />
+              <ToolbarButton icon="redo-2" label="Redo" iconOnly disabled />
+            </ToolbarGroup>
+            <ToolbarSeparator />
+            <ToolbarToggle icon="bold" label="Bold" iconOnly pressed={bold()} onPressedChange={bold.set} />
+            <ToolbarToggle icon="italic" label="Italic" iconOnly pressed={italic()} onPressedChange={italic.set} />
+            <ToolbarSeparator />
+            <ToolbarButton icon="align-left" label="Align" />
+          </Toolbar>
+          <Text class="text-sm text-muted-foreground">{"Bold " + (bold() ? "on" : "off") + ", italic " + (italic() ? "on" : "off") + "."}</Text>
+        </Example>
+        <Example title="Carousel" icon="images" code={'<Carousel index={slide()} onIndexChange={slide.set}>\n  <CarouselItem accessibilityLabel="Harbor">…</CarouselItem>\n</Carousel>'}>
+          <Carousel testID="gallery-carousel" accessibilityLabel="Places" index={slide()} onIndexChange={slide.set}>
+            <CarouselItem accessibilityLabel="Harbor">
+              <View class="h-28 items-center justify-center rounded-lg bg-muted">
+                <Text class="text-lg font-semibold text-foreground">Harbor</Text>
+              </View>
+            </CarouselItem>
+            <CarouselItem accessibilityLabel="Ridge">
+              <View class="h-28 items-center justify-center rounded-lg bg-muted">
+                <Text class="text-lg font-semibold text-foreground">Ridge</Text>
+              </View>
+            </CarouselItem>
+            <CarouselItem accessibilityLabel="Dunes">
+              <View class="h-28 items-center justify-center rounded-lg bg-muted">
+                <Text class="text-lg font-semibold text-foreground">Dunes</Text>
+              </View>
+            </CarouselItem>
+          </Carousel>
+        </Example>
+      </Pair>
+      <AlertDialog testID="delete-dialog" open={deleting()} onOpenChange={deleting.set} title="Delete the project?"
+        description="This preview deletes nothing, but a real project would be gone." actionLabel="Delete" actionVariant="destructive"
+        onAction={() => deleted.set(true)} />
       <Dialog testID="invite-dialog" open={dialog()} onOpenChange={dialog.set}>
         <DialogHeader>
           <DialogTitle>Invite a teammate</DialogTitle>
