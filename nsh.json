@@ -1,6 +1,6 @@
 {
   "name": "nsh-design",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "nsh": ">=0.10",
   "exports": {
     "nsh-design": "./src/index.ts",
