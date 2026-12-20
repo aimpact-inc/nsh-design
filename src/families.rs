@@ -87,7 +87,8 @@ pub fn primary_family(stack: &str) -> &str {
 ///
 /// Mirrors `family(kind)` in `src/typography.tsx`:
 /// - Uses `host_stack` only while its primary family matches the active token's primary family.
-/// - Expands a bare bundled primary face (`Inter` / `JetBrains Mono`) to its full CJK fallback stack.
+/// - Expands a token whose primary family is the bundled face (`Inter` / `JetBrains Mono`) to its
+///   full CJK fallback stack, also when the token is a list.
 /// - Falls back to `native` (`system-ui` / `monospace`) when the token is absent or empty.
 pub fn resolve_font_family(
     active_token: Option<&str>,
@@ -101,7 +102,7 @@ pub fn resolve_font_family(
         return stack.to_owned();
     }
     if let Some(name) = name {
-        if name == kind.face() {
+        if primary_family(name) == kind.face() {
             return kind.bundled_stack().to_owned();
         }
         return name.to_owned();
