@@ -933,6 +933,22 @@
       "activeToken": null,
       "hostStacks": null,
       "expected": "monospace"
+    },
+    {
+      "name": "list-token-keeps-longer-host-stack",
+      "kind": "sans",
+      "activeToken": "Georgia, serif",
+      "hostStacks": {
+        "sans": "\"Georgia\", \"PingFang SC\", \"Noto Sans CJK SC\", serif"
+      },
+      "expected": "\"Georgia\", \"PingFang SC\", \"Noto Sans CJK SC\", serif"
+    },
+    {
+      "name": "list-token-bundled-inter-cjk",
+      "kind": "sans",
+      "activeToken": "Inter, sans-serif",
+      "hostStacks": null,
+      "expected": "Inter, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', system-ui, sans-serif"
     }
   ],
   "controlDefaultCases": [

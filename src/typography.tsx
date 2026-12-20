@@ -15,15 +15,21 @@ export function ensureFonts(): void {
   DesignRuntime.ensureFonts();
 }
 
-// NSH resolves the first family. A system font can have no explicit name.
+/** Mirrors `primary_family` in `src/families.rs`. */
+function primaryFamily(stack: string) {
+  return stack.split(",", 1)[0]!.trim().replace(/^(["'])(.*)\1$/, "$2");
+}
+
+// The token is the theme's full family list. A system font can have no explicit name.
 function family(kind: keyof typeof bundled) {
   const name = readToken(kind === "sans" ? "font-sans" : "font-mono");
+  if (typeof name !== "string" || !name) return native[kind];
+  const primary = primaryFamily(name);
   const stack = controlDefaults().fontStacks?.[kind];
   // Use the host's full fallback list only while its primary face is active.
   // A switch to a different brand must drop the previous list.
-  if (stack && stack.split(",", 1)[0]?.trim().replace(/^(["'])(.*)\1$/, "$2") === name) return stack;
-  if (name === faces[kind]) return bundled[kind];
-  return typeof name === "string" && name ? name : native[kind];
+  if (stack && primaryFamily(stack) === primary) return stack;
+  return primary === faces[kind] ? bundled[kind] : name;
 }
 
 /** Read the current theme in the render expression, including after a live change. */
