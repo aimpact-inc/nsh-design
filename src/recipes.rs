@@ -490,11 +490,12 @@ pub fn button_box(
 
     let floating_cls;
     let finish_cls: &str = match finish {
+        // Mixing toward `foreground` would leave a near-black or near-white primary unchanged.
         ButtonFinish::Variant(ButtonVariant::Default) => {
-            "bg-primary shadow-xs hover:bg-[color-mix(in_srgb,var(--primary)_90%,var(--foreground))] selected:hover:bg-accent dark:selected:hover:bg-accent"
+            "bg-primary shadow-xs hover:bg-[color-mix(in_srgb,var(--primary)_70%,var(--muted-foreground))] selected:hover:bg-accent dark:selected:hover:bg-accent"
         }
         ButtonFinish::Variant(ButtonVariant::Destructive) => {
-            "bg-destructive shadow-xs hover:bg-destructive/90 selected:hover:bg-accent dark:selected:hover:bg-accent focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40"
+            "bg-destructive shadow-xs hover:bg-destructive/90 selected:hover:bg-accent dark:selected:hover:bg-accent focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:hover:bg-destructive/50 dark:focus-visible:ring-destructive/40"
         }
         ButtonFinish::Variant(ButtonVariant::Outline) => {
             "border border-border bg-background shadow-xs hover:bg-accent dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
