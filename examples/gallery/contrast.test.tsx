@@ -16,6 +16,13 @@ function luminance(color: string, surface = "#ffffffff") {
   return 0.2126 * linear(1) + 0.7152 * linear(3) + 0.0722 * linear(5);
 }
 
+// The largest change of one RGBA channel, 0 to 255.
+function channelStep(from: string, to: string) {
+  const bytes = (color: string) => [1, 3, 5, 7].map((i) => parseInt(color.slice(i, i + 2), 16));
+  const target = bytes(to);
+  return Math.max(...bytes(from).map((value, i) => Math.abs(value - target[i])));
+}
+
 for (const scheme of ["light", "dark"] as const) {
   test("preset status and action text reaches 4.5 to 1 in " + scheme + " mode", async () => {
     const app = await open("./contrast.fixture.tsx", {
@@ -53,9 +60,13 @@ for (const scheme of ["light", "dark"] as const) {
       }
       for (const [label, id] of [["Continue", "primary"], ["Discard", "destructive"]] as const) {
         check(label, id);
+        const rest = background(id);
         await app.hover("id:" + id);
         await app.wait(160);
         check(label, id, "hover");
+        // A near-black or near-white fill must still change when the pointer is over it.
+        const step = channelStep(rest, background(id));
+        if (step < 8) failures.push([style, label, "hover step", step].join(" "));
       }
     }
     expect(failures).toEqual([]);
