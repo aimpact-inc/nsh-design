@@ -303,6 +303,7 @@ check the actual foregrounds and fills
 of status badges, secondary text and primary and destructive buttons across all presets.
 They composite translucent fills over page, card and muted backgrounds. Normal-size text
 must reach a contrast ratio of at least 4.5 to 1, including the tested hover states.
+The fills of primary and destructive buttons must also change visibly on hover in every preset.
 
 ```sh
 cd examples/gallery
