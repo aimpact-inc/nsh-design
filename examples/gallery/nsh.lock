@@ -3,7 +3,7 @@
   "packages": [
     {
       "name": "nsh-design",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "path": "../..",
       "module": "nsh-design/native",
       "exports": {
