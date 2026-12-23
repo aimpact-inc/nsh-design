@@ -199,8 +199,8 @@ fn pagination_moves_by_pages_and_arrows_marks_the_current_page_and_leaves_out_th
     let mut app = Headless::start(config::<PaginationFixture>()).expect("start pagination");
     app.wait_for("text:Page 1").unwrap();
 
-    // Seven visible on page 1: 1-4, an ellipsis, 20; Previous is disabled on the first page.
-    for shown in ["1", "2", "4", "20"] {
+    // Seven visible on page 1: 1-6, an ellipsis, 20; Previous is disabled on the first page.
+    for shown in ["1", "2", "6", "20"] {
         assert!(
             app.screen()
                 .count(&format!("role:button[{shown}]"))
@@ -209,7 +209,7 @@ fn pagination_moves_by_pages_and_arrows_marks_the_current_page_and_leaves_out_th
             "{shown}"
         );
     }
-    assert_eq!(app.screen().count("role:button[5]").unwrap(), 0);
+    assert_eq!(app.screen().count("role:button[7]").unwrap(), 0);
     assert!(app.press("role:button[Previous]").is_err());
     let one = app
         .screen()
