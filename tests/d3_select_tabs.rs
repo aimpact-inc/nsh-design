@@ -20,7 +20,7 @@ use nsh_core::platform::{Idiom, Os};
 use nsh_core::prelude::*;
 use nsh_core::{MountItem, NodeId};
 use nsh_design::{
-    DesignStyle, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, SELECT_POPUP_MIN_WIDTH, SelectEvent,
+    DesignStyle, SELECT_GROUP_CLASS, SELECT_LIST_CLASS, SelectEvent,
     SelectItem, SelectOption, SelectSize, SelectValue, TABS_CONTENT_CLASS, TABS_ROOT_CLASS, TabsListVariant, TabsValue,
     UiStrings, apply_design_theme, button, field_error, format_select_title, icon, overlay_count,
     overlay_open, reset_theme, reset_ui_strings, select, select_item_classes, select_popup_classes,
@@ -124,6 +124,17 @@ fn height_of(app: &Headless, selector: &str) -> f32 {
         .bounds
         .size
         .height
+        .0
+}
+
+fn width_of(app: &Headless, selector: &str) -> f32 {
+    app.screen()
+        .layout(selector)
+        .unwrap()
+        .unwrap_or_else(|| panic!("expected layout for `{selector}`"))
+        .bounds
+        .size
+        .width
         .0
 }
 
@@ -242,7 +253,6 @@ fn native_module_registry_web_split_docs_and_recipes_for_select_and_tabs() {
     assert!(select_trigger_text_classes(false).contains("text-muted-foreground"));
     assert!(select_popup_classes().contains("bg-popover"));
     assert!(select_popup_classes().contains("p-1"));
-    assert!(select_popup_classes().contains(SELECT_POPUP_MIN_WIDTH));
     assert_eq!(SELECT_LIST_CLASS, "gap-0.5");
     assert!(SELECT_GROUP_CLASS.contains("text-muted-foreground"));
     assert!(select_item_classes("").contains("min-h-8"));
@@ -757,6 +767,42 @@ fn select_option_row_heights_honor_desktop_ios_44pt_and_android_48dp_targets() {
             "Android phone select option row must be >= 48 dp, got {row_h}"
         );
     }
+}
+
+#[component]
+fn NarrowSelectFixture() -> impl IntoElement {
+    view().app_class("flex-1 bg-background p-4").child(
+        select()
+            .trigger_test_id("narrow-select")
+            .trigger_class("w-20")
+            .accessibility_label("Permission")
+            .default_value("allow")
+            .items(vec![
+                SelectItem::new("allow", "Allow"),
+                SelectItem::new("ask", "Ask me each time it wants to run"),
+            ]),
+    )
+}
+
+/// `nsh/base` fits the desktop popup to its widest option, so a narrow trigger never clips one.
+#[test]
+fn select_popup_of_a_narrow_trigger_fits_its_widest_option() {
+    let mut app = Headless::start(desktop_config::<NarrowSelectFixture>(false)).unwrap();
+    app.wait_for("id:narrow-select").unwrap();
+    app.press("id:narrow-select").unwrap();
+    app.wait_for("role:option[Ask me each time it wants to run]")
+        .unwrap();
+    let trigger = width_of(&app, "id:narrow-select");
+    let option = width_of(&app, "role:option[Ask me each time it wants to run]");
+    assert!(
+        option > trigger * 2.0,
+        "option {option} should outgrow the {trigger} trigger"
+    );
+    assert_eq!(
+        height_of(&app, "role:option[Ask me each time it wants to run]"),
+        height_of(&app, "role:option[Allow]"),
+        "the long option should stay on one line"
+    );
 }
 
 // ---------------------------------------------------------------------------

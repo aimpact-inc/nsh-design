@@ -6,12 +6,12 @@ publish = false
 description = "Pure-Rust desktop and wasm32 consumer gallery exercising nsh-design D1 and D2 controls with zero QuickJS"
 
 [dependencies]
-nsh-base = { version = "0.10", default-features = false }
-nsh-core = "0.10"
+nsh-base = { version = "0.11", default-features = false }
+nsh-core = "0.11"
 nsh-design = { path = "../.." }
 
 [dev-dependencies]
-nsh-engine = { version = "0.10", default-features = false }
-nsh-testing = { version = "0.10", default-features = false }
+nsh-engine = { version = "0.11", default-features = false }
+nsh-testing = { version = "0.11", default-features = false }
 
 [workspace]

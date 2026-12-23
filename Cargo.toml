@@ -1,6 +1,6 @@
 [package]
 name = "nsh-design"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "Controls, themes, typography and icons for Native Shell (NSH) apps in Rust and TSX"
@@ -28,11 +28,11 @@ fonts = []
 icons = []
 
 [dependencies]
-nsh-core = "0.10"
-nsh-base = { version = "0.10", default-features = false }
+nsh-core = "0.11"
+nsh-base = { version = "0.11", default-features = false }
 
 [dev-dependencies]
-nsh-engine = { version = "0.10", default-features = false }
-nsh-testing = { version = "0.10", default-features = false }
+nsh-engine = { version = "0.11", default-features = false }
+nsh-testing = { version = "0.11", default-features = false }
 
 [workspace]
