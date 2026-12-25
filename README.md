@@ -284,6 +284,13 @@ setControlDefaults({ titleFont: "font-serif", cardRadius: "xl" });
 export * from "nsh-design";
 ```
 
+In pure-Rust root components, initialize scoped defaults with
+`provide_control_defaults(...)` and `provide_ui_strings(...)` inside the root
+component body instead of `set_control_defaults` or `set_ui_strings` (which write
+a signal during body execution and trigger `nsh-core`'s debug warning). Event
+handlers inside the provided subtree can continue calling `set_control_defaults`,
+`set_ui_strings`, and their `reset_*` counterparts to update them reactively.
+
 Choose `statusColors: "separate-text"` for a host with dedicated `success-text`,
 `warning-text`, `danger-text`, `info-text` and `brand-text` tokens.
 Choose `progressColor: "progress"` when the host supplies a dedicated `progress` fill.

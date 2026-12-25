@@ -89,8 +89,9 @@ pub use runtime::{
     active_destructive_text, active_font_family, active_glass_blur, active_tokens,
     active_tracking_body, apply_design_theme, apply_theme, cached_icon_count, cached_icon_src,
     control_defaults, ensure_fonts, font_registration_count, is_dark_runtime, load_fonts,
-    reset_control_defaults, reset_theme, reset_ui_strings, set_control_defaults,
-    set_manifest_tokens, set_ui_strings, theme_to_tokens, ui_strings,
+    provide_control_defaults, provide_ui_strings, reset_control_defaults, reset_theme,
+    reset_ui_strings, set_control_defaults, set_manifest_tokens, set_ui_strings, theme_to_tokens,
+    ui_strings,
 };
 pub use themes::{
     ColorScheme, DesignStyle, DesignTokens, Theme, design_theme, glass_tokens, merge_tokens,

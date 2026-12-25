@@ -389,6 +389,13 @@ fn TagFixture() -> impl IntoElement {
                 .child("Locked"),
         )
         .child(badge().badge_test_id("pill").child("Badge"))
+        .child(
+            view()
+                .test_id("tag-row")
+                .app_class("h-8 flex-row items-center justify-between")
+                .child(text("Filter"))
+                .child(tag().test_id("tag-centered").child("Beta")),
+        )
         .child(text(move || format!("Shown {}", shown.get())))
 }
 
@@ -399,11 +406,23 @@ fn tag_shows_its_words_and_closes_and_stays_apart_from_badge() {
     assert!(app.shows("Rust"));
     assert!(app.shows("Draft"));
     // 24 pt high with 6 pt corners and a border; Badge is a 20 pt pill.
+    // Both stay compact in flex-col, and Tag centers vertically in `h-8 flex-row items-center`.
     let style = app.screen().view_style("id:plain").unwrap().unwrap();
-    assert_eq!(side(&app, "id:plain").1, 24.0);
+    let (plain_w, plain_h) = side(&app, "id:plain");
+    assert_eq!(plain_h, 24.0);
+    assert!(plain_w < 200.0);
     assert_eq!(style.corner_radii[0].0, 6.0);
     assert_eq!(style.border_widths[0].0, 1.0);
     assert_eq!(side(&app, "id:pill").1, 20.0);
+    let row_bounds = app.screen().layout("id:tag-row").unwrap().unwrap().bounds;
+    assert_eq!(row_bounds.size.height.0, 32.0);
+    let centered_bounds = app
+        .screen()
+        .layout("id:tag-centered")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    assert_eq!(centered_bounds.origin.y.0 - row_bounds.origin.y.0, 4.0);
     assert_eq!(app.screen().count("role:button").unwrap(), 2);
     assert!(app.press("role:button[Remove locked]").is_err());
 

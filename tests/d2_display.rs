@@ -690,6 +690,13 @@ fn KbdFixture() -> impl IntoElement {
         .child(kbd().test_id("kbd-short").child("K"))
         .child(kbd().test_id("kbd-reactive").child(text(shortcut)))
         .child(
+            view()
+                .test_id("kbd-row")
+                .app_class("h-8 flex-row items-center justify-between")
+                .child(text("Command"))
+                .child(kbd().test_id("kbd-centered").child("⇧P")),
+        )
+        .child(
             kbd()
                 .test_id("kbd-override")
                 .app_class("w-[80px]")
@@ -709,10 +716,20 @@ fn kbd_layout_typography_reactivity_and_builder() {
     let mut app = Headless::start(desktop_config::<KbdFixture>(false, false)).unwrap();
     app.wait_for("id:kbd-short").unwrap();
 
-    // `h-5` (20 pt) and `min-w-5` (>= 20 pt), `bg-muted` (#f0f0f0ff), `text-xs` (12 pt), `text-muted-foreground` (#5c5c5cff).
+    // `h-5` (20 pt) and `min-w-5` (>= 20 pt), compact in `flex-col`, `bg-muted` (#f0f0f0ff), `text-xs` (12 pt), `text-muted-foreground` (#5c5c5cff).
     let short_bounds = app.screen().layout("id:kbd-short").unwrap().unwrap().bounds;
     assert_eq!(short_bounds.size.height.0, 20.0);
     assert!(short_bounds.size.width.0 >= 20.0);
+    assert!(short_bounds.size.width.0 < 200.0);
+    let row_bounds = app.screen().layout("id:kbd-row").unwrap().unwrap().bounds;
+    assert_eq!(row_bounds.size.height.0, 32.0);
+    let centered_bounds = app
+        .screen()
+        .layout("id:kbd-centered")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    assert_eq!(centered_bounds.origin.y.0 - row_bounds.origin.y.0, 6.0);
     assert_eq!(
         app.screen()
             .view_style("id:kbd-short")

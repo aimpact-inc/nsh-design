@@ -10,20 +10,23 @@ use std::time::Duration;
 
 #[cfg(not(feature = "icons"))]
 use nsh_core::element::ImageSrc;
+use nsh_core::element::Root;
 use nsh_core::geometry::Axis;
 use nsh_core::platform::Os;
 use nsh_core::prelude::*;
 use nsh_design::{
-    AlertVariant, BadgeVariant, ButtonSize, ButtonVariant, CardSize, CardVariant, ControlDefaults,
-    DesignStyle, DesignTokens, FONTS, ICON_CATALOG, InputSize, ProgressColor, ProgressSize,
-    ProgressTone, SheetSide, SwitchSize, TabsListVariant, active_color_hex, alert_style,
-    apply_design_theme, badge_style, button_style, cached_icon_count, cached_icon_src, card_style,
-    checkbox_style, clamp_progress, design_theme, dialog_style, ensure_fonts, font_by_family,
-    font_by_id, font_registration_count, glass_tokens, icon, icon_body, icon_names, icon_svg,
+    AlertVariant, BadgeVariant, ButtonSize, ButtonVariant, CardRadius, CardSize, CardVariant,
+    ControlDefaults, DesignStyle, DesignTokens, FONTS, ICON_CATALOG, InputSize, ProgressColor,
+    ProgressSize, ProgressTone, SheetSide, SwitchSize, TabsListVariant, UiStrings,
+    active_color_hex, alert_style, apply_design_theme, badge_style, button_style,
+    cached_icon_count, cached_icon_src, card_style, checkbox_style, clamp_progress,
+    control_defaults, design_theme, dialog_style, ensure_fonts, font_by_family, font_by_id,
+    font_registration_count, glass_tokens, icon, icon_body, icon_names, icon_svg,
     icon_svg_current_color, input_style, load_fonts, menu_style, meter_style, popover_style,
-    progress_style, radio_group_style, radio_item_style, reset_control_defaults, reset_theme,
-    select_style, set_control_defaults, sheet_style, switch_style, tab_style, tabs_style,
-    text as design_text, theme_to_tokens, toast_style,
+    progress_style, provide_control_defaults, provide_ui_strings, radio_group_style,
+    radio_item_style, reset_control_defaults, reset_theme, reset_ui_strings, select_style,
+    set_control_defaults, set_ui_strings, sheet_style, switch_style, tab_style, tabs_style,
+    text as design_text, theme_to_tokens, toast_style, ui_strings,
 };
 use nsh_engine::EngineConfig;
 use nsh_testing::{Headless, windowed_root};
@@ -487,4 +490,145 @@ fn pure_rust_theme_and_recipe_builders_work_under_every_feature_combo() {
         .unwrap();
     app.wait(Duration::from_millis(50)).unwrap();
     assert!(app.shows("state:cb=true|sw=false|r=b"));
+}
+
+// ---------------------------------------------------------------------------
+// 4. Scoped pure-Rust runtime defaults & UI strings (`#46`)
+// ---------------------------------------------------------------------------
+
+#[component]
+fn ScopedDefaultsChild() -> impl IntoElement {
+    view()
+        .test_id("scoped-defaults-child")
+        .child(text(move || {
+            let defaults = control_defaults();
+            let strings = ui_strings();
+            format!(
+                "defaults={}|{} strings={}|{}|{}|{}",
+                defaults.effective_progress_color().as_str(),
+                defaults.effective_card_radius().as_str(),
+                strings.close,
+                strings.loading,
+                strings.select,
+                strings.dismiss("Note"),
+            )
+        }))
+        .child(
+            nsh_base::button()
+                .test_id("scoped-update-btn")
+                .on_press(move |_: &()| {
+                    set_control_defaults(ControlDefaults {
+                        progress_color: Some(ProgressColor::Primary),
+                        card_radius: Some(CardRadius::Xl),
+                        ..ControlDefaults::default()
+                    });
+                    set_ui_strings(UiStrings::new("Fermer", "Chargement", "Choisir", |title| {
+                        format!("Masquer {title}")
+                    }));
+                    assert_eq!(
+                        try_global::<ControlDefaults>()
+                            .expect("engine is active")
+                            .get_untracked(),
+                        ControlDefaults::default(),
+                    );
+                    let global_strings = try_global::<UiStrings>()
+                        .expect("engine is active")
+                        .get_untracked();
+                    assert_eq!(global_strings.close, "Close");
+                    assert_eq!(global_strings.loading, "Loading");
+                    assert_eq!(global_strings.select, "Select an option");
+                    assert_eq!(global_strings.dismiss("Note"), "Dismiss Note");
+                })
+                .child(text("Update")),
+        )
+        .child(
+            nsh_base::button()
+                .test_id("scoped-reset-btn")
+                .on_press(move |_: &()| {
+                    reset_control_defaults();
+                    reset_ui_strings();
+                })
+                .child(text("Reset")),
+        )
+}
+
+#[component]
+fn PureRustDefaultsRoot() -> impl IntoElement {
+    provide_control_defaults(ControlDefaults {
+        progress_color: Some(ProgressColor::Progress),
+        ..ControlDefaults::default()
+    });
+    provide_ui_strings(UiStrings::new(
+        "Schließen",
+        "Lädt",
+        "Option wählen",
+        |title| format!("Entfernen {title}"),
+    ));
+    view()
+        .test_id("scoped-defaults-root")
+        .child(scoped_defaults_child())
+}
+
+#[test]
+fn provide_runtime_defaults_avoid_component_body_warning() {
+    const CHILD_ENV: &str = "NSH_DESIGN_CHECK_SCOPED_DEFAULTS";
+    const TEST_NAME: &str = "provide_runtime_defaults_avoid_component_body_warning";
+
+    if std::env::var_os(CHILD_ENV).is_some() {
+        let mut log_options = nsh_engine::logging::LogOptions::default();
+        log_options.development = true;
+        log_options.output = Some(Box::new(|record| {
+            eprintln!("{}: {}", record.level(), record.args());
+        }));
+        nsh_engine::logging::install(log_options);
+
+        assert_eq!(control_defaults(), ControlDefaults::default());
+        let outside_strings = ui_strings();
+        assert_eq!(outside_strings.close, "Close");
+        assert_eq!(outside_strings.loading, "Loading");
+        assert_eq!(outside_strings.select, "Select an option");
+        assert_eq!(outside_strings.dismiss("Note"), "Dismiss Note");
+        set_control_defaults(ControlDefaults::default());
+        reset_control_defaults();
+        set_ui_strings(UiStrings::english());
+        reset_ui_strings();
+
+        let mut app = Headless::start(EngineConfig::new(Root::of::<PureRustDefaultsRoot>()))
+            .expect("pure-Rust root should start");
+        app.wait_for("id:scoped-defaults-root").unwrap();
+        app.wait_for(
+            "text:defaults=progress|lg strings=Schließen|Lädt|Option wählen|Entfernen Note",
+        )
+        .unwrap();
+
+        app.press("id:scoped-update-btn").unwrap();
+        app.wait_for("text:defaults=primary|xl strings=Fermer|Chargement|Choisir|Masquer Note")
+            .unwrap();
+
+        app.press("id:scoped-reset-btn").unwrap();
+        app.wait_for(
+            "text:defaults=primary|lg strings=Close|Loading|Select an option|Dismiss Note",
+        )
+        .unwrap();
+        return;
+    }
+
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", TEST_NAME, "--nocapture"])
+        .env(CHILD_ENV, "1")
+        .env("RUST_LOG", "warn")
+        .output()
+        .expect("spawn child test process");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success(),
+        "child test failed ({})\nstdout:\n{stdout}\nstderr:\n{stderr}",
+        output.status,
+    );
+    assert!(
+        !stderr.contains("a signal was written in a component body"),
+        "unexpected signal-write warning in stderr:\n{stderr}",
+    );
 }
