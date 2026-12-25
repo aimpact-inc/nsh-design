@@ -77,7 +77,7 @@ pub fn tag_classes(variant: TagVariant) -> String {
         _ => "",
     };
     cn(&[
-        "h-6 shrink-0 flex-row items-center gap-1 self-start rounded-md border px-2",
+        "h-6 w-fit shrink-0 flex-row items-center gap-1 rounded-md border px-2",
         "text-xs font-medium leading-none",
         tone,
         words,

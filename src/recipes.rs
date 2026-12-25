@@ -250,14 +250,14 @@ pub fn badge_box(variant: BadgeVariant) -> String {
         BadgeVariant::Info => "border-transparent bg-info/15",
     };
     cn(&[
-        "h-5 shrink-0 flex-row items-center justify-center gap-1 self-start rounded-full border px-2",
+        "h-5 w-fit shrink-0 flex-row items-center justify-center gap-1 rounded-full border px-2",
         variant_cls,
     ])
 }
 
 /// Opaque card underlay classes used when `Badge` has `over_picture = true`.
 pub const fn badge_underlay_box() -> &'static str {
-    "self-start rounded-full bg-card"
+    "w-fit rounded-full bg-card"
 }
 
 /// Computes the foreground color utility class for a badge variant.
@@ -1793,7 +1793,7 @@ impl AvatarStyle {
 
 /// Outer keycap container classes for [`crate::native::Kbd`].
 pub const KBD_BOX_CLASS: &str =
-    "h-5 min-w-5 shrink-0 flex-row items-center justify-center self-start rounded-sm bg-muted px-1";
+    "h-5 min-w-5 w-fit shrink-0 flex-row items-center justify-center rounded-sm bg-muted px-1";
 /// Inner keycap text classes for [`crate::native::Kbd`].
 pub const KBD_TEXT_CLASS: &str = "text-xs font-medium text-muted-foreground";
 

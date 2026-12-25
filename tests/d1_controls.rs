@@ -509,6 +509,19 @@ fn BadgeAndStatusFixture() -> impl IntoElement {
                 .child("Signed out"),
         )
         .child(
+            view()
+                .test_id("badge-row")
+                .app_class("h-8 flex-row items-center justify-between")
+                .child(badge().badge_test_id("badge-centered").child("Active"))
+                .child(
+                    badge()
+                        .badge_test_id("badge-pic-centered")
+                        .variant(BadgeVariant::Warning)
+                        .over_picture(true)
+                        .child("Overlay"),
+                ),
+        )
+        .child(
             view().app_class("flex-row gap-2").children(
                 StatusTone::ALL.into_iter().enumerate().map(|(idx, tone)| {
                     status_icon()
@@ -585,6 +598,38 @@ fn badge_variants_over_picture_icon_inheritance_and_status_icons() {
         .unwrap()
         .unwrap();
     assert_eq!(pic_a11y.label.as_deref(), Some("Signed out"));
+
+    // Badges stay compact inside flex-col and center vertically inside `h-8 flex-row items-center`.
+    let icons_bounds = app
+        .screen()
+        .layout("id:badge-icons")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    assert!(icons_bounds.size.width.0 < 200.0);
+    let underlay_bounds = app
+        .screen()
+        .layout("id:badge-pic-underlay")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    assert!(underlay_bounds.size.width.0 < 200.0);
+    let row_bounds = app.screen().layout("id:badge-row").unwrap().unwrap().bounds;
+    assert_eq!(row_bounds.size.height.0, 32.0);
+    let centered_bounds = app
+        .screen()
+        .layout("id:badge-centered")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    assert_eq!(centered_bounds.origin.y.0 - row_bounds.origin.y.0, 6.0);
+    let pic_centered_bounds = app
+        .screen()
+        .layout("id:badge-pic-centered-underlay")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    assert_eq!(pic_centered_bounds.origin.y.0 - row_bounds.origin.y.0, 6.0);
 
     // Status colors reactively switch from shared (`success`) to separate-text (`success-text`) and back.
     let initial_ink = app.screen().span_style("text:Online").unwrap().color;
