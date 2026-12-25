@@ -1,8 +1,9 @@
 //! Per-runtime scoped state, font registration, icon caching, and native theme helpers.
 //!
-//! All mutable runtime state in this module is stored via [`nsh_core::prelude::global`] so each
-//! NSH engine, app instance, and headless test starts completely isolated with zero process-global
-//! mutable statics.
+//! Runtime-wide defaults live in [`nsh_core::prelude::global`] for TSX/bridge compatibility, and
+//! pure-Rust root components can call [`provide_control_defaults`] / [`provide_ui_strings`] to
+//! install scoped context signals without writing a signal during a component body. Each NSH
+//! engine, app instance, and headless test stays isolated with zero process-global mutable statics.
 
 use std::cell::RefCell;
 #[cfg(feature = "icons")]
@@ -19,12 +20,12 @@ use std::task::{Context, Poll, Waker};
 
 use nsh_core::Color;
 use nsh_core::element::ImageSrc;
+use nsh_core::prelude::{
+    ModuleCx, SharedString, Signal, Tokens, dark, global, module, provide_context, set_tokens,
+    signal, tokens, try_global, try_os, untracked, use_context,
+};
 #[cfg(feature = "fonts")]
 use nsh_core::prelude::{Owner, register_font, spawn};
-use nsh_core::prelude::{
-    ModuleCx, SharedString, Tokens, dark, global, module, set_tokens, tokens, try_global, try_os,
-    untracked,
-};
 
 #[cfg(feature = "fonts")]
 use crate::assets::font_by_id;
@@ -104,40 +105,81 @@ impl UiStrings {
     }
 }
 
-/// Reads the current runtime's [`ControlDefaults`] reactively (or `Default` outside an engine).
+#[derive(Clone, Copy)]
+struct ControlDefaultsCtx(Signal<ControlDefaults>);
+
+#[derive(Clone, Copy)]
+struct UiStringsCtx(Signal<UiStrings>);
+
+fn control_defaults_signal() -> Option<Signal<ControlDefaults>> {
+    // Call `try_global` first: it guards against calling `use_context` outside an entered engine
+    // runtime (where `nsh-core`'s graph pointer is null) and supplies the fallback signal.
+    let fallback = try_global::<ControlDefaults>()?;
+    Some(use_context::<ControlDefaultsCtx>().map_or(fallback, |ctx| ctx.0))
+}
+
+fn ui_strings_signal() -> Option<Signal<UiStrings>> {
+    // Call `try_global` first so calls outside an entered engine runtime stay safe.
+    let fallback = try_global::<UiStrings>()?;
+    Some(use_context::<UiStringsCtx>().map_or(fallback, |ctx| ctx.0))
+}
+
+/// Provides scoped [`ControlDefaults`] to descendants without writing a signal in a component body.
+///
+/// Use this instead of [`set_control_defaults`] when initializing defaults inside a pure-Rust root
+/// component. Event handlers inside the provided subtree can mutate the returned signal directly
+/// or through [`set_control_defaults`] and [`reset_control_defaults`].
+pub fn provide_control_defaults(defaults: ControlDefaults) -> Signal<ControlDefaults> {
+    let sig = signal(defaults);
+    provide_context(ControlDefaultsCtx(sig));
+    sig
+}
+
+/// Reads the active [`ControlDefaults`] reactively (scoped context, runtime global, or `Default`
+/// outside an engine).
 pub fn control_defaults() -> ControlDefaults {
-    try_global::<ControlDefaults>()
+    control_defaults_signal()
         .map(|sig| sig.get())
         .unwrap_or_default()
 }
 
-/// Replaces the current runtime's [`ControlDefaults`].
+/// Replaces the active [`ControlDefaults`] (scoped context if provided, else runtime global).
 pub fn set_control_defaults(defaults: ControlDefaults) {
-    if let Some(sig) = try_global::<ControlDefaults>() {
+    if let Some(sig) = control_defaults_signal() {
         sig.set(defaults);
     }
 }
 
-/// Resets the current runtime's [`ControlDefaults`] to empty defaults.
+/// Resets the active [`ControlDefaults`] to empty defaults.
 pub fn reset_control_defaults() {
     set_control_defaults(ControlDefaults::default());
 }
 
-/// Reads the current runtime's [`UiStrings`] reactively (or English outside an engine).
-pub fn ui_strings() -> UiStrings {
-    try_global::<UiStrings>()
-        .map(|sig| sig.get())
-        .unwrap_or_default()
+/// Provides scoped [`UiStrings`] to descendants without writing a signal in a component body.
+///
+/// Use this instead of [`set_ui_strings`] when initializing localized labels inside a pure-Rust
+/// root component. Event handlers inside the provided subtree can mutate the returned signal
+/// directly or through [`set_ui_strings`] and [`reset_ui_strings`].
+pub fn provide_ui_strings(strings: UiStrings) -> Signal<UiStrings> {
+    let sig = signal(strings);
+    provide_context(UiStringsCtx(sig));
+    sig
 }
 
-/// Replaces the current runtime's [`UiStrings`].
+/// Reads the active [`UiStrings`] reactively (scoped context, runtime global, or English outside
+/// an engine).
+pub fn ui_strings() -> UiStrings {
+    ui_strings_signal().map(|sig| sig.get()).unwrap_or_default()
+}
+
+/// Replaces the active [`UiStrings`] (scoped context if provided, else runtime global).
 pub fn set_ui_strings(strings: UiStrings) {
-    if let Some(sig) = try_global::<UiStrings>() {
+    if let Some(sig) = ui_strings_signal() {
         sig.set(strings);
     }
 }
 
-/// Resets the current runtime's [`UiStrings`] back to English.
+/// Resets the active [`UiStrings`] back to English.
 pub fn reset_ui_strings() {
     set_ui_strings(UiStrings::english());
 }
