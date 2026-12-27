@@ -79,8 +79,8 @@ fn icons_feature_gate_controls_bundled_lucide_catalog() {
     {
         assert_eq!(ICON_CATALOG.package, "lucide-static");
         assert!(!ICON_CATALOG.version.is_empty());
-        assert_eq!(ICON_CATALOG.count, 197);
-        assert_eq!(icon_names().len(), 197);
+        assert_eq!(ICON_CATALOG.count, 202);
+        assert_eq!(icon_names().len(), 202);
         assert!(ICON_CATALOG.license_text.contains("ISC License"));
 
         let body = icon_body("check").expect("check icon must exist when `icons` is enabled");
