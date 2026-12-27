@@ -402,3 +402,36 @@ pub use tree::{
     TreeEntry, TreeEvent, TreeItem, TreeProps, tree, tree_chevron_classes, tree_item_classes,
     tree_item_content,
 };
+
+// --- composite layout rows (Rust twins of the TSX `Item*`, `Empty*`, `Sidebar*` parts) ---
+pub mod empty;
+pub mod item;
+pub mod sidebar;
+
+pub use empty::{
+    Empty, EmptyContent, EmptyContentElement, EmptyContentProps, EmptyDescription,
+    EmptyDescriptionElement, EmptyDescriptionProps, EmptyElement, EmptyHeader, EmptyHeaderElement,
+    EmptyHeaderProps, EmptyMedia, EmptyMediaElement, EmptyMediaProps, EmptyProps, EmptyTitle,
+    EmptyTitleElement, EmptyTitleProps, empty, empty_content, empty_description, empty_header,
+    empty_media, empty_title,
+};
+pub use item::{
+    Item, ItemActions, ItemActionsElement, ItemActionsProps, ItemContent, ItemContentElement,
+    ItemContentProps, ItemDescription, ItemDescriptionElement, ItemDescriptionProps, ItemElement,
+    ItemEvent, ItemGroup, ItemGroupElement, ItemGroupProps, ItemHeader, ItemHeaderElement,
+    ItemHeaderProps, ItemMedia, ItemMediaElement, ItemMediaProps, ItemProps, ItemSeparator,
+    ItemSeparatorElement, ItemSeparatorProps, ItemTitle, ItemTitleElement, ItemTitleProps, item,
+    item_actions, item_content, item_description, item_group, item_header, item_media,
+    item_separator, item_title,
+};
+pub use sidebar::{
+    Sidebar, SidebarContent, SidebarContentElement, SidebarContentProps, SidebarElement,
+    SidebarFooter, SidebarFooterElement, SidebarFooterProps, SidebarGroup, SidebarGroupElement,
+    SidebarGroupLabel, SidebarGroupLabelElement, SidebarGroupLabelProps, SidebarGroupProps,
+    SidebarHeader, SidebarHeaderElement, SidebarHeaderProps, SidebarMenu, SidebarMenuBadge,
+    SidebarMenuBadgeElement, SidebarMenuBadgeProps, SidebarMenuButton, SidebarMenuButtonElement,
+    SidebarMenuButtonEvent, SidebarMenuButtonProps, SidebarMenuElement, SidebarMenuProps,
+    SidebarProps, SidebarSeparator, SidebarSeparatorElement, SidebarSeparatorProps, sidebar,
+    sidebar_content, sidebar_footer, sidebar_group, sidebar_group_label, sidebar_header,
+    sidebar_menu, sidebar_menu_badge, sidebar_menu_button, sidebar_separator,
+};

@@ -123,6 +123,30 @@ pub use recipes::{
     kbd_text, skeleton_class, skeleton_classes, skeleton_style,
 };
 
+// --- composite layout rows ---
+pub use native::{
+    Empty, EmptyContent, EmptyContentElement, EmptyContentProps, EmptyDescription,
+    EmptyDescriptionElement, EmptyDescriptionProps, EmptyElement, EmptyHeader, EmptyHeaderElement,
+    EmptyHeaderProps, EmptyMedia, EmptyMediaElement, EmptyMediaProps, EmptyProps, EmptyTitle,
+    EmptyTitleElement, EmptyTitleProps, Item, ItemActions, ItemActionsElement, ItemActionsProps,
+    ItemContent, ItemContentElement, ItemContentProps, ItemDescription, ItemDescriptionElement,
+    ItemDescriptionProps, ItemElement, ItemEvent, ItemGroup, ItemGroupElement, ItemGroupProps,
+    ItemHeader, ItemHeaderElement, ItemHeaderProps, ItemMedia, ItemMediaElement, ItemMediaProps,
+    ItemProps, ItemSeparator, ItemSeparatorElement, ItemSeparatorProps, ItemTitle,
+    ItemTitleElement, ItemTitleProps, Sidebar, SidebarContent, SidebarContentElement,
+    SidebarContentProps, SidebarElement, SidebarFooter, SidebarFooterElement, SidebarFooterProps,
+    SidebarGroup, SidebarGroupElement, SidebarGroupLabel, SidebarGroupLabelElement,
+    SidebarGroupLabelProps, SidebarGroupProps, SidebarHeader, SidebarHeaderElement,
+    SidebarHeaderProps, SidebarMenu, SidebarMenuBadge, SidebarMenuBadgeElement,
+    SidebarMenuBadgeProps, SidebarMenuButton, SidebarMenuButtonElement, SidebarMenuButtonEvent,
+    SidebarMenuButtonProps, SidebarMenuElement, SidebarMenuProps, SidebarProps, SidebarSeparator,
+    SidebarSeparatorElement, SidebarSeparatorProps, empty, empty_content, empty_description,
+    empty_header, empty_media, empty_title, item, item_actions, item_content, item_description,
+    item_group, item_header, item_media, item_separator, item_title, sidebar, sidebar_content,
+    sidebar_footer, sidebar_group, sidebar_group_label, sidebar_header, sidebar_menu,
+    sidebar_menu_badge, sidebar_menu_button, sidebar_separator,
+};
+
 // --- d3-layout-controls ---
 pub use native::{
     Collapsible, CollapsibleElement, CollapsibleEvent, CollapsibleOpen, CollapsibleProps,
