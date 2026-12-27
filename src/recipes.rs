@@ -2537,9 +2537,10 @@ pub fn item_media_box(icon: bool) -> String {
     ])
 }
 
-/// Container classes for `Empty`.
+/// Container classes for `Empty`. As in shadcn/ui it has no frame of its own: the caller's
+/// `border border-border` draws the dashed one.
 pub const EMPTY_BOX_CLASS: &str =
-    "min-w-0 items-center justify-center gap-6 rounded-lg border border-dashed border-border p-6";
+    "min-w-0 items-center justify-center gap-6 rounded-lg border-dashed p-6";
 
 /// Returns the container classes for `Empty`.
 pub const fn empty_box() -> &'static str {
