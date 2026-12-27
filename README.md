@@ -9,7 +9,7 @@ require no React dependency or network service.
 
 ## Try the gallery
 
-With the NSH 0.11.0 CLI and a checkout of this repository, run the [gallery](examples/gallery/App.tsx).
+With the NSH 0.11.1 CLI and a checkout of this repository, run the [gallery](examples/gallery/App.tsx).
 
 ```sh
 cd examples/gallery
