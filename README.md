@@ -17,7 +17,7 @@ nsh run
 ```
 
 Edit the form, preview an invitation, or open a control's TSX with the code button.
-**Icons** searches 197 Lucide vectors and copies a sized TSX snippet.
+**Icons** searches 202 Lucide vectors and copies a sized TSX snippet.
 **Typography** shows Chinese and Latin text, tabular numbers and code.
 **Glass** compares an opaque button, the platform material and a tunable lens over a striped background.
 The theme menu switches between Soft, Blueprint, Studio, Lime and [Grove](examples/gallery/brands.ts).

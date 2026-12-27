@@ -5,7 +5,7 @@
 //! `Skeleton`, `Select`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Tooltip`, `Separator`,
 //! `Toggle`/`ToggleGroup`, `Collapsible`/`CollapsibleTrigger`,
 //! `ResizablePanelGroup`/`ResizablePanel`, `ScrollArea`, `Dialog`, `Sheet`, `Popover`,
-//! `DropdownMenu*`, `HoverCard`, and `Toaster`/`toast_success`) plus live theme switching,
+//! `DropdownMenu*`, `HoverCard`, and `Toaster`/`toast_success`, and the `Item*`, `Empty*` and `Sidebar*` parts) plus live theme switching,
 //! `reset_theme()`, per-runtime `ControlDefaults`, and host-owned typed `.apply(...)` style
 //! handoffs (`card_style`, `input_style`, `alert_style`, `tabs_style`, `tab_style`) with zero
 //! QuickJS and zero opt-in shaders.
@@ -15,19 +15,22 @@ use nsh_core::prelude::*;
 use nsh_design::{
     AlertVariant, AvatarSize, BadgeVariant, ButtonSize, ButtonVariant, CardRadius, CardSize,
     CardVariant, CollapsibleOpen, CollapsibleTriggerLook, ControlDefaults, DarkSelection,
-    DesignStyle, ProgressSegment, ProgressSegmentVariant, ProgressSize, ProgressTone,
-    RadioGroupValue, ResizableDirection, SelectItem, SelectValue, SeparatorOrientation, SheetSide,
-    StatusColors, StatusTone, SwitchSize, TabsListVariant, TabsValue, ToggleGroupMode,
-    ToggleGroupValue, TogglePressed, alert, alert_description, alert_style, alert_title,
-    apply_design_theme, avatar, badge, button, card, card_content, card_description, card_footer,
-    card_header, card_style, card_title, checkbox, checkbox_style, clamp_progress, collapsible,
-    collapsible_trigger, dialog, dialog_body, dialog_description, dialog_footer, dialog_header,
-    dialog_title, dropdown_menu, dropdown_menu_item, field, field_description, field_error,
-    field_label, glass_tokens, hover_card, icon, icon_button, input, input_style, kbd, meter,
-    meter_style, overlay_open, popover, progress, progress_segments, progress_style, radio_group,
-    radio_group_item, radio_group_style, radio_item_style, reset_control_defaults, reset_theme,
-    resizable_panel, resizable_panel_group, scroll_area, select, separator, set_control_defaults,
-    sheet, sheet_content, sheet_header, sheet_title, skeleton, spinner, status_icon, switch,
+    DesignStyle, ItemSize, ItemVariant, ProgressSegment, ProgressSegmentVariant, ProgressSize,
+    ProgressTone, RadioGroupValue, ResizableDirection, SelectItem, SelectValue,
+    SeparatorOrientation, SheetSide, StatusColors, StatusTone, SwitchSize, TabsListVariant,
+    TabsValue, ToggleGroupMode, ToggleGroupValue, TogglePressed, alert, alert_description,
+    alert_style, alert_title, apply_design_theme, avatar, badge, button, card, card_content,
+    card_description, card_footer, card_header, card_style, card_title, checkbox, checkbox_style,
+    clamp_progress, collapsible, collapsible_trigger, dialog, dialog_body, dialog_description,
+    dialog_footer, dialog_header, dialog_title, dropdown_menu, dropdown_menu_item, empty,
+    empty_header, empty_media, empty_title, field, field_description, field_error, field_label,
+    glass_tokens, hover_card, icon, icon_button, input, input_style, item, item_actions,
+    item_content, item_description, item_media, item_title, kbd, meter, meter_style, overlay_open,
+    popover, progress, progress_segments, progress_style, radio_group, radio_group_item,
+    radio_group_style, radio_item_style, reset_control_defaults, reset_theme, resizable_panel,
+    resizable_panel_group, scroll_area, select, separator, set_control_defaults, sheet,
+    sheet_content, sheet_header, sheet_title, sidebar, sidebar_group, sidebar_group_label,
+    sidebar_menu, sidebar_menu_badge, sidebar_menu_button, skeleton, spinner, status_icon, switch,
     switch_style, tab_style, tabs, tabs_content, tabs_list, tabs_style, tabs_trigger,
     text as design_text, textarea, toast_success, toaster, toggle, toggle_group, tooltip,
 };
@@ -262,6 +265,62 @@ pub fn App() -> impl IntoElement {
                                     )
                                 })),
                         ),
+                    ),
+            )
+            // Rust Item, Empty and Sidebar parts
+            .child(
+                view()
+                    .test_id("rs-composites")
+                    .app_class("min-h-72 flex-row gap-4")
+                    .child(
+                        view().app_class("w-56").child(
+                            sidebar().child(
+                                sidebar_group()
+                                    .child(sidebar_group_label().text("Workspace"))
+                                    .child(
+                                        sidebar_menu()
+                                            .child(
+                                                sidebar_menu_button()
+                                                    .label("Inbox")
+                                                    .icon("inbox")
+                                                    .active(true)
+                                                    .child(sidebar_menu_badge().text("3")),
+                                            )
+                                            .child(
+                                                sidebar_menu_button()
+                                                    .label("Files")
+                                                    .icon("folder"),
+                                            ),
+                                    ),
+                            ),
+                        ),
+                    )
+                    .child(
+                        view()
+                            .app_class("min-w-0 flex-1 gap-4")
+                            .child(
+                                item()
+                                    .variant(ItemVariant::Outline)
+                                    .size(ItemSize::Sm)
+                                    .child(item_media().icon(true).child(icon().name("bot")))
+                                    .child(
+                                        item_content()
+                                            .child(item_title().text("Assistant"))
+                                            .child(item_description().text("Ready")),
+                                    )
+                                    .child(item_actions().child(
+                                        button().size(ButtonSize::Sm).child("Open"),
+                                    )),
+                            )
+                            .child(
+                                empty().child(
+                                    empty_header()
+                                        .child(
+                                            empty_media().icon(true).child(icon().name("inbox")),
+                                        )
+                                        .child(empty_title().text("Nothing waiting")),
+                                ),
+                            ),
                     ),
             )
             // D2 Form & Progress section (native controls + typed host-owned builders)
@@ -996,7 +1055,9 @@ mod tests {
         assert!(app.shows("NSH Design (Rust)"));
         assert!(app.shows("Preset: soft · Presses: 0"));
         assert!(app.shows("D2:nsh-design|cb=false|sw=true|ch=stable"));
-        assert!(app.shows("D3:model=openai:default|tab=overview|host=daily|bold=false|align=left|open=false"));
+        assert!(app.shows(
+            "D3:model=openai:default|tab=overview|host=daily|bold=false|align=left|open=false"
+        ));
         assert!(app.shows("D4:dlg=false|sheet=false|menu=none|ov=false"));
         assert!(app.shows("OpenAI › Default"));
         assert!(app.shows("D3 overview panel"));
@@ -1113,9 +1174,11 @@ mod tests {
         app.press("id:preset-blueprint").unwrap();
         app.wait_for("text:Preset: blueprint · Presses: 1").unwrap();
         assert!(app.shows("D2:nsh-design|cb=true|sw=false|ch=beta"));
-        assert!(app.shows(
-            "D3:model=openai:mini|tab=details|host=weekly|bold=true|align=right|open=true"
-        ));
+        assert!(
+            app.shows(
+                "D3:model=openai:mini|tab=details|host=weekly|bold=true|align=right|open=true"
+            )
+        );
         assert!(app.shows("D4:dlg=false|sheet=false|menu=deploy|ov=false"));
 
         let prose = app

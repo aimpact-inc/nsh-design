@@ -11,7 +11,7 @@ use crate::runtime::cached_icon_src;
 /// Props of [`Icon`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct IconProps {
-    /// Lucide icon name from the bundled 197-icon catalog (e.g. `"circle-check"`, `"star"`).
+    /// Lucide icon name from the bundled 202-icon catalog (e.g. `"circle-check"`, `"star"`).
     pub name: Prop<SharedString>,
     /// Explicit width and height in points; wins over inherited or class-based dimensions.
     pub size: Prop<Option<f32>>,

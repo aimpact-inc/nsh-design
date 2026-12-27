@@ -18,7 +18,7 @@ test("direct + transitive nsh-dev-ui consumer shares a single font registration 
   // Verify simulated nsh-dev-ui controls (IconButton, Switch, Meter) interact cleanly.
   await app.press("id:dev-ui-icon-btn");
   await app.press("id:dev-ui-switch");
-  await app.waitFor("text:DevUI:act=1|sw=false|icons=197");
+  await app.waitFor("text:DevUI:act=1|sw=false|icons=202");
   expect(app.accessibility("id:dev-ui-meter")?.label).toBe("Quota");
   expect(app.accessibility("id:dev-ui-meter")?.role).toBe("progressbar");
   expect(app.layout("id:dev-ui-meter")?.width).toBe(192);
