@@ -217,6 +217,11 @@ previous version cached (avoiding NSH 0.9.0's version-keyed cache reuse). Verify
 resolved revision and lockfile. Publish the `0.4.0` migration notes, toolchain/OTA changes
 and remaining platform gaps with the results.
 
+To publish the crate, push the tag `v<version>` of a commit on `main`.
+[publish.yml](../.github/workflows/publish.yml) runs CI on it, uploads it to crates.io and
+checks that the crate there was built from the tagged commit. Write the GitHub release after
+that.
+
 If a consumer regresses, restore its last verified package pin and lockfile together.
 Revert the affected control change in a follow-up PR and use a fresh version for a
 corrected package. Keep implementation progress in the tracker until the consumer checks
