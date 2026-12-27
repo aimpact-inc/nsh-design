@@ -12,7 +12,8 @@ pub struct EmptyProps {
     pub children: Prop<Children>,
 }
 
-/// The dashed frame of a list or page with nothing in it yet.
+/// What stands in for a list or page with nothing in it yet; `border border-border` puts a dashed
+/// frame around it.
 #[component]
 pub fn Empty(props: EmptyProps) -> impl IntoElement {
     view().app_class(empty_box()).child(props.children)

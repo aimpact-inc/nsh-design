@@ -251,6 +251,8 @@ fn d3_recipes_typed_builders_and_scrollbar_theme_match_contracts() {
     assert!(warn_item.contains("bg-accent"));
     assert!(item_media_box(true).contains("size-8"));
     assert_eq!(empty_box(), EMPTY_BOX_CLASS);
+    // The frame is the caller's to ask for.
+    assert!(!empty_box().split(' ').any(|class| class == "border"));
     assert!(empty_media_box(true).contains("size-10"));
     let sb = sidebar_menu_button_box(SidebarMenuButtonSize::Lg, true, true);
     assert!(sb.contains("h-12"));

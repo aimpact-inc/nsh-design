@@ -3,7 +3,8 @@ import { Text, View, type JSX } from "nsh";
 import { Recipes } from "nsh-design/native";
 import { cn, renderContent } from "./utils";
 
-/** shadcn/ui's Empty: a centered state with media, a title, a description and the next action. */
+/** shadcn/ui's Empty: a centered state with media, a title, a description and the next action.
+ * `class="border border-border"` puts a dashed frame around it. */
 export function Empty(props: { testID?: string; class?: string; children?: JSX.Element }) {
   return (
     <View
