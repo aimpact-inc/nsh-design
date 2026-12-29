@@ -14,6 +14,8 @@ export interface IconButtonProps {
   /** Glyph size in points. The press target stays 44 pt, or 36 pt when compact. */
   size?: number;
   compact?: boolean;
+  /** Draws the glyph in the secondary foreground until the button is active. */
+  quiet?: boolean;
   testID?: string;
 }
 
@@ -29,6 +31,7 @@ export function IconButton(props: IconButtonProps) {
       shortcut={props.shortcut}
       size={props.size}
       compact={props.compact}
+      quiet={props.quiet}
       testID={props.testID}
     />
   );

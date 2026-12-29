@@ -200,6 +200,10 @@ pub struct IconButtonProps {
     /// Uses a compact `36 pt` (`size-9`) target instead of `44 pt` (`size-11`).
     #[prop(default)]
     pub compact: Prop<bool>,
+    /// Draws the glyph in the secondary foreground, and in the foreground while `active`, for
+    /// buttons that stand beside the content rather than in it.
+    #[prop(default)]
+    pub quiet: Prop<bool>,
 }
 
 /// Events emitted by [`IconButton`].
@@ -244,11 +248,13 @@ pub fn IconButton(props: IconButtonProps, cx: Scope<IconButtonEvent>) -> impl In
                 .name(props.icon)
                 .size(move || Some(props.size.get().unwrap_or(18.0)))
                 .icon_class(move || {
-                    Some(SharedString::from(if props.active.get() {
-                        "text-primary"
-                    } else {
-                        "text-foreground"
-                    }))
+                    Some(SharedString::from(
+                        match (props.active.get(), props.quiet.get()) {
+                            (true, false) => "text-primary",
+                            (false, true) => "text-muted-foreground",
+                            _ => "text-foreground",
+                        },
+                    ))
                 }),
         )
 }
