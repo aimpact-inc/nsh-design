@@ -17,7 +17,7 @@ use nsh_core::{AccessibilityActionDef, AccessibilityValue};
 use crate::native::icon::icon;
 use crate::recipes::{
     RESIZABLE_GROUP_CLASS, ResizableDirection, resizable_handle_classes,
-    resizable_handle_grip_classes,
+    resizable_handle_grip_classes, resizable_quiet_handle_classes,
 };
 
 /// Default keyboard and accessibility step in points (matches `nsh-base`'s `ACCESSIBILITY_STEP`).
@@ -636,6 +636,7 @@ struct ResizableGroupCtx {
     handle_accessibility_label: Prop<Option<SharedString>>,
     keyboard_step: Prop<Points>,
     with_handle: Prop<bool>,
+    quiet: Prop<bool>,
     report_group: Rc<dyn Fn(Vec<Points>)>,
 }
 
@@ -646,6 +647,7 @@ impl ResizableGroupCtx {
         handle_accessibility_label: Prop<Option<SharedString>>,
         keyboard_step: Prop<Points>,
         with_handle: Prop<bool>,
+        quiet: Prop<bool>,
         report_group: Rc<dyn Fn(Vec<Points>)>,
     ) -> Self {
         let axis = direction.get_untracked().to_axis();
@@ -658,6 +660,7 @@ impl ResizableGroupCtx {
             handle_accessibility_label,
             keyboard_step,
             with_handle,
+            quiet,
             report_group,
         }
     }
@@ -760,10 +763,18 @@ fn bind_handle_keys(
 fn render_handle_indicator(
     direction: ResizableDirection,
     with_handle: impl IntoReactive<bool>,
+    quiet: impl IntoReactive<bool>,
 ) -> impl IntoElement {
     let with_handle = with_handle.into_reactive();
+    let quiet = quiet.into_reactive();
     view()
-        .app_class(resizable_handle_classes(direction))
+        .app_class(move || {
+            Some(SharedString::from(if quiet.get() {
+                resizable_quiet_handle_classes(direction)
+            } else {
+                resizable_handle_classes(direction)
+            }))
+        })
         .items_center()
         .justify_center()
         .pointer_events(PointerEvents::None)
@@ -806,6 +817,10 @@ pub struct ResizablePanelGroupProps {
     /// Renders a centered grip pill on auto-placed handles when `true`.
     #[prop(default)]
     pub with_handle: Prop<bool>,
+    /// Hides every handle's line until it is hovered, dragged or focused, for panels that part by
+    /// space or color alone.
+    #[prop(default)]
+    pub quiet: Prop<bool>,
     /// [`ResizablePanel`]s (and optional explicit [`ResizableHandle`]s).
     #[prop(lazy)]
     pub children: Prop<Children>,
@@ -837,6 +852,7 @@ pub fn ResizablePanelGroup(
         props.handle_accessibility_label,
         props.keyboard_step,
         props.with_handle,
+        props.quiet,
         report_group,
     );
     provide_context(ctx.clone());
@@ -994,7 +1010,11 @@ pub fn ResizablePanelGroup(
                             Axis::Vertical => s.left(px(0.0)).right(px(0.0)).top(at),
                         }
                     })
-                    .child(render_handle_indicator(direction, props.with_handle))
+                    .child(render_handle_indicator(
+                        direction,
+                        props.with_handle,
+                        props.quiet,
+                    ))
             },
         ))
 }
@@ -1314,7 +1334,11 @@ pub fn ResizableHandle(
                         .mb(-HANDLE_PADDING),
                 }
             })
-            .child(render_handle_indicator(effective_direction, with_handle))
+            .child(render_handle_indicator(
+                effective_direction,
+                with_handle,
+                group.quiet,
+            ))
             .into_element();
     }
 
@@ -1376,6 +1400,6 @@ pub fn ResizableHandle(
         .on_state_change(move |&state: &ResizeHandleState| {
             cx.emit(ResizableHandleEvent::StateChange(state));
         })
-        .child(render_handle_indicator(direction, props.with_handle))
+        .child(render_handle_indicator(direction, props.with_handle, false))
         .into_element()
 }

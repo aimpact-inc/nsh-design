@@ -24,9 +24,10 @@ use nsh_design::{
     collapsible_chevron_classes, collapsible_heading_trigger_classes, collapsible_trigger,
     collapsible_trigger_style, empty_box, empty_media_box, icon_button, item_box, item_media_box,
     overlay_open, reset_theme, reset_ui_strings, resizable_handle, resizable_handle_classes,
-    resizable_handle_grip_classes, resizable_panel, resizable_panel_group, resizable_style,
-    scroll_area, scroll_area_style, scrollbar_theme, separator, separator_classes, separator_style,
-    set_ui_strings, sidebar_menu_button_box, sidebar_menu_button_text, toggle, toggle_box_classes,
+    resizable_handle_grip_classes, resizable_panel, resizable_panel_group,
+    resizable_quiet_handle_classes, resizable_style, scroll_area, scroll_area_style,
+    scrollbar_theme, separator, separator_classes, separator_style, set_ui_strings,
+    sidebar_menu_button_box, sidebar_menu_button_text, toggle, toggle_box_classes,
     toggle_foreground, toggle_group, toggle_group_classes, toggle_group_style, toggle_style,
     toggle_text_classes, tooltip, tooltip_box, tooltip_bubble, tooltip_shortcut, tooltip_style,
     tooltip_text,
@@ -216,6 +217,10 @@ fn d3_recipes_typed_builders_and_scrollbar_theme_match_contracts() {
     assert!(resizable_handle_classes(ResizableDirection::Horizontal).contains("w-px"));
     assert!(resizable_handle_classes(ResizableDirection::Vertical).contains("h-px"));
     assert!(resizable_handle_classes(ResizableDirection::Horizontal).contains("group-hover:bg-ring"));
+    // A quiet line is drawn only while it is used.
+    let quiet = resizable_quiet_handle_classes(ResizableDirection::Horizontal);
+    assert!(quiet.contains("w-px") && !quiet.contains("bg-border"));
+    assert!(quiet.contains("group-hover:bg-ring") && quiet.contains("group-focus-visible:bg-ring"));
     assert!(resizable_handle_grip_classes(ResizableDirection::Horizontal).contains("h-4 w-3"));
     assert!(resizable_handle_grip_classes(ResizableDirection::Vertical).contains("h-3 w-4"));
     assert_eq!(
