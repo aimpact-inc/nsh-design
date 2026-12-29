@@ -12,6 +12,8 @@ export interface CopyButtonProps {
   compact?: boolean;
   /** Glyph size in points (default 16). */
   size?: number;
+  /** Draws the glyph in the secondary foreground. */
+  quiet?: boolean;
   testID?: string;
   class?: string;
   onCopy?: (value: string) => void;
@@ -29,6 +31,7 @@ export function CopyButton(props: CopyButtonProps) {
       disabled={Boolean(props.disabled)}
       compact={Boolean(props.compact)}
       size={props.size}
+      quiet={Boolean(props.quiet)}
       onCopy={(e) => props.onCopy?.(e.value)}
     />
   );

@@ -34,6 +34,9 @@ pub struct CopyButtonProps {
     pub compact: Prop<bool>,
     /// Glyph size in points (default 16).
     pub size: Prop<Option<f32>>,
+    /// Draws the glyph in the secondary foreground, as [`super::IconButton`]'s `quiet` does.
+    #[prop(default)]
+    pub quiet: Prop<bool>,
 }
 
 /// Events emitted by [`CopyButton`].
@@ -66,6 +69,7 @@ pub fn CopyButton(props: CopyButtonProps, cx: Scope<CopyButtonEvent>) -> impl In
         .label(said)
         .disabled(props.disabled)
         .compact(props.compact)
+        .quiet(props.quiet)
         .size(move || Some(props.size.get().unwrap_or(16.0)))
         .on_press(move || {
             let text = value.get_untracked();
