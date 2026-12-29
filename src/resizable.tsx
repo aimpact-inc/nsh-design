@@ -16,6 +16,8 @@ export interface ResizablePanelGroupProps {
   handleTestID?: string;
   keyboardStep?: number;
   withHandle?: boolean;
+  /** Hides the lines until they are hovered, dragged or focused. */
+  quiet?: boolean;
   testID?: string;
   class?: string;
   ref?: ViewRef | ((node: ViewRef) => void);
@@ -41,6 +43,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
       handleTestId={props.handleTestID}
       keyboardStep={props.keyboardStep}
       withHandle={Boolean(props.withHandle)}
+      quiet={Boolean(props.quiet)}
       onResize={props.onResize ? (e) => props.onResize?.(e.sizes) : undefined}
     >
       {props.children}

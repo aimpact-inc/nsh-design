@@ -172,10 +172,11 @@ pub use recipes::{
     ToggleGroupMode, ToggleGroupStyle, ToggleSize, ToggleStyle, ToggleVariant,
     collapsible_chevron_classes, collapsible_heading_trigger_classes, collapsible_trigger_style,
     empty_box, empty_media_box, item_box, item_media_box, resizable_handle_classes,
-    resizable_handle_grip_classes, resizable_style, scroll_area_style, separator_classes,
-    separator_style, sidebar_menu_button_box, sidebar_menu_button_text, toggle_box_classes,
-    toggle_foreground, toggle_group_classes, toggle_group_style, toggle_style, toggle_text_classes,
-    tooltip_box, tooltip_shortcut, tooltip_style, tooltip_text,
+    resizable_handle_grip_classes, resizable_quiet_handle_classes, resizable_style,
+    scroll_area_style, separator_classes, separator_style, sidebar_menu_button_box,
+    sidebar_menu_button_text, toggle_box_classes, toggle_foreground, toggle_group_classes,
+    toggle_group_style, toggle_style, toggle_text_classes, tooltip_box, tooltip_shortcut,
+    tooltip_style, tooltip_text,
 };
 
 // --- d4-modals ---

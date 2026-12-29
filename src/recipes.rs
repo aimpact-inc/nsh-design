@@ -2372,6 +2372,12 @@ pub fn resizable_handle_classes(direction: ResizableDirection) -> String {
     ])
 }
 
+/// [`resizable_handle_classes`] for panels that part by space or color alone: the line shows only
+/// under the pointer, while dragged, and on keyboard focus.
+pub fn resizable_quiet_handle_classes(direction: ResizableDirection) -> String {
+    resizable_handle_classes(direction).replacen("bg-border", "bg-transparent", 1)
+}
+
 /// Computes the optional centered grip pill classes when `with_handle` is enabled.
 pub fn resizable_handle_grip_classes(direction: ResizableDirection) -> String {
     cn(&[
