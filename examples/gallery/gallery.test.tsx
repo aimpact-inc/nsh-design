@@ -105,3 +105,16 @@ for (const width of [320, 390, 760, 1260]) {
     else expect(box("name").y > box("favorite").y).toBe(true);
   });
 }
+
+test("the gallery reads in Chinese for a Chinese reader and in English for others", async () => {
+  const han = /\p{Script=Han}/u;
+  const zh = await open("./App.tsx", { ...desktop, locale: "zh-Hans" });
+  for (const text of ["组件", "图标", "文字", "玻璃", "保存", "编辑者"]) expect(zh.texts()).toContain(text);
+  await zh.press("id:invite");
+  await zh.waitFor("text:Northstar · 编辑者。预览不会真的发出邀请。");
+  const en = await open("./App.tsx", { ...desktop, locale: "ja-JP" });
+  for (const page of ["Components", "Icons", "Glass"]) {
+    await en.press("id:page-" + page);
+    expect([page, en.texts().filter((text) => han.test(text))]).toEqual([page, []]);
+  }
+});
