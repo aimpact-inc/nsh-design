@@ -5,8 +5,8 @@ use nsh_core::element::ElementTarget;
 use nsh_core::prelude::*;
 
 use crate::native::input::{
-    InputEvent, SelectedRange, bind_reactive_selected_range, bind_text, parse_auto_fill,
-    wire_input_events,
+    InputEvent, NO_MAX_LENGTH, SelectedRange, bind_reactive_selected_range, bind_text,
+    parse_auto_fill, wire_input_events,
 };
 use crate::recipes::{INPUT_GROUP_TEXTAREA_FRAME, cn, field_text, textarea_box};
 
@@ -151,7 +151,7 @@ fn build_textarea(
         .disabled(disabled)
         .auto_focus(auto_focus)
         .select_text_on_focus(select_text_on_focus)
-        .max_length(move || max_length.get().unwrap_or(u32::MAX))
+        .max_length(move || max_length.get().unwrap_or(NO_MAX_LENGTH))
         .keyboard_type(move || keyboard_type.get().unwrap_or_default())
         .return_key_type(move || return_key_type.get().unwrap_or_default())
         .auto_capitalize(move || auto_capitalize.get().unwrap_or_default())

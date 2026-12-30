@@ -17,6 +17,11 @@ use crate::recipes::{
     INPUT_GROUP_INPUT_FRAME, InputSize, InputType, cn, field_text, input_box,
 };
 
+/// The `max_length` of an input without one: the prop takes a number, so "none" has to be one no text reaches. The web
+/// platform adds the text's length to it and stores it in the DOM's signed 32-bit `maxLength`, which throws below zero,
+/// so it stays well under `i32::MAX`.
+pub(crate) const NO_MAX_LENGTH: u32 = 1 << 30;
+
 /// Controlled UTF-16 selection range (`end` defaults to `start`, placing a caret).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, JsObject)]
 pub struct SelectedRange {
@@ -335,7 +340,7 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
         .disabled(props.disabled)
         .auto_focus(props.auto_focus)
         .select_text_on_focus(props.select_text_on_focus)
-        .max_length(move || props.max_length.get().unwrap_or(u32::MAX))
+        .max_length(move || props.max_length.get().unwrap_or(NO_MAX_LENGTH))
         .keyboard_type(move || props.keyboard_type.get().unwrap_or_default())
         .return_key_type(move || props.return_key_type.get().unwrap_or_default())
         .auto_capitalize(move || props.auto_capitalize.get().unwrap_or_default())
@@ -431,7 +436,7 @@ pub fn InputGroupInput(props: InputGroupInputProps, cx: Scope<InputEvent>) -> im
         .disabled(props.disabled)
         .auto_focus(props.auto_focus)
         .select_text_on_focus(props.select_text_on_focus)
-        .max_length(move || props.max_length.get().unwrap_or(u32::MAX))
+        .max_length(move || props.max_length.get().unwrap_or(NO_MAX_LENGTH))
         .keyboard_type(move || props.keyboard_type.get().unwrap_or_default())
         .return_key_type(move || props.return_key_type.get().unwrap_or_default())
         .auto_capitalize(move || props.auto_capitalize.get().unwrap_or_default())
@@ -557,7 +562,7 @@ pub fn TypographyInput(props: TypographyInputProps, cx: Scope<InputEvent>) -> im
         .select_text_on_focus(props.select_text_on_focus)
         .caret(props.caret)
         .scrollbar(move || props.scrollbar.get().0)
-        .max_length(move || props.max_length.get().unwrap_or(u32::MAX))
+        .max_length(move || props.max_length.get().unwrap_or(NO_MAX_LENGTH))
         .keyboard_type(move || props.keyboard_type.get().unwrap_or_default())
         .keyboard_appearance(move || props.keyboard_appearance.get().unwrap_or_default())
         .return_key_type(move || props.return_key_type.get().unwrap_or_default())
