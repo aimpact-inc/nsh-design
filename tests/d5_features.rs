@@ -5,6 +5,8 @@
 //! - `cargo test --test d5_features --no-default-features --features fonts`
 //! - `cargo test --test d5_features --no-default-features --features icons`
 //! - `cargo test --test d5_features` (default: `fonts` + `icons`)
+//!
+//! `--features kubai` adds the hover motion of the Kubai icons.
 
 use std::time::Duration;
 
@@ -631,4 +633,45 @@ fn provide_runtime_defaults_avoid_component_body_warning() {
         !stderr.contains("a signal was written in a component body"),
         "unexpected signal-write warning in stderr:\n{stderr}",
     );
+}
+
+// ---------------------------------------------------------------------------
+// 4. Kubai icons (`kubai`): a control's hover plays the icon inside it
+// ---------------------------------------------------------------------------
+
+#[cfg(feature = "kubai")]
+#[component]
+fn KubaiFixture() -> impl IntoElement {
+    view()
+        .test_id("kubai-root")
+        .app_class("items-start gap-6 p-8")
+        .child(icon().test_id("alone").name("settings"))
+        .children([("enabled", false), ("disabled", true)].map(|(id, disabled)| {
+            nsh_design::button()
+                .test_id(id)
+                .size(ButtonSize::Icon)
+                .accessibility_label("Settings")
+                .disabled(disabled)
+                .child(icon().name("settings"))
+        }))
+}
+
+#[cfg(feature = "kubai")]
+#[test]
+fn only_the_hover_of_an_enabled_control_plays_its_icon() {
+    let mut config = desktop_config::<KubaiFixture>();
+    config.clock = nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH);
+    let mut app = Headless::start(config).unwrap();
+    app.wait_for("id:kubai-root").unwrap();
+    // A step takes the app's clock as far as what it set moving goes.
+    let mut hover = |id: &str| {
+        let before = app.clock().now();
+        app.hover(id).unwrap();
+        app.clock().now().duration_since(before)
+    };
+    let (alone, disabled, enabled) = (hover("id:alone"), hover("id:disabled"), hover("id:enabled"));
+    // Buttons fade their hover color for 150 ms or less.
+    let still = Duration::from_millis(200);
+    assert!(alone < still && disabled < still, "{alone:?} {disabled:?}");
+    assert!(enabled > still, "{enabled:?}");
 }

@@ -4,6 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::material::{GlassMaterial, current_floating_surface, current_glass_material};
 use crate::native::foreground::provide_foreground;
+use crate::native::icon_motion::plays_icons;
 use crate::native::icon::icon;
 use crate::native::spinner::spinner;
 use crate::recipes::{
@@ -109,7 +110,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         ))
     });
 
-    nsh_base::button()
+    plays_icons(nsh_base::button(), move || props.disabled.get())
         .disabled(move || props.disabled.get() || props.loading.get())
         .busy(props.loading)
         .selected(props.selected)
@@ -235,7 +236,7 @@ pub fn IconButton(props: IconButtonProps, cx: Scope<IconButtonEvent>) -> impl In
             },
         ));
 
-    nsh_base::button()
+    plays_icons(nsh_base::button(), move || props.disabled.get())
         .accessibility_label(move || Some(props.label.get()))
         .disabled(props.disabled)
         .expanded(props.expanded)

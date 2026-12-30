@@ -270,6 +270,13 @@ and size. Use `class="text-primary"` to change the tint or `size={18}` to change
 Icons are decorative by default. Give an icon-only button a label, or set
 `accessibilityLabel` on a standalone image that carries meaning.
 
+The Cargo feature `kubai` draws the same icon names from
+[Kubai Icons](https://icons.kubai.design/) (line) instead of Lucide. An icon in a button, a tab,
+a toggle, a menu row or a sidebar row then plays its motion while that control is hovered; other
+icons keep still, and all do under reduced motion. `Rating` and the SVG helpers (`icon_svg`,
+`cached_icon_src`) stay Lucide. `kubai-icons-nsh` 0.40 does not compile for the web, so neither
+does this feature.
+
 For an existing app, keep the palette, font registration, language, brand assets and
 application components in the app's UI entry. Re-export the controls there. The components
 use NSH semantic tokens. Declare the `success` and `warning` status colors in both schemes
@@ -342,5 +349,6 @@ npm run check
 
 [Apache-2.0](LICENSE). See [NOTICE](NOTICE) and the [Repo Harness MIT license](LICENSE-MIT-repo-harness)
 for component origins. [Lucide](src/generated/LICENSE-Lucide.txt) uses ISC and MIT.
+Kubai Icons, with the `kubai` feature, use MIT.
 [Inter](src/generated/LICENSE-Inter.txt) and [JetBrains Mono](src/generated/LICENSE-JetBrainsMono.txt)
 use the SIL Open Font License.

@@ -6,6 +6,7 @@ use nsh_core::{StyleDecl, StyleKey};
 
 use crate::native::foreground::use_foreground;
 use crate::recipes::icon_classes;
+#[cfg(not(feature = "kubai"))]
 use crate::runtime::cached_icon_src;
 
 /// Props of [`Icon`].
@@ -38,12 +39,35 @@ fn explicit_size_style(size: Option<f32>) -> Style {
     Style::from_decls(decls)
 }
 
-/// Bundled Lucide vector icon rendered via `nsh_core::prelude::svg` with `stroke="currentColor"`.
+/// Bundled vector icon: Lucide via `nsh_core::prelude::svg` with `stroke="currentColor"`, or the
+/// Kubai line drawing of the same name with the `kubai` feature.
 ///
 /// Untinted icons inherit their parent control's foreground color and icon size reactively.
 #[component]
 pub fn Icon(props: IconProps) -> impl IntoElement {
-    svg(move || cached_icon_src(&props.name.get()))
+    let classes = move || {
+        icon_classes(
+            &props.icon_class.get().unwrap_or_default(),
+            &props.inherited_class.get().unwrap_or_else(use_foreground),
+            props.size.get().is_some(),
+        )
+    };
+    #[cfg(not(feature = "kubai"))]
+    let drawn = svg(move || cached_icon_src(&props.name.get()));
+    // Kubai draws on canvases of a given width, so the size a class sets has to be read first.
+    #[cfg(feature = "kubai")]
+    let drawn = view()
+        .role(AccessibilityRole::Image)
+        .child(crate::native::kubai::drawing(
+            move || props.name.get(),
+            move || {
+                props
+                    .size
+                    .get()
+                    .unwrap_or_else(|| crate::recipes::icon_points(&classes()))
+            },
+        ));
+    drawn
         .pointer_events(PointerEvents::None)
         .accessible(move || {
             props
@@ -58,18 +82,6 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
                 .get()
                 .is_some_and(|label| !label.is_empty())
         })
-        .app_class(move || {
-            let own = props.icon_class.get().unwrap_or_default();
-            let inherited = props
-                .inherited_class
-                .get()
-                .unwrap_or_else(use_foreground);
-            let has_explicit_size = props.size.get().is_some();
-            Some(SharedString::from(icon_classes(
-                &own,
-                &inherited,
-                has_explicit_size,
-            )))
-        })
+        .app_class(move || Some(SharedString::from(classes())))
         .inline_style(move || explicit_size_style(props.size.get()))
 }

@@ -763,6 +763,23 @@ pub fn icon_classes(own: &str, inherited: &str, has_explicit_size: bool) -> Stri
     out.join(" ")
 }
 
+/// The width in points that the classes of [`icon_classes`] give an icon: its last unprefixed
+/// `size-*` or `w-*`, on the 4 pt scale or as `[14px]`. `size-4` when none says.
+#[cfg(feature = "kubai")]
+pub(crate) fn icon_points(classes: &str) -> f32 {
+    classes
+        .split_whitespace()
+        .rev()
+        .filter_map(|token| token.strip_prefix("size-").or_else(|| token.strip_prefix("w-")))
+        .find_map(|width| {
+            match width.strip_prefix('[').and_then(|w| w.strip_suffix("px]")) {
+                Some(points) => points.parse().ok(),
+                None => width.parse::<f32>().ok().map(|steps| steps * 4.0),
+            }
+        })
+        .unwrap_or(16.0)
+}
+
 // ---------------------------------------------------------------------------
 // D2 Field, Input, Textarea, InputGroup, and Label recipes & typed builders
 // ---------------------------------------------------------------------------

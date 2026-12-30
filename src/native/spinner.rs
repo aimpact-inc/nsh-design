@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::native::icon::icon;
+use crate::native::icon_motion::rest_icons;
 use crate::runtime::ui_strings;
 
 /// Props of [`Spinner`].
@@ -22,6 +23,8 @@ pub struct SpinnerProps {
 /// `progressbar` element.
 #[component]
 pub fn Spinner(props: SpinnerProps) -> impl IntoElement {
+    // It already turns.
+    rest_icons();
     view()
         .accessible(true)
         .role(AccessibilityRole::Progressbar)

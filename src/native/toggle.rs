@@ -7,6 +7,7 @@ use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 use crate::native::foreground::provide_foreground;
+use crate::native::icon_motion::plays_icons;
 use crate::native::wrap_string_child;
 use crate::recipes::{
     ToggleGroupMode, ToggleSize, ToggleVariant, cn, toggle_box_classes, toggle_foreground,
@@ -409,7 +410,7 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
 
     provide_foreground(move || SharedString::from(toggle_foreground(is_pressed.get())));
 
-    nsh_base::toggle()
+    plays_icons(nsh_base::toggle(), move || is_disabled.get())
         .pressed(is_pressed)
         .disabled(is_disabled)
         .accessibility_label(props.accessibility_label)

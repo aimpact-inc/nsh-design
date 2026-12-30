@@ -147,6 +147,10 @@ jobs:
           cargo clippy --no-default-features --features icons --all-targets -- -D warnings
           cargo test --no-default-features --features icons --test d5_features
           cargo check --no-default-features --features icons --target wasm32-unknown-unknown
+      - name: Verify the Kubai icon set (native only, its crate does not build for the web)
+        run: |
+          cargo clippy --features kubai --all-targets -- -D warnings
+          cargo test --features kubai
       - name: Verify pure-Rust consumer (examples/gallery-rs)
         run: |
           gallery_tree="$(cargo tree --manifest-path examples/gallery-rs/Cargo.toml --target wasm32-unknown-unknown -e no-dev)"

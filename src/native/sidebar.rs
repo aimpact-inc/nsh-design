@@ -4,6 +4,7 @@
 use nsh_core::prelude::*;
 
 use crate::native::foreground::provide_foreground;
+use crate::native::icon_motion::plays_icons;
 use crate::native::icon::icon;
 use crate::native::scroll_area::scroll_area;
 use crate::native::separator::separator;
@@ -167,7 +168,7 @@ pub fn SidebarMenuButton(
             "text-sidebar-foreground"
         })
     });
-    nsh_base::button()
+    plays_icons(nsh_base::button(), move || props.disabled.get())
         .disabled(props.disabled)
         .selected(active)
         .accessibility_label(move || {
