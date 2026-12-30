@@ -1,5 +1,5 @@
 import { colorScheme, mount, Scroll, setColorScheme, setTheme, signal, View, windowSize } from "nsh";
-import { Icon, IconButton, Select, Tabs, TabsList, TabsTrigger } from "nsh-design";
+import { Icon, IconButton, Select, setUiStrings, Tabs, TabsList, TabsTrigger } from "nsh-design";
 import { liquidGlassTokens } from "nsh-design/liquid";
 import { glassTokens, mergeTokens } from "nsh-design/themes";
 import { themes } from "./brands";
@@ -7,9 +7,15 @@ import { Materials } from "./Materials";
 import { Text } from "nsh-design/typography";
 import { Controls } from "./Controls";
 import { Icons, Type } from "./Foundations";
+import { lang, t } from "./language";
 
-const pages = ["Components", "Icons", "Typography", "Glass"];
-const choices = [...themes, { value: "host", title: "Host" }];
+const pages = [
+  { id: "Components", label: t("Components", "组件") },
+  { id: "Icons", label: t("Icons", "图标") },
+  { id: "Typography", label: t("Typography", "文字"), short: t("Type", "文字") },
+  { id: "Glass", label: t("Glass", "玻璃") },
+];
+const choices = [...themes, { value: "host", title: t("Host", "宿主") }];
 
 function App() {
   const page = signal("Components");
@@ -39,11 +45,11 @@ function App() {
   const wide = () => windowSize().width >= 820;
   const navigation = () => (
     <Tabs value={page()} onValueChange={page.set} class={wide() ? "" : "flex-1"}>
-      <TabsList accessibilityLabel="Browse library" class={wide() ? "" : "w-full"}>
-        <Each of={pages} key={label => label}>
-          {label => (
-            <TabsTrigger testID={"page-" + label()} value={label()} accessibilityLabel={label()}>
-              {windowSize().width < 440 && label() === "Typography" ? "Type" : label()}
+      <TabsList accessibilityLabel={t("Browse library", "浏览组件库")} class={wide() ? "" : "w-full"}>
+        <Each of={pages} key={item => item.id}>
+          {item => (
+            <TabsTrigger testID={"page-" + item().id} value={item().id} accessibilityLabel={item().label}>
+              {windowSize().width < 440 ? item().short ?? item().label : item().label}
             </TabsTrigger>
           )}
         </Each>
@@ -63,11 +69,11 @@ function App() {
           <If when={wide()}>{navigation}</If>
           <View class={wide() ? "flex-1 flex-row items-center justify-end gap-2" : "flex-row items-center gap-1"}>
             <Select
-              size="sm" class="w-28" accessibilityLabel="Theme" testID="theme" items={choices}
+              size="sm" class="w-28" accessibilityLabel={t("Theme", "主题")} testID="theme" items={choices}
               value={style()} onValueChange={next => apply(next, next === "host" ? false : glass())}
             />
             <IconButton compact testID="scheme" icon={colorScheme() === "dark" ? "sun" : "moon"}
-              label={colorScheme() === "dark" ? "Light mode" : "Dark mode"}
+              label={colorScheme() === "dark" ? t("Light mode", "浅色模式") : t("Dark mode", "深色模式")}
               onPress={() => setColorScheme(colorScheme() === "dark" ? "light" : "dark")} />
           </View>
         </View>
@@ -93,4 +99,7 @@ function App() {
 }
 
 setTheme({ cssVars: mergeTokens(themes[0]!.theme.cssVars, glassTokens) });
+if (lang === "zh") {
+  setUiStrings(() => ({ close: "关闭", loading: "加载中", select: "请选择", dismiss: title => `关闭 ${title}` }));
+}
 mount(App);
