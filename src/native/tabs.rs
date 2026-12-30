@@ -9,6 +9,7 @@ use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 use crate::native::foreground::provide_foreground;
+use crate::native::icon_motion::plays_icons;
 use crate::recipes::{FOCUS_RING, MOTION_COLOR, cn};
 
 /// Root container classes for [`Tabs`].
@@ -455,7 +456,7 @@ pub fn TabsTrigger(props: TabsTriggerProps, cx: Scope<TabsTriggerEvent>) -> impl
 
     provide_foreground(move || SharedString::from(tabs_trigger_foreground(is_selected.get())));
 
-    nsh_base::tab()
+    plays_icons(nsh_base::tab(), move || props.disabled.get())
         .selected(is_selected)
         .disabled(props.disabled)
         .accessibility_label(props.accessibility_label)

@@ -20,7 +20,10 @@ pub mod checkbox;
 pub mod field;
 pub mod foreground;
 pub mod icon;
+mod icon_motion;
 pub mod input;
+#[cfg(feature = "kubai")]
+mod kubai;
 pub mod overlay;
 pub mod popup;
 pub mod progress;

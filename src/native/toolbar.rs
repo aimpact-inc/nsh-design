@@ -7,6 +7,7 @@ use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 use crate::native::foreground::provide_foreground;
+use crate::native::icon_motion::plays_icons;
 use crate::native::icon::icon;
 use crate::recipes::{
     MOTION_POPUP, MOTION_POPUP_HIDDEN, ToggleSize, ToggleVariant, cn, toggle_box_classes,
@@ -172,7 +173,7 @@ pub fn ToolbarButton(props: ToolbarButtonProps, cx: Scope<ToolbarButtonEvent>) -
     let label = props.label;
     let icon_only = props.icon_only.get_untracked() && props.icon.get_untracked().is_some();
     provide_foreground(|| SharedString::from(toggle_foreground(false)));
-    nsh_base::button()
+    plays_icons(nsh_base::button(), move || props.disabled.get())
         .accessibility_label(move || Some(label.get()))
         .disabled(props.disabled)
         .app_class(toolbar_item_classes(false))
@@ -221,7 +222,7 @@ pub fn ToolbarToggle(props: ToolbarToggleProps, cx: Scope<ToolbarToggleEvent>) -
     let own = signal(props.default_pressed.get_untracked());
     let pressed = computed(move || controlled.get().unwrap_or_else(|| own.get()));
     provide_foreground(move || SharedString::from(toggle_foreground(pressed.get())));
-    nsh_base::toggle()
+    plays_icons(nsh_base::toggle(), move || props.disabled.get())
         .pressed(pressed)
         .disabled(props.disabled)
         .accessibility_label(move || Some(label.get()))

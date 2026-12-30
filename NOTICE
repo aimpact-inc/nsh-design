@@ -14,5 +14,6 @@ This distribution includes TSX components adapted from the following projects.
 Adaptations include host-selectable typography and control defaults, shared
 motion, reactive foreground colors and a single generated icon collection.
 Original asset licenses are in src/generated. Icons are from Lucide (ISC and
-MIT). Inter and JetBrains Mono are licensed under the SIL Open Font License.
+MIT), or from Kubai Icons (MIT, https://github.com/kubai087/kubai-icons) in builds
+with the `kubai` Cargo feature, which depends on that crate. Inter and JetBrains Mono are licensed under the SIL Open Font License.
 The component names and interaction patterns follow shadcn/ui.

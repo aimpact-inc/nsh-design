@@ -26,10 +26,13 @@ include = [
 default = ["fonts", "icons"]
 fonts = []
 icons = []
+# Draws the catalog's icons from Kubai Icons (line), with their hover motion, instead of Lucide.
+kubai = ["dep:kubai-icons-nsh"]
 
 [dependencies]
 nsh-core = "0.12"
 nsh-base = { version = "0.12", default-features = false }
+kubai-icons-nsh = { version = "0.40", optional = true }
 
 [dev-dependencies]
 nsh-engine = { version = "0.12", default-features = false }

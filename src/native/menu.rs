@@ -10,6 +10,7 @@ use nsh_base::{MenuPresentation, OpenChangeReason};
 use nsh_core::prelude::*;
 
 use crate::native::foreground::provide_foreground;
+use crate::native::icon_motion::plays_icons;
 use crate::native::icon::icon;
 use crate::native::overlay::track_overlay;
 use crate::native::popup::{popup_item, popup_surface};
@@ -504,7 +505,7 @@ pub fn DropdownMenuItem(props: DropdownMenuItemProps, cx: Scope<MenuItemEvent>) 
     let variant = props.variant;
     let is_destructive = move || variant.get() == MenuItemVariant::Destructive;
 
-    nsh_base::menu_item()
+    plays_icons(nsh_base::menu_item(), move || props.disabled.get())
         .disabled(props.disabled)
         .destructive(is_destructive)
         .close_on_select(props.close_on_select)
