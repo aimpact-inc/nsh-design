@@ -1454,12 +1454,12 @@ fn resizable_pointer_drag_keyboard_steps_orientations_constraints_and_disabled()
         .accessibility(Some("id:h-handle-0"))
         .unwrap()
         .unwrap();
-    assert_eq!(h_ax.role, Some(AccessibilityRole::Adjustable));
+    assert_eq!(h_ax.role, Some(AccessibilityRole::Splitter));
     assert_eq!(h_ax.label.as_deref(), Some("Resize horizontal panels"));
 
-    // Explicit handle suppresses auto-handles -> ex-group has exactly 1 adjustable child.
+    // Explicit handle suppresses auto-handles -> ex-group has exactly 1 splitter child.
     assert_eq!(
-        app.screen().count("id:ex-group >> role:adjustable").unwrap(),
+        app.screen().count("id:ex-group >> role:splitter").unwrap(),
         1
     );
 

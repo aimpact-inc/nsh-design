@@ -1,7 +1,7 @@
 //! Native Rust `ResizablePanelGroup`, `ResizablePanel`, and `ResizableHandle` components built on
 //! `nsh_base::{PANEL_MAX_SIZE, PANEL_MIN_SIZE, ResizeHandleState, resize_handle}` with full
 //! pointer dragging, desktop keyboard focus + arrow/Shift+arrow/Home/End resizing, screen-reader
-//! `adjustable` actions, and orientation/min/max/fixed/visible constraint parity.
+//! `splitter` actions, and orientation/min/max/fixed/visible constraint parity.
 
 use std::cell::{Cell, RefCell};
 use std::ops::Range;
@@ -1247,7 +1247,7 @@ pub fn ResizableHandle(
         handle_ref.on_focus_out(move || focused.set(false));
 
         // Return `nsh_base::resize_handle()` directly as the root node so caller `test_id`,
-        // `element_ref`, `role="adjustable"`, `focusable`, and pointer drag all live on one node.
+        // `element_ref`, `role="splitter"`, `focusable`, and pointer drag all live on one node.
         // Negative cross-axis margins keep the layout gap at 1 pt with a full 9 pt hit band.
         return nsh_base::resize_handle()
             .element_ref(&handle_ref)
