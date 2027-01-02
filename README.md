@@ -25,6 +25,20 @@ Edit the form, preview an invitation, or open a control's TSX with the code butt
 The theme menu switches between Soft, Blueprint, Studio, Lime and [Grove](examples/gallery/brands.ts).
 Grove lives in the example app. All five choices support light and dark mode.
 
+The existing pure-Rust control gallery also has an NSH CLI entrypoint:
+
+```sh
+cd examples/gallery-rs
+nsh run
+# or run in a browser
+nsh run --target web
+```
+
+It mounts the already-tested Rust `App` from `src/lib.rs` using NSH's generated
+Rust runner, without QuickJS and without a second set of design controls.
+The two gallery apps are consumer examples of the same controls; they are not
+identical screens. See [NSH's Rust app structure](https://github.com/longbridge/nsh/blob/v0.12.0/website/docs/rust.md#an-app-written-in-rust).
+
 ## Use in an app
 
 From the app directory, install a sibling checkout with `nsh add --path ../nsh-design`.
@@ -74,10 +88,78 @@ the six `nsh.json` entrypoints.
 - **Cache `~/.nsh/builds` in CI:** First-time builds compile the shared native workspace in
   `~/.nsh/builds`; caching `~/.nsh/builds` (alongside Cargo's cache) in CI amortizes the cold
   compile and keeps subsequent warm builds fast.
-- **OTA updates:** Native controls compiled in Rust ship in the host binary rather than inside
-  JS-only `.nshpkg` OTA bundles, so updates to migrated native controls require a host rebuild.
+- **OTA updates (NSH 0.12):** A TSX app can ship new composition, application logic,
+  styles and imported images or fonts as a signed `.nshpkg`, even when it uses
+  `nsh-design` native controls. The installed shell must already link compatible
+  native modules and runtime parts. Rust control implementations, new native API
+  requirements, Cargo features (including `kubai`), runtime changes and newly
+  required platform capabilities need a new app build. Pure-Rust entrypoints are
+  native code, not TSX packages. See [NSH OTA updates](https://github.com/longbridge/nsh/blob/v0.12.0/website/docs/ota-updates.md)
+  and [native package requirements](https://github.com/longbridge/nsh/blob/v0.12.0/website/docs/signed-packages.md#native-code-a-package-needs).
+  For reproducible updates, build against the installed shell's locked native
+  dependencies. A compatible newer shell can also run such a package; do not
+  change a native dependency in place under the same version.
 - **`0.3.x` compatibility:** `0.3.2` remains untouched as a pure-TSX package with no Rust
   requirement for existing `^0.3` consumers (such as `nsh-dev-ui`).
+
+### Rehearse a TSX-only update (macOS)
+
+This is a local consumer rehearsal using [the existing TSX gallery](examples/gallery),
+not a second implementation of the controls. In a disposable checkout, use the
+NSH 0.12.0 CLI and leave the gallery's `nsh.lock`, Rust source and Cargo features
+unchanged throughout. The build requires the normal macOS NSH prerequisites.
+No production keys, feed or release are needed.
+
+```sh
+cd examples/gallery
+keys="$(mktemp -d)"
+id=io.aimpact.nshdesign.otaprobe
+nsh keygen "$keys/root"
+nsh keygen "$keys/release"
+nsh keygen "$keys/update"
+nsh certify --root "$keys/root.secret" --key "$keys/release.pub" --apps "$id" -o "$keys/release.cert"
+
+jq --arg id "$id" --arg root "$(cat "$keys/root.pub")" \
+  --arg update "$(cat "$keys/update.pub")" \
+  '.id = $id | .name = "NSH Design OTA Probe" | .version = "1.0.0" | .build = 1 |
+   .updater = {publicKey: $update, packages: {roots: [$root], source: "runtime"}}' \
+  nsh.json > "$keys/nsh.json"
+mv "$keys/nsh.json" nsh.json
+nsh package --target macos
+```
+
+Install and launch the resulting test app, check its title and interact with a
+native control, then quit it. Change only the visible `NSH Design` text in
+`App.tsx` (the node with `testID="brand"`) to `NSH Design OTA`; keep the same app
+manifest except for the new release version and build:
+
+```sh
+jq '.version = "1.0.1" | .build = 2' nsh.json > "$keys/nsh.json"
+mv "$keys/nsh.json" nsh.json
+nsh publish --key "$keys/release.secret" --cert "$keys/release.cert" -o "$keys/next.nshpkg"
+nsh verify "$keys/next.nshpkg" --root "$keys/root.pub"
+mkdir -p "$keys/dist"
+nsh update-manifest --package "$keys/next.nshpkg" --key "$keys/update.secret" -o "$keys/dist"
+jq '.package | {version, build, minRuntime, requires, parts}' "$keys/dist/latest.json"
+
+updates="$HOME/Library/Application Support/$id/updates"
+mkdir -p "$updates"
+cp "$keys/next.nshpkg" "$updates/next.nshpkg"
+```
+
+Open the *same installed app* again without rebuilding it. The expected result
+is the new title, with the native controls still working. Leave it running
+for at least ten seconds past the first frame; `$updates/current.nshpkg` should
+then exist. To read both build numbers in the gallery, import
+`runningPackage` and `shellInfo` from `nsh/updater` when making the TSX-only
+change, and include `runningPackage()?.build` and `shellInfo().build` in the
+updated title. Expect 2 and 1 respectively. `nsh verify` checks the signature, not whether an installed
+shell satisfies every native requirement; the manifest and the actual launch
+are separate evidence. If the runtime or native module differs, use a new
+app build or publish against the installed app's matching lockfile. See the
+[official local OTA procedure](https://github.com/longbridge/nsh/blob/v0.12.0/website/docs/ota-updates.md#try-it-locally).
+This rehearsal covers a macOS TSX consumer only, not a physical-device or
+production release check.
 
 ## What belongs here
 

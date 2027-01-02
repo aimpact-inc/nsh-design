@@ -35,6 +35,12 @@ use nsh_design::{
     text as design_text, textarea, toast_success, toaster, toggle, toggle_group, tooltip,
 };
 
+/// Expose the existing root to the NSH CLI's generated Rust runners.
+#[native_module("nsh-design-gallery-rs/native")]
+fn native(registry: &mut Registry) {
+    registry.register::<App>();
+}
+
 /// Root pure-Rust gallery component compiling cleanly for desktop and `wasm32-unknown-unknown`.
 #[component]
 pub fn App() -> impl IntoElement {
