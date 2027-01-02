@@ -52,9 +52,36 @@ jobs:
         run: |
           out="$RUNNER_TEMP/rust-gallery-web"
           nsh package --target web --out "$out"
-          test -s "$out/index.html"
-          wasm="$(find "$out" -maxdepth 1 -type f -name 'nsh.*.wasm' -size +0c -print -quit)"
-          test -n "$wasm"
-          test -z "$(find "$out" -maxdepth 1 -type f -name 'app.*.js' -print -quit)"
-          sha256sum "$wasm"
-          ls -lh "$out/index.html" "$wasm"
+          site="$out/NSH Design (Rust)"
+          test -s "$site/index.html"
+          test -s "$site/manifest.webmanifest"
+          python3 - "$site" <<'PYTHON'
+          import hashlib
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          site = Path(sys.argv[1])
+          # NSH v0.12.0: package.rs output_dir(<out>, name), web.rs embeds
+          # nsh-app JSON; its Rust root has no application ES module.
+          html = (site / "index.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="application/json" id="nsh-app">(.*?)</script>', html, re.S)
+          assert match, "missing NSH app configuration in index.html"
+          app = json.loads(match.group(1))
+          assert app["id"] == "io.aimpact.nshdesign.rust", app.get("id")
+          assert app["rust"] is True, app.get("rust")
+          assert app["code"] == "" and app["chunks"] == {}, "Rust root unexpectedly has app JS"
+          wasm_name = app["wasm"]
+          match = re.fullmatch(r"nsh\.([0-9a-f]{10})\.wasm", wasm_name)
+          assert match, f"invalid content-addressed wasm: {wasm_name}"
+          wasm = site / wasm_name
+          data = wasm.read_bytes()
+          assert data[:8] == b"\x00asm\x01\x00\x00\x00", "not a WebAssembly binary"
+          digest = hashlib.sha256(data).hexdigest()
+          assert digest.startswith(match.group(1)), "WASM digest does not match its filename"
+          assert not list(site.rglob("app.*.js")) and not list(site.rglob("app.js")), "unexpected app JavaScript"
+          print(f"Verified {site / 'index.html'}: app={app['id']} rust={app['rust']} code=empty")
+          print(f"Verified {wasm}: {len(data)} bytes SHA-256={digest}")
+          PYTHON
+          ls -lh "$site/index.html" "$site/manifest.webmanifest" "$site"/nsh.*.wasm
