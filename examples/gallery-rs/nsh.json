@@ -1,0 +1,7 @@
+{
+  "name": "NSH Design (Rust)",
+  "id": "io.aimpact.nshdesign.rust",
+  "appearance": "system",
+  "rust": ".",
+  "root": "App"
+}
