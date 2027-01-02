@@ -1,0 +1,60 @@
+name: One-shot Rust gallery entry verification
+
+on:
+  push:
+    branches: [dot/design-rust-gallery-entry-verify]
+    paths: [.github/workflows/rust-gallery-entry-once.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 44cca3de3342d35f3bfecea014bbadffea391717
+          persist-credentials: false
+      - name: Confirm exact subject
+        run: |
+          test "$(git rev-parse HEAD)" = "44cca3de3342d35f3bfecea014bbadffea391717"
+          test "$(git rev-parse HEAD^{tree})" = "ed7ed27fa778f635a0ca46d94f66fa76ae8d45a3"
+          git log -1 --format='%H %T %s'
+      - name: Prepare official build tools
+        run: |
+          rustup update --no-self-update "$RUSTUP_TOOLCHAIN"
+          rustup target add wasm32-unknown-unknown
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang libclang-dev llvm pkg-config
+      - name: Install verified NSH 0.12.0
+        run: |
+          archive="$RUNNER_TEMP/nsh.tar.gz"
+          dest="$RUNNER_TEMP/nsh"
+          mkdir -p "$dest"
+          curl -fsSL --retry 3 -o "$archive" https://github.com/longbridge/nsh/releases/download/v0.12.0/nsh-linux-x86_64.tar.gz
+          echo "51bfac1ad4a0cda659142aa786fb90de2f141ef26c8c93571348c13a9a693cb0  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$dest"
+          binary="$(find "$dest" -type f -name nsh -print -quit)"
+          "$binary" --version
+          dirname "$binary" >> "$GITHUB_PATH"
+      - name: Verify existing Rust gallery interaction test
+        working-directory: examples/gallery-rs
+        run: cargo test pure_rust_gallery_renders_and_switches_presets -- --nocapture
+      - name: Exercise NSH-generated Rust headless runner
+        working-directory: examples/gallery-rs
+        run: nsh test
+      - name: Package the declared Rust root for web (no deployment)
+        working-directory: examples/gallery-rs
+        run: |
+          out="$RUNNER_TEMP/rust-gallery-web"
+          nsh package --target web --out "$out"
+          test -s "$out/index.html"
+          wasm="$(find "$out" -maxdepth 1 -type f -name 'nsh.*.wasm' -size +0c -print -quit)"
+          test -n "$wasm"
+          test -z "$(find "$out" -maxdepth 1 -type f -name 'app.*.js' -print -quit)"
+          sha256sum "$wasm"
+          ls -lh "$out/index.html" "$wasm"
